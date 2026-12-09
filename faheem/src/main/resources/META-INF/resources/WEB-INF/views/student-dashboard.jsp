@@ -11,29 +11,8 @@
     <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
 </head>
 <body>
-<header class="site-header student-header">
-    <div class="site-bar">
-        <a class="brand" href="<c:url value='/student/dashboard'/>" aria-label="Faheem dashboard">
-            <%@ include file="layout/brand.jspf" %>
-        </a>
-        <nav class="student-nav" aria-label="Student navigation">
-            <a href="<c:url value='/student/dashboard'/>" aria-current="page">Dashboard</a>
-            <a href="#subjects">Subjects</a>
-            <a href="#progress">My Progress</a>
-        </nav>
-        <div class="student-account">
-            <span class="xp-badge"><fmt:formatNumber value="${totalXp}"/> XP</span>
-            <span class="level-badge">Level <c:out value="${level}"/></span>
-            <details class="account-menu">
-                <summary><span class="account-name"><c:out value="${firstName}"/></span><span aria-hidden="true">⌄</span></summary>
-                <form method="post" action="<c:url value='/logout'/>">
-                    <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
-                    <button class="button button-outline" type="submit">Sign out</button>
-                </form>
-            </details>
-        </div>
-    </div>
-</header>
+<c:set var="studentSection" value="dashboard"/>
+<%@ include file="layout/student-header.jspf" %>
 <main class="workspace student-workspace">
     <section class="panel student-overview" aria-labelledby="welcome-title">
         <div class="welcome-copy">
@@ -73,12 +52,21 @@
                     <span class="level-badge"><c:out value="${focusTopic.subjectName}"/></span>
                 </div>
                 <c:if test="${not empty focusTopic.description}"><p><c:out value="${focusTopic.description}"/></p></c:if>
-                <a class="button" href="#subject-${focusTopic.subjectId}">Review subject topics</a>
+                <c:url value="/student/learning-path" var="focusPathUrl">
+                    <c:param name="subjectId" value="${focusTopic.subjectId}"/>
+                </c:url>
+                <div class="form-actions">
+                    <a class="button" href="<c:out value='${focusPathUrl}'/>">Open learning path</a>
+                    <a class="button button-outline" href="#subject-${focusTopic.subjectId}">Review subject topics</a>
+                </div>
             </c:when>
             <c:otherwise>
                 <h3>Explore your subjects</h3>
                 <p>See what your teacher has assigned and browse the topics in each subject.</p>
-                <a class="button" href="#subjects">View subjects</a>
+                <div class="form-actions">
+                    <a class="button" href="#subjects">View subjects</a>
+                    <a class="button button-outline" href="<c:url value='/student/learning-path'/>">Open learning path</a>
+                </div>
             </c:otherwise>
         </c:choose>
     </section>

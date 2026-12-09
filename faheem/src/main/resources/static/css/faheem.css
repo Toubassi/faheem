@@ -72,6 +72,24 @@ button, input { font: inherit; }
 .student-table th, .student-table td { padding: .7rem .8rem .7rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .student-table th { color: var(--muted); }
 .student-table tr:last-child td { border-bottom: 0; }
+.student-table .button { white-space: nowrap; }
+.compact-workspace { max-width: 42rem; }
+.student-details-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.details-sidebar { display: grid; gap: 1rem; }
+.details-sidebar h3 { font-size: .9rem; }
+.details-sidebar .button { margin-top: .8rem; }
+.details-stats { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }
+.details-stats dt { color: var(--muted); font-size: .8rem; }
+.details-stats dd { margin: .2rem 0 0; font-weight: 600; }
+.assignment-list { display: grid; gap: .35rem; min-width: 0; margin: 0; padding: .5rem .75rem .65rem; border: 1px solid var(--line); border-radius: .5rem; }
+.assignment-list legend { padding-inline: .25rem; font-weight: 600; }
+.assignment-list label { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+.assignment-list input { accent-color: var(--brand); }
+.form-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.button-danger { background: var(--danger-text); }
+.button-danger:hover { background: #822d30; }
+.button-danger-outline { border-color: #f3c9c9; background: var(--paper); color: var(--danger-text); }
+.button-danger-outline:hover { background: var(--danger-tint); color: var(--danger-text); }
 
 @media (max-width: 700px) {
     .site-bar, .workspace { width: calc(100% - 1.5rem); }

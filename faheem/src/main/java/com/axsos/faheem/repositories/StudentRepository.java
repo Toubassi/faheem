@@ -4,9 +4,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -22,11 +25,20 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 	Optional<Student> findByUsername(String username);
 
 	@EntityGraph(attributePaths = {"assignedSubjects", "teacher"})
-	Optional<Student> findWithDashboardDetailsByUsername(String username);
+	Optional<Student> findWithDashboardDetailsById(Long id);
+
+	@EntityGraph(attributePaths = {"assignedSubjects"})
+	Optional<Student> findByIdAndTeacherId(Long id, Long teacherId);
+
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select student from Student student where student.id = :id")
+	Optional<Student> findLockedById(@Param("id") Long id);
+
+	boolean existsByUsernameAndIdNot(String username, Long id);
 
 	@Query("""
 			select subject.id as subjectId, subject.name as subjectName, topic.name as name,
-			       topic.description as description, max(progress.masteryPercentage) as mastery
+			       topic.id as topicId, topic.description as description, max(progress.masteryPercentage) as mastery
 			from Student student
 			join student.assignedSubjects subject
 			join subject.topics topic
@@ -57,6 +69,7 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 
 	interface DashboardTopic {
 		Long getSubjectId();
+		Long getTopicId();
 		String getSubjectName();
 		String getName();
 		String getDescription();

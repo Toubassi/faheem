@@ -1,6 +1,5 @@
 package com.axsos.faheem.controllers;
 
-import java.security.Principal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -8,6 +7,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +18,7 @@ import com.axsos.faheem.models.Subject;
 import com.axsos.faheem.models.Teacher;
 import com.axsos.faheem.repositories.StudentRepository;
 import com.axsos.faheem.repositories.StudentRepository.DashboardTopic;
+import com.axsos.faheem.services.StudentPrincipal;
 
 @Controller
 public class StudentDashboardController {
@@ -29,8 +30,8 @@ public class StudentDashboardController {
 	}
 
 	@GetMapping("/student/dashboard")
-	public String dashboard(Principal principal, Model model) {
-		Student student = studentRepository.findWithDashboardDetailsByUsername(principal.getName())
+	public String dashboard(Authentication authentication, Model model) {
+		Student student = studentRepository.findWithDashboardDetailsById(StudentPrincipal.idOf(authentication))
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found"));
 		Teacher teacher = student.getTeacher();
 		List<DashboardTopic> topics = studentRepository.findDashboardTopics(student.getId());

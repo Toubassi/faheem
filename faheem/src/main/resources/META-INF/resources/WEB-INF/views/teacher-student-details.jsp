@@ -1,0 +1,91 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student details | Faheem</title>
+    <%@ include file="layout/head.jspf" %>
+</head>
+<body>
+<header class="site-header">
+    <div class="site-bar">
+        <a href="<c:url value='/teacher/students'/>" class="brand"><%@ include file="layout/brand.jspf" %></a>
+        <form method="post" action="<c:url value='/logout'/>">
+            <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
+            <button type="submit" class="button button-outline">Sign out</button>
+        </form>
+    </div>
+</header>
+<main class="workspace">
+    <header class="workspace-title">
+        <a href="<c:url value='/teacher/students'/>">← All students</a>
+        <h1><c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/></h1>
+        <p>Student details</p>
+    </header>
+    <c:if test="${not empty status}"><div class="notice" role="status"><c:out value="${status}"/></div></c:if>
+    <c:if test="${not empty errors}">
+        <div class="notice notice-error" role="alert">
+            <ul><c:forEach var="error" items="${errors}"><li><c:out value="${error}"/></li></c:forEach></ul>
+        </div>
+    </c:if>
+    <div class="teacher-grid student-details-grid">
+        <section class="panel" aria-labelledby="edit-title">
+            <h2 id="edit-title">Edit account</h2>
+            <form method="post" action="<c:url value='/teacher/students/${student.id}'/>" class="stack-form">
+                <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
+                <div class="field">
+                    <label for="firstName">First name</label>
+                    <input id="firstName" name="firstName" type="text" required minlength="2" maxlength="50" autocomplete="given-name" value="<c:out value='${form.firstName}'/>">
+                </div>
+                <div class="field">
+                    <label for="lastName">Last name</label>
+                    <input id="lastName" name="lastName" type="text" required minlength="2" maxlength="50" autocomplete="family-name" value="<c:out value='${form.lastName}'/>">
+                </div>
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input id="username" name="username" type="text" required minlength="3" maxlength="50" autocomplete="off" value="<c:out value='${form.username}'/>">
+                </div>
+                <div class="field">
+                    <label for="password">New password (optional)</label>
+                    <input id="password" name="password" type="password" minlength="8" maxlength="100" autocomplete="new-password" aria-describedby="password-help">
+                    <p id="password-help" class="panel-note">Leave blank to keep the current password.</p>
+                </div>
+                <c:if test="${not empty availableSubjects}">
+                    <fieldset class="assignment-list">
+                        <legend>Assign subjects</legend>
+                        <c:forEach var="subject" items="${availableSubjects}">
+                            <label><input type="checkbox" name="subjectIds" value="${subject.id}"<c:if test="${form.subjectIds.contains(subject.id)}"> checked</c:if>>
+                                <span><c:out value="${subject.name}"/></span>
+                            </label>
+                        </c:forEach>
+                    </fieldset>
+                </c:if>
+                <button class="button" type="submit">Save changes</button>
+            </form>
+        </section>
+        <div class="details-sidebar">
+            <section class="panel" aria-labelledby="summary-title">
+                <h2 id="summary-title">Student overview</h2>
+                <dl class="details-stats">
+                    <div><dt>Level</dt><dd><c:out value="${student.level}"/></dd></div>
+                    <div><dt>Total XP</dt><dd><c:out value="${student.totalXp}"/></dd></div>
+                    <div><dt>Created</dt><dd><time datetime="${student.createdAt.toLocalDate()}"><c:out value="${student.createdAt.toLocalDate()}"/></time></dd></div>
+                </dl>
+                <h3>Assigned subjects</h3>
+                <c:choose>
+                    <c:when test="${empty student.assignedSubjects}"><p class="panel-note">No subjects assigned yet.</p></c:when>
+                    <c:otherwise><ul><c:forEach var="subject" items="${student.assignedSubjects}"><li><c:out value="${subject.name}"/></li></c:forEach></ul></c:otherwise>
+                </c:choose>
+            </section>
+            <section class="panel" aria-labelledby="delete-title">
+                <h2 id="delete-title">Delete account</h2>
+                <p class="panel-note">This permanently removes the account and its learning history.</p>
+                <a class="button button-danger-outline" href="<c:url value='/teacher/students/${student.id}/delete'/>">Delete student</a>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

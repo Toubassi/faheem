@@ -32,6 +32,9 @@
             Student account created successfully.
         </div>
     </c:if>
+    <c:if test="${not empty status}">
+        <div role="status" class="notice"><c:out value="${status}"/></div>
+    </c:if>
     <c:if test="${not empty errors}">
         <div role="alert" class="notice notice-error">
             <ul>
@@ -94,8 +97,9 @@
                         <table class="student-table">
                             <thead>
                             <tr>
-                                <th>Student</th>
-                                <th>Username</th>
+                                <th scope="col">Student</th>
+                                <th scope="col">Username</th>
+                                <th scope="col">Actions</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -103,6 +107,10 @@
                                 <tr>
                                     <td><c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/></td>
                                     <td><c:out value="${student.username}"/></td>
+                                    <td>
+                                        <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}'/>"
+                                           aria-label="View details for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">View details</a>
+                                    </td>
                                 </tr>
                             </c:forEach>
                             </tbody>
