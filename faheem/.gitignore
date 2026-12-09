@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# editor / tooling backups - never commit these
+*.bak
+*.bak[0-9]
+*.orig

@@ -1,6 +1,7 @@
 package com.axsos.faheem.services;
 
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -33,9 +34,10 @@ public class FaheemUserDetailsService implements UserDetailsService {
 
 	@Override
 	public UserDetails loadUserByUsername(String login) throws UsernameNotFoundException {
+		String normalizedLogin = login == null ? "" : login.trim();
 
-		if (login != null && login.contains("@")) {
-			Teacher teacher = teacherRepository.findByEmail(login)
+		if (normalizedLogin.contains("@")) {
+			Teacher teacher = teacherRepository.findByEmail(normalizedLogin.toLowerCase(Locale.ROOT))
 				.orElseThrow(() -> new UsernameNotFoundException("No teacher with that email"));
 
 			return org.springframework.security.core.userdetails.User
@@ -45,7 +47,7 @@ public class FaheemUserDetailsService implements UserDetailsService {
 				.build();
 		}
 
-		Student student = studentRepository.findByUsername(login)
+		Student student = studentRepository.findByUsername(normalizedLogin)
 			.orElseThrow(() -> new UsernameNotFoundException("No student with that username"));
 
 		return org.springframework.security.core.userdetails.User

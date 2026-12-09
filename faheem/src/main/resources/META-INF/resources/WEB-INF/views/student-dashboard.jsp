@@ -1,0 +1,174 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student dashboard | Faheem</title>
+    <%@ include file="layout/head.jspf" %>
+    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
+</head>
+<body>
+<header class="site-header student-header">
+    <div class="site-bar">
+        <a class="brand" href="<c:url value='/student/dashboard'/>" aria-label="Faheem dashboard">
+            <%@ include file="layout/brand.jspf" %>
+        </a>
+        <nav class="student-nav" aria-label="Student navigation">
+            <a href="<c:url value='/student/dashboard'/>" aria-current="page">Dashboard</a>
+            <a href="#subjects">Subjects</a>
+            <a href="#progress">My Progress</a>
+        </nav>
+        <div class="student-account">
+            <span class="xp-badge"><fmt:formatNumber value="${totalXp}"/> XP</span>
+            <span class="level-badge">Level <c:out value="${level}"/></span>
+            <details class="account-menu">
+                <summary><span class="account-name"><c:out value="${firstName}"/></span><span aria-hidden="true">⌄</span></summary>
+                <form method="post" action="<c:url value='/logout'/>">
+                    <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
+                    <button class="button button-outline" type="submit">Sign out</button>
+                </form>
+            </details>
+        </div>
+    </div>
+</header>
+<main class="workspace student-workspace">
+    <section class="panel student-overview" aria-labelledby="welcome-title">
+        <div class="welcome-copy">
+            <h1 id="welcome-title">Welcome back, <c:out value="${firstName}"/>.</h1>
+            <p>Your subjects and progress, all in one place.</p>
+            <div class="xp-progress">
+                <div class="metric-row">
+                    <label for="level-progress">Progress to level <c:out value="${level + 1}"/></label>
+                    <span><c:out value="${xpThisLevel}"/> / 100 XP</span>
+                </div>
+                <progress id="level-progress" value="${xpThisLevel}" max="100"></progress>
+            </div>
+        </div>
+        <div class="mastery-summary">
+            <div class="mastery-ring" style="--mastery: ${empty mastery ? 0 : mastery}%" aria-hidden="true">
+                <div>
+                    <strong><c:choose><c:when test="${empty mastery}">—</c:when><c:otherwise><c:out value="${mastery}"/>%</c:otherwise></c:choose></strong>
+                    <span>mastery</span>
+                </div>
+            </div>
+            <div>
+                <h2>Overall mastery</h2>
+                <c:choose>
+                    <c:when test="${empty mastery}"><p>No topics measured yet</p></c:when>
+                    <c:otherwise><p><c:out value="${mastery}"/>% across <c:out value="${measuredTopicCount}"/> measured <c:choose><c:when test="${measuredTopicCount eq 1}">topic</c:when><c:otherwise>topics</c:otherwise></c:choose></p></c:otherwise>
+                </c:choose>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel continue-panel" aria-labelledby="continue-title">
+        <h2 id="continue-title" class="eyebrow">Continue learning</h2>
+        <c:choose>
+            <c:when test="${not empty focusTopic}">
+                <div class="focus-heading">
+                    <h3><c:out value="${focusTopic.name}"/></h3>
+                    <span class="level-badge"><c:out value="${focusTopic.subjectName}"/></span>
+                </div>
+                <c:if test="${not empty focusTopic.description}"><p><c:out value="${focusTopic.description}"/></p></c:if>
+                <a class="button" href="#subject-${focusTopic.subjectId}">Review subject topics</a>
+            </c:when>
+            <c:otherwise>
+                <h3>Explore your subjects</h3>
+                <p>See what your teacher has assigned and browse the topics in each subject.</p>
+                <a class="button" href="#subjects">View subjects</a>
+            </c:otherwise>
+        </c:choose>
+    </section>
+
+    <div id="progress" class="student-progress-grid">
+        <section class="panel" aria-labelledby="review-title">
+            <header class="section-heading"><h2 id="review-title">Topics to review</h2></header>
+            <c:choose>
+                <c:when test="${empty topicsToReview}"><p class="card-placeholder">Topics below 75% mastery will appear here.</p></c:when>
+                <c:otherwise>
+                    <ul class="data-list">
+                        <c:forEach var="topic" items="${topicsToReview}">
+                            <li class="topic-metric">
+                                <div class="metric-row">
+                                    <a href="#subject-${topic.subjectId}"><c:out value="${topic.name}"/></a>
+                                    <span><c:out value="${topic.mastery}"/>%</span>
+                                </div>
+                                <progress value="${topic.mastery}" max="100" aria-label="Mastery of <c:out value='${topic.name}'/>"></progress>
+                            </li>
+                        </c:forEach>
+                    </ul>
+                </c:otherwise>
+            </c:choose>
+        </section>
+        <section class="panel" aria-labelledby="results-title">
+            <header class="section-heading"><h2 id="results-title">Recent quiz results</h2></header>
+            <c:choose>
+                <c:when test="${empty recentQuizzes}"><p class="card-placeholder">Your results will appear here after you complete a quiz.</p></c:when>
+                <c:otherwise>
+                    <ul class="data-list">
+                        <c:forEach var="result" items="${recentQuizzes}">
+                            <li class="quiz-result">
+                                <div>
+                                    <strong><c:out value="${result.subjectName}"/></strong>
+                                    <time datetime="${result.completedAt.toLocalDate()}"><c:out value="${result.completedAt.toLocalDate()}"/></time>
+                                </div>
+                                <span class="score-badge ${result.score ge 80 ? 'score-strong' : (result.score ge 60 ? 'score-okay' : 'score-weak')}"><c:out value="${result.score}"/>%</span>
+                            </li>
+                        </c:forEach>
+                    </ul>
+                </c:otherwise>
+            </c:choose>
+        </section>
+    </div>
+
+    <section id="subjects" aria-labelledby="subjects-title">
+        <header class="section-heading subjects-heading">
+            <h2 id="subjects-title">Your subjects</h2>
+            <span class="count"><c:out value="${subjects.size()}"/> assigned</span>
+        </header>
+        <c:choose>
+            <c:when test="${empty subjects}">
+                <div class="panel empty-state">
+                    <span class="subject-mark" aria-hidden="true"></span>
+                    <h3>No subjects assigned yet</h3>
+                    <p>Your subjects will appear here when <c:out value="${teacherName}"/> assigns them.</p>
+                </div>
+            </c:when>
+            <c:otherwise>
+                <div class="subject-grid">
+                    <c:forEach var="subject" items="${subjects}">
+                        <c:set var="topics" value="${subjectTopics[subject.id]}"/>
+                        <details id="subject-${subject.id}" class="panel subject-card">
+                            <summary>
+                                <span class="subject-mark" aria-hidden="true"></span>
+                                <span class="subject-name"><c:out value="${subject.name}"/></span>
+                                <span class="subject-chevron" aria-hidden="true">⌄</span>
+                                <c:if test="${not empty subject.description}"><span class="subject-description"><c:out value="${subject.description}"/></span></c:if>
+                                <span class="subject-count"><c:out value="${empty topics ? 0 : topics.size()}"/> <c:choose><c:when test="${not empty topics and topics.size() eq 1}">topic</c:when><c:otherwise>topics</c:otherwise></c:choose></span>
+                            </summary>
+                            <c:choose>
+                                <c:when test="${empty topics}"><p class="card-placeholder">No topics have been added to this subject yet.</p></c:when>
+                                <c:otherwise>
+                                    <ul class="data-list">
+                                        <c:forEach var="topic" items="${topics}">
+                                            <li class="subject-topic">
+                                                <strong><c:out value="${topic.name}"/></strong>
+                                                <c:if test="${not empty topic.description}"><p><c:out value="${topic.description}"/></p></c:if>
+                                            </li>
+                                        </c:forEach>
+                                    </ul>
+                                </c:otherwise>
+                            </c:choose>
+                        </details>
+                    </c:forEach>
+                </div>
+            </c:otherwise>
+        </c:choose>
+    </section>
+</main>
+<script src="<c:url value='/js/student-dashboard.js'/>" defer></script>
+</body>
+</html>

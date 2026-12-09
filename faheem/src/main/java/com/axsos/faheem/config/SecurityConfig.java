@@ -1,5 +1,7 @@
 package com.axsos.faheem.config;
 
+import jakarta.servlet.DispatcherType;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -13,29 +15,25 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 @EnableWebSecurity
 public class SecurityConfig {
 
+	// Used later to hash passwords when we save a Student / Teacher.
 	@Bean
 	public PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
 	}
 
-	/**
-	 * After a successful login, send teachers and students to different dashboards.
-	 * The role came from which table the account was found in.
-	 */
 	@Bean
 	public AuthenticationSuccessHandler loginSuccessHandler() {
 		return (request, response, authentication) -> {
 			boolean isTeacher = authentication.getAuthorities().stream()
-				.anyMatch(a -> a.getAuthority().equals("ROLE_TEACHER"));
-			response.sendRedirect(isTeacher ? "/teacher/dashboard" : "/student/dashboard");
+					.anyMatch(authority -> authority.getAuthority().equals("ROLE_TEACHER"));
+			String destination = isTeacher ? "/teacher/students" : "/student/dashboard";
+			response.sendRedirect(request.getContextPath() + destination);
 		};
 	}
 
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http,
-	                                               AuthenticationSuccessHandler loginSuccessHandler)
-			throws Exception {
-
+			AuthenticationSuccessHandler loginSuccessHandler) throws Exception {
 		http
 			.authorizeHttpRequests(auth -> auth
 				// OUTSIDE BASICS: "/WEB-INF/**" below.
