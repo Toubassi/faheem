@@ -20,6 +20,9 @@ public class StudentService {
 	public StudentService(StudentRepository studentRepo) {
 		this.studentRepo = studentRepo;
 	}
+	
+	public Student saveStudent(Student student) {
+	    return studentRepo.save(student);
 
 	/*
 	 * The signed-in student.

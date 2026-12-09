@@ -70,11 +70,11 @@
 			Gemini. Re-enable on Day 3, together with this line in application.properties:
 			spring.ai.google.genai.api-key=${GEMINI_API_KEY}
 			Until a key exists this starter stops the whole app from booting.
+		-->
 		<dependency>
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-starter-model-google-genai</artifactId>
 		</dependency>
-		-->
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

@@ -20,7 +20,13 @@
 			<p class="text-xs uppercase tracking-widest text-sky-400 mb-2">Student</p>
 			<h1 class="text-2xl font-semibold mb-2">Welcome, ${name}</h1>
 			<p class="text-slate-400 mb-6">Placeholder page - XP, subjects and the daily challenge go here.</p>
-
+			
+			<a href="${pageContext.request.contextPath}/student/assessments"
+			   class="inline-block bg-sky-400 hover:bg-sky-300
+			          text-slate-900 font-semibold
+			          px-6 py-3 rounded-lg">
+    				Take an Assessment
+    			</a>
 			<form action="/logout" method="post" class="inline">
 				<%-- OUTSIDE BASICS: the CSRF token, see the note at the top --%>
 				<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
