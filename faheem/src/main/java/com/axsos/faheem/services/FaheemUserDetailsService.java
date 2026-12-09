@@ -50,10 +50,6 @@ public class FaheemUserDetailsService implements UserDetailsService {
 		Student student = studentRepository.findByUsername(normalizedLogin)
 			.orElseThrow(() -> new UsernameNotFoundException("No student with that username"));
 
-		return org.springframework.security.core.userdetails.User
-			.withUsername(student.getUsername())
-			.password(student.getPassword())
-			.authorities(List.of(new SimpleGrantedAuthority("ROLE_STUDENT")))
-			.build();
+		return new StudentPrincipal(student);
 	}
 }
