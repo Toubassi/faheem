@@ -1,5 +1,6 @@
 package com.axsos.faheem.services;
 
+import com.axsos.faheem.models.Student;
 import com.axsos.faheem.repositories.StudentRepository;
 
 public class StudentService {
@@ -7,5 +8,9 @@ public class StudentService {
 	
 	public StudentService(StudentRepository studentRepo) {
 		this.studentRepo = studentRepo;
+	}
+	
+	public Student saveStudent(Student student) {
+	    return studentRepo.save(student);
 	}
 }
