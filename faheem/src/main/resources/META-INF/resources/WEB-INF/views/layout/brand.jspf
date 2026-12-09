@@ -1,0 +1,5 @@
+<img class="brand-mark" src="<c:url value='/images/faheem-mark.svg'/>" width="32" height="32" alt="">
+<span class="brand-wordmark">
+    <span class="brand-arabic" lang="ar" dir="rtl">&#x641;&#x64E;&#x647;&#x650;&#x64A;&#x645;</span>
+    <span class="brand-latin">Faheem</span>
+</span>
