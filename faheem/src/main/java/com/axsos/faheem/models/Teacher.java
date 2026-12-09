@@ -10,6 +10,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
@@ -58,7 +59,16 @@ public class Teacher {
 	@OneToMany(mappedBy="teacher")
 	private List<Question> questions = new ArrayList<>();
 
-	@OneToMany(mappedBy="teacher", cascade=CascadeType.ALL)
+	/*
+	 * The students this teacher teaches. Read-only side of the
+	 * many-to-many: Student carries the @JoinTable, so a link is created
+	 * by adding to student.getTeachers(), not to this list.
+	 *
+	 * NOTE: cascade=CascadeType.ALL was removed deliberately. It made
+	 * sense when a student had exactly one teacher, but now deleting a
+	 * teacher would delete students who still belong to other teachers.
+	 */
+	@ManyToMany(mappedBy="teachers")
 	private List<Student> students = new ArrayList<>();
 
 	public Teacher() {}

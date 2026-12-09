@@ -4,9 +4,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import jakarta.persistence.LockModeType;
-
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Lock;
@@ -24,17 +21,52 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 
 	Optional<Student> findByUsername(String username);
 
-	@EntityGraph(attributePaths = {"assignedSubjects", "teacher"})
+	boolean existsByUsername(String username);
+
+	boolean existsByUsernameAndIdNot(String username, Long id);
+
+	/*
+	 * The students one teacher teaches.
+	 *
+	 * Note the plural: "Teachers" matches the field name on Student,
+	 * which is now a LIST. Spring reads findByTeachersId as "join the
+	 * teachers collection, match on its id" and builds the join through
+	 * student_teachers for us.
+	 */
+	List<Student> findByTeachersIdOrderByFirstNameAsc(Long teacherId);
+
+	/*
+	 * Everyone this teacher does NOT teach - the "Other students" list.
+	 *
+	 * This cannot be a derived method name. findByTeachersIdNot would mean
+	 * "has at least one teacher who is not this one", which still matches
+	 * a student of mine who also has a second teacher. We need "has NO
+	 * link to this teacher", which is what NOT EXISTS says.
+	 */
+	@Query("""
+			select student from Student student
+			where not exists (
+			    select teacher from student.teachers teacher
+			    where teacher.id = :teacherId
+			)
+			order by lower(student.firstName), student.id
+			""")
+	List<Student> findNotTaughtBy(@Param("teacherId") Long teacherId);
+
+	@EntityGraph(attributePaths = {"assignedSubjects", "teachers"})
 	Optional<Student> findWithDashboardDetailsById(Long id);
 
-	@EntityGraph(attributePaths = {"assignedSubjects"})
-	Optional<Student> findByIdAndTeacherId(Long id, Long teacherId);
+	// the student plus their subjects and teachers, for the details page
+	@EntityGraph(attributePaths = {"assignedSubjects", "teachers"})
+	Optional<Student> findWithSubjectsAndTeachersById(Long id);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select student from Student student where student.id = :id")
 	Optional<Student> findLockedById(@Param("id") Long id);
 
-	boolean existsByUsernameAndIdNot(String username, Long id);
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("SELECT s FROM Student s WHERE s.username = :username")
+	Optional<Student> findByUsernameForUpdate(@Param("username") String username);
 
 	@Query("""
 			select subject.id as subjectId, subject.name as subjectName, topic.name as name,
@@ -56,16 +88,6 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 			order by attempt.completedAt desc, attempt.id desc
 			""")
 	List<DashboardQuiz> findRecentQuizzes(@Param("studentId") Long studentId, Pageable page);
-
-	boolean existsByUsername(String username);
-
-	// every student belonging to one teacher
-	List<Student> findByTeacherId(Long teacherId);
-	
-	@Lock(LockModeType.PESSIMISTIC_WRITE)
-	@Query("SELECT s FROM Student s WHERE s.username = :username")
-	Optional<Student> findByUsernameForUpdate(
-	        @Param("username") String username);
 
 	interface DashboardTopic {
 		Long getSubjectId();

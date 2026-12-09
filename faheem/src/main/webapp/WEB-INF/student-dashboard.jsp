@@ -28,7 +28,7 @@
         </a>
         <nav class="student-nav" aria-label="Student navigation">
             <a href="<c:url value='/student/dashboard'/>"<c:if test="${studentSection eq 'dashboard'}"> aria-current="page"</c:if>>Dashboard</a>
-            <a href="<c:url value='/student/dashboard'/>#subjects">Subjects</a>
+            <a href="<c:url value='/student/subjects'/>">Subjects</a>
             <a href="<c:url value='/student/learning-path'/>"<c:if test="${studentSection eq 'path'}"> aria-current="page"</c:if>>Learning Path</a>
             <a href="<c:url value='/student/dashboard'/>#progress">My Progress</a>
         </nav>
@@ -154,7 +154,7 @@
                 <div class="panel empty-state">
                     <span class="subject-mark" aria-hidden="true"></span>
                     <h3>No subjects assigned yet</h3>
-                    <p>Your subjects will appear here when <c:out value="${teacherName}"/> assigns them.</p>
+                    <p>Your subjects will appear here once a teacher assigns them.</p>
                 </div>
             </c:when>
             <c:otherwise>
