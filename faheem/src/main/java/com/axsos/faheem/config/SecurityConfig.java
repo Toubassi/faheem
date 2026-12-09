@@ -38,7 +38,16 @@ public class SecurityConfig {
 
 		http
 			.authorizeHttpRequests(auth -> auth
-				.requestMatchers("/", "/login", "/css/**", "/js/**", "/images/**").permitAll()
+				// OUTSIDE BASICS: "/WEB-INF/**" below.
+				// When a controller returns "login", Spring forwards internally to
+				// /WEB-INF/login.jsp. This version of Spring Security checks that
+				// forward as if it were a new request, so the JSP path itself has to
+				// be allowed - otherwise it is denied and redirected back to /login,
+				// which forwards again: an endless redirect loop.
+				// It is safe: Tomcat never serves /WEB-INF to a browser directly.
+				.requestMatchers("/", "/login", "/register", "/error",
+				                 "/WEB-INF/**",
+				                 "/css/**", "/js/**", "/images/**").permitAll()
 				.requestMatchers("/teacher/**").hasRole("TEACHER")
 				.requestMatchers("/student/**").hasRole("STUDENT")
 				.anyRequest().authenticated()
