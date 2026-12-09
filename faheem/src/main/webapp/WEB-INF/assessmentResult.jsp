@@ -1,295 +1,262 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%--
+	Assessment results: overall score, per-topic breakdown, AI feedback
+	and an answer review.
 
+	Restyled from the dark prototype palette to the Faheem design system.
+	Every EL expression, element id and route is unchanged.
+
+	FIXED while restyling: the page never loaded /js/assessmentResult.js,
+	so the "Generate AI assessment" button did nothing at all. The script
+	tag is now at the bottom of the page.
+
+	NOTE - outside the bootcamp basics on this page:
+
+	1. uri="jakarta.tags.core"   (Jakarta JSTL)
+
+	2. conic-gradient on the score ring
+	   Paints a circle like a pie chart: brand colour up to the score
+	   percentage, track colour for the rest. A smaller circle sits on
+	   top to leave only a ring visible.
+
+	3. The two hidden csrf inputs
+	   assessmentResult.js reads them and sends the token as a request
+	   HEADER, because its POST is a fetch() call, not a form submit.
+	   Without it Spring Security answers 403.
+
+	4. <details> / <summary>
+	   Plain HTML for the collapsible "Review my answers" section, no
+	   JavaScript needed.
+--%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assessment Results - Faheem</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Assessment results - Faheem</title>
+	<link rel="icon" type="image/svg+xml" href="${pageContext.request.contextPath}/images/faheem-mark.svg">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap">
+	<script src="https://cdn.tailwindcss.com"></script>
+	<script src="${pageContext.request.contextPath}/js/faheem-theme.js"></script>
 </head>
+<body class="min-h-screen bg-canvas font-sans text-ink">
 
-<body class="min-h-screen bg-slate-900 text-slate-100">
-    <!-- Navigation -->
-    <nav class="border-b border-slate-700 bg-slate-800">
-        <div class="max-w-5xl mx-auto px-6 py-4
-                    flex justify-between items-center">
-            <h1 class="text-2xl font-bold text-sky-400">
-                Faheem.
-            </h1>
-            <a href="${pageContext.request.contextPath}/student/dashboard"
-               class="text-sm text-slate-300 hover:text-white">
-                Dashboard
-            </a>
-        </div>
-    </nav>
+	<header class="border-b border-line bg-card">
+		<div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-3.5">
+			<a href="${pageContext.request.contextPath}/student/dashboard" class="flex items-center gap-2.5">
+				<img src="${pageContext.request.contextPath}/images/faheem-mark.svg" width="30" height="30" alt="">
+				<span class="font-display text-[15px] font-semibold">Faheem</span>
+			</a>
+			<a href="${pageContext.request.contextPath}/student/dashboard"
+			   class="text-[13.5px] text-muted hover:text-ink">Dashboard</a>
+		</div>
+	</header>
 
-    <main class="max-w-5xl mx-auto px-4 py-10">
-        <!-- Page heading -->
-        <div class="mb-8">
-            <p class="text-sm text-sky-400 mb-2">
-                <c:out value="${attempt.subject.name}"/>
-                / Assessment Results
-            </p>
-            <h1 class="text-3xl font-bold mb-2">
-                Assessment Completed!
-            </h1>
-            <p class="text-slate-400">
-                Discover your strengths and what to improve.
-            </p>
-        </div>
+	<main class="mx-auto max-w-5xl px-6 py-9">
 
+		<p class="text-[13px] font-semibold text-brand">
+			<c:out value="${attempt.subject.name}"/> / Assessment results
+		</p>
+		<h1 class="mt-1.5 font-display text-[26px] font-semibold">Assessment complete</h1>
+		<p class="mt-1.5 text-sm text-muted">Where you are strong, and what to work on next.</p>
 
-        <!-- Overall score -->
-        <section class="bg-slate-800 rounded-2xl p-8 mb-6">
-            <div class="flex flex-col md:flex-row
-                        items-center gap-8">
-                <div class="w-36 h-36 rounded-full
-                            flex items-center justify-center
-                            shrink-0"
+		<%-- ---------- overall score ---------- --%>
+		<section class="mt-7 rounded-xl border border-line bg-card p-7">
+			<div class="flex flex-col items-center gap-7 md:flex-row">
 
-                     style="background: conic-gradient(
-                         #38bdf8 ${attempt.score}%,
-                         #334155 0);">
+				<%-- OUTSIDE BASICS: conic-gradient, note 2 at the top --%>
+				<div class="flex h-36 w-36 shrink-0 items-center justify-center rounded-full"
+				     style="background: conic-gradient(#5B42C3 ${attempt.score}%, #EDE7FF 0);">
+					<div class="flex h-[7.5rem] w-[7.5rem] flex-col items-center justify-center rounded-full bg-card">
+						<span class="font-display text-[34px] font-semibold leading-none">${attempt.score}%</span>
+						<span class="mt-1 text-[11px] font-semibold uppercase tracking-wide text-faint">overall</span>
+					</div>
+				</div>
 
-                    <div class="w-32 h-32 rounded-full
-                                bg-slate-800 flex flex-col
-                                justify-center items-center">
+				<div class="text-center md:text-left">
+					<h2 class="font-display text-2xl font-semibold">
+						<c:choose>
+							<c:when test="${attempt.score >= 80}">Excellent work,</c:when>
+							<c:when test="${attempt.score >= 60}">Good work,</c:when>
+							<c:otherwise>Keep learning,</c:otherwise>
+						</c:choose>
+						<c:out value="${attempt.student.firstName}"/>
+					</h2>
+					<p class="mt-2 text-[14px] text-muted">
+						You answered ${attempt.correctAnswers} of ${attempt.totalQuestions} questions correctly.
+					</p>
+				</div>
+			</div>
+		</section>
 
-                        <span class="text-4xl font-bold">
-                            ${attempt.score}%
-                        </span>
-                        <span class="text-sm text-slate-400">
-                            Overall Score
-                        </span>
-                    </div>
-                </div>
+		<%-- ---------- three figures ---------- --%>
+		<section class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
 
-                <div class="text-center md:text-left">
+			<div class="rounded-xl border border-line bg-card p-5">
+				<p class="text-[12px] font-semibold uppercase tracking-wide text-faint">XP earned</p>
+				<p class="mt-2 font-display text-[30px] font-semibold leading-none text-xp-text">
+					+${attempt.xpEarned}
+				</p>
+			</div>
 
-                    <h2 class="text-2xl font-semibold mb-2">
+			<div class="rounded-xl border border-line bg-card p-5">
+				<p class="text-[12px] font-semibold uppercase tracking-wide text-faint">Correct</p>
+				<p class="mt-2 font-display text-[30px] font-semibold leading-none text-good-text">
+					${attempt.correctAnswers}/${attempt.totalQuestions}
+				</p>
+			</div>
 
-                        <c:choose>
-                            <c:when test="${attempt.score >= 80}">
-                                Excellent work,
-                            </c:when>
-                            <c:when test="${attempt.score >= 60}">
-                                Good work,
-                            </c:when>
-                            <c:otherwise>
-                                Keep learning,
-                            </c:otherwise>
-                        </c:choose>
-                        <c:out value="${attempt.student.firstName}"/>!
-                    </h2>
+			<div class="rounded-xl border border-line bg-card p-5">
+				<p class="text-[12px] font-semibold uppercase tracking-wide text-faint">Incorrect</p>
+				<p class="mt-2 font-display text-[30px] font-semibold leading-none text-warn-text">
+					${attempt.totalQuestions - attempt.correctAnswers}
+				</p>
+			</div>
+		</section>
 
-                    <p class="text-slate-400">
-                        You answered ${attempt.correctAnswers}
-                        out of ${attempt.totalQuestions}
-                        questions correctly.
-                    </p>
-                </div>
-            </div>
-        </section>
+		<%-- ---------- per topic ---------- --%>
+		<section class="mt-4 rounded-xl border border-line bg-card p-6">
+			<h2 class="font-display text-base font-semibold">Performance by topic</h2>
+			<p class="mt-1.5 text-[13px] text-muted">How you did on each topic in this subject.</p>
 
-        <!-- Statistics -->
-        <section class="grid grid-cols-1 sm:grid-cols-3
-                        gap-4 mb-6">
-            <!-- XP -->
-            <div class="bg-slate-800 rounded-xl p-6">
-                <p class="text-slate-400 mb-2">
-                    XP Earned
-                </p>
-                <p class="text-3xl font-bold text-amber-400">
-                    +${attempt.xpEarned} XP
-                </p>
-            </div>
+			<c:if test="${empty performances}">
+				<p class="mt-5 rounded-lg border border-line bg-canvas px-4 py-6 text-center text-[13.5px] text-muted">
+					No topic results available.
+				</p>
+			</c:if>
 
-            <!-- Correct answers -->
-            <div class="bg-slate-800 rounded-xl p-6">
-                <p class="text-slate-400 mb-2">
-                    Correct Answers
-                </p>
-                <p class="text-3xl font-bold text-emerald-400">
-                    ${attempt.correctAnswers}/${attempt.totalQuestions}
-                </p>
-            </div>
+			<div class="mt-5 flex flex-col gap-5">
+				<c:forEach var="topic" items="${performances}">
 
-            <!-- Incorrect answers -->
-            <div class="bg-slate-800 rounded-xl p-6">
+					<c:choose>
+						<c:when test="${topic.percentage >= 80}">
+							<c:set var="barColor" value="bg-good"/>
+							<c:set var="textColor" value="text-good-text"/>
+						</c:when>
+						<c:when test="${topic.percentage >= 60}">
+							<c:set var="barColor" value="bg-xp"/>
+							<c:set var="textColor" value="text-xp-text"/>
+						</c:when>
+						<c:otherwise>
+							<c:set var="barColor" value="bg-warn"/>
+							<c:set var="textColor" value="text-warn-text"/>
+						</c:otherwise>
+					</c:choose>
 
-                <p class="text-slate-400 mb-2">
-                    Incorrect Answers
-                </p>
-                <p class="text-3xl font-bold text-rose-400">
-                    ${attempt.totalQuestions - attempt.correctAnswers}
-                </p>
-            </div>
-        </section>
+					<div>
+						<div class="flex items-baseline justify-between">
+							<span class="text-[14.5px] font-semibold">
+								<c:out value="${topic.topicName}"/>
+							</span>
+							<span class="text-[13px] font-semibold ${textColor}">
+								${topic.percentage}%
+							</span>
+						</div>
 
-        <!-- Performance by topic -->
-        <section class="bg-slate-800 rounded-2xl p-6 mb-6">
-            <h2 class="text-xl font-semibold mb-2">
-                Performance by Topic
-            </h2>
-            <p class="text-slate-400 text-sm mb-6">
-                See how you performed in each topic.
-            </p>
-            <c:if test="${empty performances}">
-                <p class="text-slate-400">
-                    No topic results available.
-                </p>
-            </c:if>
-            <c:forEach var="topic" items="${performances}">
-                <!-- Determine progress bar color -->
-                <c:choose>
-                    <c:when test="${topic.percentage >= 80}">
-                        <c:set var="barColor" value="bg-emerald-400"/>
-                        <c:set var="textColor" value="text-emerald-400"/>
-                    </c:when>
+						<div class="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-canvas">
+							<div class="h-2.5 rounded-full ${barColor}"
+							     role="progressbar"
+							     aria-label="Topic performance"
+							     aria-valuenow="${topic.percentage}"
+							     aria-valuemin="0"
+							     aria-valuemax="100"
+							     style="width: ${topic.percentage}%">
+							</div>
+						</div>
 
-                    <c:when test="${topic.percentage >= 60}">
-                        <c:set var="barColor" value="bg-amber-400"/>
-                        <c:set var="textColor" value="text-amber-400"/>
-                    </c:when>
+						<div class="mt-1.5 flex justify-between text-[12.5px]">
+							<span class="text-faint">
+								${topic.correctAnswers} of ${topic.totalQuestions} correct
+							</span>
+							<span class="${textColor}">
+								${topic.status}
+							</span>
+						</div>
+					</div>
+				</c:forEach>
+			</div>
+		</section>
 
-                    <c:otherwise>
-                        <c:set var="barColor" value="bg-rose-400"/>
-                        <c:set var="textColor" value="text-rose-400"/>
-                    </c:otherwise>
-                </c:choose>
+		<%-- ---------- AI feedback ---------- --%>
+		<section class="mt-4 rounded-xl border border-line border-l-4 border-l-brand bg-card p-6">
+			<h2 class="font-display text-base font-semibold text-brand">Your feedback</h2>
 
-                <div class="mb-6">
-                    <div class="flex justify-between mb-2">
-                        <span class="font-medium">
-                            <c:out value="${topic.topicName}"/>
-                        </span>
-                        <span class="${textColor} font-semibold">
-                            ${topic.percentage}%
-                        </span>
-                    </div>
+			<c:choose>
+				<c:when test="${attempt.analysisSource == 'GEMINI'}">
+					<p class="mt-1.5 text-[13px] text-muted">Written for you by Gemini.</p>
+				</c:when>
+				<c:otherwise>
+					<p class="mt-1.5 text-[13px] text-muted">Based on your topic scores.</p>
+				</c:otherwise>
+			</c:choose>
 
-                    <div class="w-full bg-slate-700 rounded-full h-2.5">
+			<p id="aiAssessment" class="mt-4 whitespace-pre-line text-[14px] leading-relaxed text-muted">
+				<c:out value="${aiAssessment}"/>
+			</p>
 
-                        <div class="${barColor} h-2.5 rounded-full"
-                             role="progressbar"
-                             aria-label="Topic performance"
-                             aria-valuenow="${topic.percentage}"
-                             aria-valuemin="0"
-                             aria-valuemax="100"
-                             style="width: ${topic.percentage}%">
-                        </div>
-                    </div>
+			<c:if test="${attempt.analysisSource != 'GEMINI'}">
+				<button id="generateAiBtn"
+				        data-url="${pageContext.request.contextPath}/student/assessment/${attempt.id}/ai"
+				        class="mt-5 rounded-lg bg-brand px-4 py-2.5 text-[13.5px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+					Generate AI assessment
+				</button>
+			</c:if>
 
-                    <div class="flex justify-between text-sm mt-2">
-                        <span class="text-slate-400">
-                            ${topic.correctAnswers} of
-                            ${topic.totalQuestions} correct
-                        </span>
-                        <span class="${textColor}">
-                            ${topic.status}
-                        </span>
-                    </div>
-                </div>
-            </c:forEach>
-        </section>
+			<%-- OUTSIDE BASICS: the csrf header pair, note 3 at the top --%>
+			<input type="hidden" id="csrfToken" value="${_csrf.token}"/>
+			<input type="hidden" id="csrfHeader" value="${_csrf.headerName}"/>
 
-        <!-- AI Assessment -->
-        <section class="bg-slate-800 rounded-2xl p-6 mb-6 border-l-4 border-sky-400">
-            <h2 class="text-xl font-semibold text-sky-400 mb-2">
-                Your Assessment Feedback
-            </h2>
-            <c:choose>
-                <c:when test="${attempt.analysisSource == 'GEMINI'}">
-                    <p class="text-slate-400 text-sm mb-4">
-                        Personalized feedback powered by Gemini
-                    </p>
-                </c:when>
-                <c:otherwise>
-                    <p class="text-slate-400 text-sm mb-4">
-                        Feedback based on your topic scores
-                    </p>
-                </c:otherwise>
-            </c:choose>
-            <p id="aiAssessment"
-               class="text-slate-300 leading-relaxed whitespace-pre-line">
-                <c:out value="${aiAssessment}"/>
-            </p>
-            <c:if test="${attempt.analysisSource != 'GEMINI'}">
+			<p id="aiStatus" class="mt-3 text-[12.5px] text-faint"></p>
+		</section>
 
-    <button id="generateAiBtn"
+		<%-- ---------- answer review ---------- --%>
+		<section class="mt-4 rounded-xl border border-line bg-card p-6">
+			<%-- OUTSIDE BASICS: <details>, note 4 at the top --%>
+			<details>
+				<summary class="cursor-pointer font-display text-base font-semibold">
+					Review my answers
+				</summary>
 
-            data-url="${pageContext.request.contextPath}/student/assessment/${attempt.id}/ai"
+				<c:forEach var="answer" items="${answers}" varStatus="loop">
+					<div class="border-b border-line py-5 last:border-b-0">
 
-            class="mt-5 bg-sky-400 hover:bg-sky-300
-                   text-slate-900 font-semibold
-                   px-4 py-2 rounded-lg">
+						<p class="text-[14.5px] font-semibold">
+							${loop.count}. <c:out value="${answer.question.questionText}"/>
+						</p>
 
-        Generate AI Assessment
+						<p class="mt-2 text-[13.5px] text-muted">
+							Your answer: <span class="font-semibold"><c:out value="${answer.selectedAnswer}"/></span>
+						</p>
 
-    </button>
+						<c:choose>
+							<c:when test="${answer.correct}">
+								<p class="mt-2 text-[13px] font-semibold text-good-text">Correct</p>
+							</c:when>
+							<c:otherwise>
+								<p class="mt-2 text-[13px] font-semibold text-warn-text">Incorrect</p>
+								<p class="mt-1.5 text-[13.5px] text-ink">
+									Correct answer:
+									<span class="font-semibold"><c:out value="${answer.question.correctAnswer}"/></span>
+								</p>
+								<p class="mt-1.5 text-[13px] text-muted">
+									<c:out value="${answer.question.explanation}"/>
+								</p>
+							</c:otherwise>
+						</c:choose>
+					</div>
+				</c:forEach>
+			</details>
+		</section>
 
-</c:if>
+		<a href="${pageContext.request.contextPath}/student/dashboard"
+		   class="mt-6 inline-block rounded-lg bg-brand px-6 py-3 text-[13.5px] font-semibold text-white hover:bg-brand-hover">
+			Back to dashboard
+		</a>
 
-<input type="hidden"
-       id="csrfToken"
-       value="${_csrf.token}"/>
+	</main>
 
-<input type="hidden"
-       id="csrfHeader"
-       value="${_csrf.headerName}"/>
-
-<p id="aiStatus" class="text-sm text-slate-400 mt-3"></p>
-        </section>
-
-        <!-- Review answers -->
-        <section class="bg-slate-800 rounded-2xl p-6 mb-6">
-            <details>
-                <summary class="text-xl font-semibold cursor-pointer">
-                    Review My Answers
-                </summary>
-                <c:forEach var="answer" items="${answers}" varStatus="loop">
-                    <div class="border-b border-slate-700 py-5">
-                        <p class="font-medium mb-3">
-                            ${loop.count}.
-                            <c:out value="${answer.question.questionText}"/>
-                        </p>
-                        <p class="text-slate-400 mb-2">
-                            Your answer:
-                            <c:out value="${answer.selectedAnswer}"/>
-                        </p>
-                        <c:choose>
-                            <c:when test="${answer.correct}">
-                                <p class="text-emerald-400">
-                                    Correct
-                                </p>
-                            </c:when>
-                            <c:otherwise>
-                                <p class="text-rose-400 mb-2">
-                                    Incorrect
-                                </p>
-                                <p class="text-slate-300 mb-2">
-                                    Correct answer:
-                                    <c:out value="${answer.question.correctAnswer}"/>
-                                </p>
-                                <p class="text-slate-400 text-sm">
-                                    <c:out value="${answer.question.explanation}"/>
-                                </p>
-                            </c:otherwise>
-                        </c:choose>
-                    </div>
-                </c:forEach>
-            </details>
-        </section>
-
-        <!-- Navigation button -->
-        <a href="${pageContext.request.contextPath}/student/dashboard"
-           class="inline-block bg-sky-400 hover:bg-sky-300
-                  text-slate-900 font-semibold px-6 py-3
-                  rounded-lg">
-            Back to Dashboard
-        </a>
-    </main>
+	<%-- FIXED: this was missing, so the Generate button never did anything --%>
+	<script src="${pageContext.request.contextPath}/js/assessmentResult.js"></script>
 </body>
 </html>

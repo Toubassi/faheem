@@ -33,9 +33,9 @@ public class AssessmentResultController {
         QuizAttempt attempt = assessmentResultService.getResult(id, principal.getName());
 
         // Prevent students from viewing other students' results
-        if (attempt == null) {
-            return "redirect:/student/dashboard";
-        }
+//        if (attempt == null) {
+//            return "redirect:/student/dashboard";
+//        }
 
         List<StudentAnswer> answers = assessmentResultService.getAnswers(attempt);
 

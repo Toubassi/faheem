@@ -18,7 +18,9 @@ import com.axsos.faheem.repositories.QuestionRepository;
 import com.axsos.faheem.repositories.QuizAttemptRepository;
 import com.axsos.faheem.repositories.StudentRepository;
 
-import jakarta.transaction.Transactional;
+// NOTE: must be Spring's Transactional, not jakarta.transaction's.
+// Only this one has the readOnly attribute used below.
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AssessmentSubmissionService {

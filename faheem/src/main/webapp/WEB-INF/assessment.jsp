@@ -1,235 +1,133 @@
-
-<%@ page language="java"
-    contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8" %>
-
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%--
+	Sitting an assessment: every question with its four options.
 
+	Restyled from the dark prototype palette to the Faheem design system.
+	The form action, the CSRF and submissionToken inputs, the
+	answer_${question.id} field names and the A/B/C/D values are all
+	exactly as they were - the controller sees an identical submission.
+
+	NOTE - outside the bootcamp basics on this page:
+
+	1. uri="jakarta.tags.core"   (Jakarta JSTL)
+
+	2. The hidden _csrf input
+	   Spring Security rejects any POST without this token (403).
+
+	3. Tailwind CDN + /js/faheem-theme.js for the design-system colours.
+
+	4. has-[:checked]:border-brand
+	   A Tailwind "arbitrary variant". It styles the label when the radio
+	   INSIDE it is checked, which is how the chosen option highlights
+	   without a line of JavaScript.
+
+	5. <c:set var="optionClass" ...>
+	   All four options share one long class list, so it is stored once in
+	   a variable instead of being repeated four times.
+--%>
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Assessment - Faheem</title>
-
-    <script src="https://cdn.tailwindcss.com"></script>
-
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title><c:out value="${subjectName}"/> assessment - Faheem</title>
+	<link rel="icon" type="image/svg+xml" href="${pageContext.request.contextPath}/images/faheem-mark.svg">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap">
+	<script src="https://cdn.tailwindcss.com"></script>
+	<script src="${pageContext.request.contextPath}/js/faheem-theme.js"></script>
 </head>
-
-<body class="min-h-screen bg-slate-900 text-slate-100">
-
-    <!-- Navigation -->
-
-    <nav class="bg-slate-800 border-b border-slate-700">
-
-        <div class="max-w-4xl mx-auto px-6 py-4
-                    flex justify-between items-center">
-
-            <h1 class="text-2xl font-bold text-sky-400">
-                Faheem.
-            </h1>
-
-            <a href="${pageContext.request.contextPath}/student/dashboard"
-               class="text-slate-300 hover:text-white">
-
-                Dashboard
-
-            </a>
-
-        </div>
-
-    </nav>
-
-
-    <main class="max-w-4xl mx-auto px-6 py-10">
-
-        <h1 class="text-3xl font-bold mb-2">
-
-            <c:out value="${subjectName}"/> Assessment
-
-        </h1>
-
-        <p class="text-slate-400 mb-8">
-            Answer all questions before submitting.
-        </p>
-
-
-        <!-- Assessment form -->
-
-        <form method="POST"
-
-              action="${pageContext.request.contextPath}/student/assessment/submit/${subjectId}">
-
-
-            <!-- CSRF protection -->
-
-            <input type="hidden"
-                   name="${_csrf.parameterName}"
-                   value="${_csrf.token}"/>
-
-
-            <!-- Submission token -->
-
-            <input type="hidden"
-                   name="submissionToken"
-                   value="${submissionToken}"/>
-
-
-            <!-- Questions -->
-
-            <c:forEach var="question"
-                       items="${questions}"
-                       varStatus="loop">
-
-                <section class="bg-slate-800 rounded-xl
-                                p-6 mb-6">
-
-
-                    <!-- Question information -->
-
-                    <div class="flex justify-between mb-4">
-
-                        <p class="text-sky-400 text-sm">
-
-                            Question ${loop.count}
-
-                        </p>
-
-                        <p class="text-slate-400 text-sm">
-
-                            <c:out value="${question.topic.name}"/>
-
-                        </p>
-
-                    </div>
-
-
-                    <!-- Question text -->
-
-                    <h2 class="text-xl font-semibold mb-5">
-
-                        <c:out value="${question.questionText}"/>
-
-                    </h2>
-
-
-                    <!-- Option A -->
-
-                    <label class="flex items-center gap-3
-                                  bg-slate-900 border border-slate-700
-                                  rounded-lg p-4 mb-3 cursor-pointer
-                                  hover:border-sky-400
-                                  has-[:checked]:border-sky-400">
-
-                        <input type="radio"
-                               name="answer_${question.id}"
-                               value="A"
-                               class="accent-sky-400"
-                               required>
-
-                        <span>
-
-                            A. <c:out value="${question.optionA}"/>
-
-                        </span>
-
-                    </label>
-
-
-                    <!-- Option B -->
-
-                    <label class="flex items-center gap-3
-                                  bg-slate-900 border border-slate-700
-                                  rounded-lg p-4 mb-3 cursor-pointer
-                                  hover:border-sky-400
-                                  has-[:checked]:border-sky-400">
-
-                        <input type="radio"
-                               name="answer_${question.id}"
-                               value="B"
-                               class="accent-sky-400"
-                               required>
-
-                        <span>
-
-                            B. <c:out value="${question.optionB}"/>
-
-                        </span>
-
-                    </label>
-
-
-                    <!-- Option C -->
-
-                    <label class="flex items-center gap-3
-                                  bg-slate-900 border border-slate-700
-                                  rounded-lg p-4 mb-3 cursor-pointer
-                                  hover:border-sky-400
-                                  has-[:checked]:border-sky-400">
-
-                        <input type="radio"
-                               name="answer_${question.id}"
-                               value="C"
-                               class="accent-sky-400"
-                               required>
-
-                        <span>
-
-                            C. <c:out value="${question.optionC}"/>
-
-                        </span>
-
-                    </label>
-
-
-                    <!-- Option D -->
-
-                    <label class="flex items-center gap-3
-                                  bg-slate-900 border border-slate-700
-                                  rounded-lg p-4 cursor-pointer
-                                  hover:border-sky-400
-                                  has-[:checked]:border-sky-400">
-
-                        <input type="radio"
-                               name="answer_${question.id}"
-                               value="D"
-                               class="accent-sky-400"
-                               required>
-
-                        <span>
-
-                            D. <c:out value="${question.optionD}"/>
-
-                        </span>
-
-                    </label>
-
-                </section>
-
-            </c:forEach>
-
-
-            <!-- Submit button -->
-
-            <button type="submit"
-
-                    class="w-full bg-sky-400 hover:bg-sky-300
-                           text-slate-900 font-bold
-                           py-4 rounded-xl">
-
-                Submit Assessment
-
-            </button>
-
-        </form>
-
-    </main>
+<body class="min-h-screen bg-canvas font-sans text-ink">
+
+	<header class="border-b border-line bg-card">
+		<div class="mx-auto flex max-w-4xl items-center justify-between px-6 py-3.5">
+			<a href="${pageContext.request.contextPath}/student/dashboard" class="flex items-center gap-2.5">
+				<img src="${pageContext.request.contextPath}/images/faheem-mark.svg" width="30" height="30" alt="">
+				<span class="font-display text-[15px] font-semibold">Faheem</span>
+			</a>
+			<a href="${pageContext.request.contextPath}/student/dashboard"
+			   class="text-[13.5px] text-muted hover:text-ink">Dashboard</a>
+		</div>
+	</header>
+
+	<main class="mx-auto max-w-4xl px-6 py-9">
+
+		<h1 class="font-display text-[26px] font-semibold">
+			<c:out value="${subjectName}"/> assessment
+		</h1>
+		<p class="mt-1.5 text-sm text-muted">Answer every question, then submit at the bottom.</p>
+
+		<%-- one class list for all four options, see note 5 --%>
+		<c:set var="optionClass"
+		       value="flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-canvas p-4 text-[14.5px] hover:border-brand-soft has-[:checked]:border-brand has-[:checked]:bg-[#F8F6FF]" />
+
+		<form method="POST"
+		      action="${pageContext.request.contextPath}/student/assessment/submit/${subjectId}"
+		      class="mt-7">
+
+			<%-- OUTSIDE BASICS: the CSRF token, note 2 at the top --%>
+			<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+
+			<%-- stops the same attempt being submitted twice --%>
+			<input type="hidden" name="submissionToken" value="${submissionToken}" />
+
+			<c:forEach var="question" items="${questions}" varStatus="loop">
+
+				<section class="mb-4 rounded-xl border border-line bg-card p-6">
+
+					<div class="flex items-center justify-between">
+						<span class="rounded-full bg-brand-pale px-2.5 py-1 text-[11.5px] font-semibold text-brand">
+							Question ${loop.count} of ${loop.end + 1}
+						</span>
+						<span class="text-[12.5px] text-faint">
+							<c:out value="${question.topic.name}"/>
+						</span>
+					</div>
+
+					<h2 class="mt-4 font-display text-lg font-semibold leading-snug">
+						<c:out value="${question.questionText}"/>
+					</h2>
+
+					<div class="mt-5 flex flex-col gap-2.5">
+
+						<label class="${optionClass}">
+							<input type="radio" name="answer_${question.id}" value="A" required
+							       class="mt-0.5 accent-[#5B42C3]">
+							<span><span class="font-semibold">A.</span> <c:out value="${question.optionA}"/></span>
+						</label>
+
+						<label class="${optionClass}">
+							<input type="radio" name="answer_${question.id}" value="B" required
+							       class="mt-0.5 accent-[#5B42C3]">
+							<span><span class="font-semibold">B.</span> <c:out value="${question.optionB}"/></span>
+						</label>
+
+						<label class="${optionClass}">
+							<input type="radio" name="answer_${question.id}" value="C" required
+							       class="mt-0.5 accent-[#5B42C3]">
+							<span><span class="font-semibold">C.</span> <c:out value="${question.optionC}"/></span>
+						</label>
+
+						<label class="${optionClass}">
+							<input type="radio" name="answer_${question.id}" value="D" required
+							       class="mt-0.5 accent-[#5B42C3]">
+							<span><span class="font-semibold">D.</span> <c:out value="${question.optionD}"/></span>
+						</label>
+					</div>
+				</section>
+			</c:forEach>
+
+			<button type="submit"
+			        class="w-full rounded-xl bg-brand px-5 py-4 text-[15px] font-semibold text-white hover:bg-brand-hover">
+				Submit assessment
+			</button>
+
+			<p class="mt-3 text-center text-xs text-faint">
+				You cannot change your answers after submitting.
+			</p>
+		</form>
+
+	</main>
 
 </body>
-
 </html>

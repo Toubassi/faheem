@@ -67,9 +67,12 @@
 			<version>3.0.1</version>
 		</dependency>
 		<!--
-			Gemini. Re-enable on Day 3, together with this line in application.properties:
-			spring.ai.google.genai.api-key=${GEMINI_API_KEY}
-			Until a key exists this starter stops the whole app from booting.
+			Gemini (Spring AI). ENABLED - do not comment this out.
+			GeminiService imports org.springframework.ai.chat.client.ChatClient,
+			so without this starter the project does not compile at all.
+			The key is read in application.properties, which supplies a fallback
+			value so the app still boots when GEMINI_API_KEY is not set. Only
+			the AI calls fail until the real key is in the environment.
 		-->
 		<dependency>
 			<groupId>org.springframework.ai</groupId>
@@ -101,18 +104,6 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.tomcat.embed</groupId>
-			<artifactId>tomcat-embed-jasper</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>jakarta.servlet.jsp.jstl</groupId>
-			<artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.glassfish.web</groupId>
-			<artifactId>jakarta.servlet.jsp.jstl</artifactId>
 		</dependency>
 	</dependencies>
 	<dependencyManagement>

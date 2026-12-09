@@ -36,15 +36,22 @@ public class SecurityConfig {
 			AuthenticationSuccessHandler loginSuccessHandler) throws Exception {
 		http
 			.authorizeHttpRequests(auth -> auth
-				// OUTSIDE BASICS: "/WEB-INF/**" below.
-				// When a controller returns "login", Spring forwards internally to
-				// /WEB-INF/login.jsp. This version of Spring Security checks that
-				// forward as if it were a new request, so the JSP path itself has to
-				// be allowed - otherwise it is denied and redirected back to /login,
-				// which forwards again: an endless redirect loop.
-				// It is safe: Tomcat never serves /WEB-INF to a browser directly.
+				// OUTSIDE BASICS: the dispatcherTypeMatchers line below.
+				//
+				// The bug it fixes: when a controller returns "auth-book",
+				// Spring does not send a new request to the browser - it
+				// FORWARDS internally to /WEB-INF/auth-book.jsp. This version
+				// of Spring Security authorizes that forward as if it were a
+				// fresh request from outside, finds nobody signed in, and
+				// redirects to /login... which forwards again. Endless loop,
+				// which is the ERR_TOO_MANY_REDIRECTS we were stuck on.
+				//
+				// This line says: do not authorize internal FORWARD or ERROR
+				// dispatches at all, only real requests from the browser. It
+				// is the documented fix and replaces an earlier workaround
+				// that permitted "/WEB-INF/**" by path.
+				.dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
 				.requestMatchers("/", "/login", "/register", "/error",
-				                 "/WEB-INF/**",
 				                 "/css/**", "/js/**", "/images/**").permitAll()
 				.requestMatchers("/teacher/**").hasRole("TEACHER")
 				.requestMatchers("/student/**").hasRole("STUDENT")
@@ -53,7 +60,8 @@ public class SecurityConfig {
 			.formLogin(form -> form
 				.loginPage("/login")
 				.loginProcessingUrl("/login")
-				.usernameParameter("login")   // the single field: email OR username
+				// must match the input's name= in auth-book.jsp
+				.usernameParameter("identifier")   // the single field: email OR username
 				.passwordParameter("password")
 				.successHandler(loginSuccessHandler)
 				.failureUrl("/login?error")

@@ -6,12 +6,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Student details | Faheem</title>
-    <%@ include file="layout/head.jspf" %>
+    <%-- was layout/head.jspf --%>
+    <link rel="icon" type="image/svg+xml" href="<c:url value='/images/faheem-mark.svg'/>">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Poppins:wght@600;700&amp;display=swap">
+    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
 </head>
 <body>
 <header class="site-header">
     <div class="site-bar">
-        <a href="<c:url value='/teacher/students'/>" class="brand"><%@ include file="layout/brand.jspf" %></a>
+        <a href="<c:url value='/teacher/students'/>" class="brand"><img class="brand-mark" src="<c:url value='/images/faheem-mark.svg'/>" width="32" height="32" alt="">
+<span class="brand-wordmark">
+    <span class="brand-arabic" lang="ar" dir="rtl">&#x641;&#x64E;&#x647;&#x650;&#x64A;&#x645;</span>
+    <span class="brand-latin">Faheem</span>
+</span></a>
         <form method="post" action="<c:url value='/logout'/>">
             <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
             <button type="submit" class="button button-outline">Sign out</button>

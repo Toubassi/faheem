@@ -6,7 +6,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:choose><c:when test="${currentPage eq 'register'}">Teacher registration</c:when><c:otherwise>Sign in</c:otherwise></c:choose> | Faheem</title>
-    <%@ include file="layout/head.jspf" %>
+    <%-- was layout/head.jspf --%>
+    <link rel="icon" type="image/svg+xml" href="<c:url value='/images/faheem-mark.svg'/>">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Poppins:wght@600;700&amp;display=swap">
+    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
     <link rel="stylesheet" href="<c:url value='/css/auth-book.css'/>">
     <script src="<c:url value='/js/auth-book.js'/>" defer></script>
 </head>
@@ -32,7 +35,12 @@
         <section class="auth-page auth-front" data-page="login" aria-labelledby="login-title"<c:if test="${currentPage ne 'login'}"> inert aria-hidden="true"</c:if>>
             <div class="page-content">
                 <a href="<c:url value='/login'/>" class="brand" data-auth-page="login">
-                    <%@ include file="layout/brand.jspf" %>
+                    <%-- was layout/brand.jspf --%>
+                    <img class="brand-mark" src="<c:url value='/images/faheem-mark.svg'/>" width="32" height="32" alt="">
+                    <span class="brand-wordmark">
+                        <span class="brand-arabic" lang="ar" dir="rtl">&#x641;&#x64E;&#x647;&#x650;&#x64A;&#x645;</span>
+                        <span class="brand-latin">Faheem</span>
+                    </span>
                 </a>
                 <p class="eyebrow auth-kicker">Welcome back</p>
                 <h1 id="login-title" tabindex="-1" class="auth-title">Sign in to your account</h1>
@@ -78,7 +86,12 @@
         <section class="auth-page auth-back" data-page="register" aria-labelledby="register-title"<c:if test="${currentPage ne 'register'}"> inert aria-hidden="true"</c:if>>
             <div class="page-content">
                 <a href="<c:url value='/login'/>" class="brand" data-auth-page="login">
-                    <%@ include file="layout/brand.jspf" %>
+                    <%-- was layout/brand.jspf --%>
+                    <img class="brand-mark" src="<c:url value='/images/faheem-mark.svg'/>" width="32" height="32" alt="">
+                    <span class="brand-wordmark">
+                        <span class="brand-arabic" lang="ar" dir="rtl">&#x641;&#x64E;&#x647;&#x650;&#x64A;&#x645;</span>
+                        <span class="brand-latin">Faheem</span>
+                    </span>
                 </a>
                 <p class="eyebrow auth-kicker">Teacher account</p>
                 <h1 id="register-title" tabindex="-1" class="auth-title">Create your account</h1>

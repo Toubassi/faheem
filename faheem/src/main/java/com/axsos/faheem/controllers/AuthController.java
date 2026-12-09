@@ -1,26 +1,33 @@
 package com.axsos.faheem.controllers;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+
+import jakarta.validation.Valid;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
+import com.axsos.faheem.forms.TeacherRegistrationForm;
 import com.axsos.faheem.models.Teacher;
-import com.axsos.faheem.services.TeacherService;
-
-import jakarta.validation.Valid;
+import com.axsos.faheem.repositories.TeacherRepository;
 
 @Controller
 public class AuthController {
 
-	private final TeacherService teacherService;
+	private final TeacherRepository teacherRepository;
+	private final PasswordEncoder passwordEncoder;
 
-	public AuthController(TeacherService teacherService) {
-		this.teacherService = teacherService;
+	public AuthController(TeacherRepository teacherRepository, PasswordEncoder passwordEncoder) {
+		this.teacherRepository = teacherRepository;
+		this.passwordEncoder = passwordEncoder;
 	}
 
 	@GetMapping("/")
@@ -29,50 +36,46 @@ public class AuthController {
 	}
 
 	@GetMapping("/login")
-	public String login() {
-		// Spring Security handles POST /login itself.
-		// We only need to show the page.
-		return "login";
+	public String login(Model model) {
+		model.addAttribute("currentPage", "login");
+		model.addAttribute("form", new TeacherRegistrationForm());
+		return "auth-book";
 	}
 
 	@GetMapping("/register")
-	public String registerForm(@ModelAttribute("teacher") Teacher teacher) {
-		return "register";
+	public String register(Model model) {
+		model.addAttribute("form", new TeacherRegistrationForm());
+		model.addAttribute("currentPage", "register");
+		return "auth-book";
 	}
 
 	@PostMapping("/register")
-	public String register(@Valid @ModelAttribute("teacher") Teacher teacher,
-	                       BindingResult result,
-	                       @RequestParam("confirmPassword") String confirmPassword,
-	                       Model model) {
+	public String createTeacher(@Valid @ModelAttribute("form") TeacherRegistrationForm form,
+			BindingResult bindingResult, Model model) {
+		List<String> errors = new ArrayList<>();
 
-		// checks the annotations cannot do on their own
-		if (teacher.getEmail() != null && teacherService.emailExists(teacher.getEmail())) {
-			result.rejectValue("email", "", "That email is already registered");
+		if (!Objects.equals(form.getPassword(), form.getConfirmPassword())) {
+			errors.add("The passwords do not match.");
 		}
-		if (teacher.getPassword() != null && teacher.getPassword().length() < 8) {
-			result.rejectValue("password", "", "Password must be at least 8 characters");
+		if (form.getEmail() != null
+				&& teacherRepository.existsByEmail(form.getEmail().trim().toLowerCase(Locale.ROOT))) {
+			errors.add("An account already exists for this email.");
 		}
-		if (!confirmPassword.equals(teacher.getPassword())) {
-			result.rejectValue("password", "", "Passwords do not match");
-		}
+		bindingResult.getAllErrors().forEach(error -> errors.add(error.getDefaultMessage()));
 
-		if (result.hasErrors()) {
-			copyErrorsToModel(result, model);
-			return "register";
+		if (!errors.isEmpty()) {
+			model.addAttribute("errors", errors);
+			model.addAttribute("currentPage", "register");
+			return "auth-book";
 		}
 
-		teacherService.register(teacher);
+		Teacher teacher = new Teacher();
+		teacher.setFirstName(form.getFirstName().trim());
+		teacher.setLastName(form.getLastName().trim());
+		teacher.setEmail(form.getEmail().trim().toLowerCase(Locale.ROOT));
+		teacher.setPassword(passwordEncoder.encode(form.getPassword()));
+		teacherRepository.save(teacher);
+
 		return "redirect:/login?registered";
-	}
-
-	/**
-	 * Copies each field error into the model as "<field>Error",
-	 * so a plain JSP can print it without Spring's form tags.
-	 */
-	private void copyErrorsToModel(BindingResult result, Model model) {
-		for (FieldError error : result.getFieldErrors()) {
-			model.addAttribute(error.getField() + "Error", error.getDefaultMessage());
-		}
 	}
 }

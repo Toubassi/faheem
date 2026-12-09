@@ -6,6 +6,15 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+/**
+ * The teacher dashboard.
+ *
+ * NOTE: /student/dashboard used to live here too. It now belongs to
+ * StudentDashboardController, which loads the student's real figures.
+ * Two controllers mapping the same URL makes Spring throw
+ * "Ambiguous mapping" and the whole app refuses to start, so there can
+ * only ever be one handler per path.
+ */
 @Controller
 public class DashboardController {
 
@@ -14,11 +23,5 @@ public class DashboardController {
 	public String teacherDashboard(Principal principal, Model model) {
 		model.addAttribute("name", principal.getName());
 		return "teacherDashboard";
-	}
-
-	@GetMapping("/student/dashboard")
-	public String studentDashboard(Principal principal, Model model) {
-		model.addAttribute("name", principal.getName());
-		return "studentDashboard";
 	}
 }
