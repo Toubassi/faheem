@@ -1,0 +1,2 @@
+<c:if test="${not empty status}"><p class="notice" role="status"><c:out value="${status}"/></p></c:if>
+<c:if test="${not empty error}"><p class="notice notice-error" role="alert"><c:out value="${error}"/></p></c:if>

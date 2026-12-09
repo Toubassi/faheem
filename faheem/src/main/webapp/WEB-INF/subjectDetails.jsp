@@ -23,44 +23,16 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>${subject.name} - Faheem</title>
+	<title><c:out value="${subject.name}"/> - Faheem</title>
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap">
 	<script src="https://cdn.tailwindcss.com"></script>
 	<script src="/js/faheem-theme.js"></script>
+    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
+    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
 </head>
 <body class="min-h-screen bg-canvas font-sans text-ink">
 
-	<header class="border-b border-line bg-card">
-		<div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
-			<div class="flex items-center gap-7">
-				<a href="/student/dashboard" class="flex items-center gap-2.5">
-					<svg width="30" height="30" viewBox="0 0 48 48" role="img" aria-label="Faheem">
-						<rect width="48" height="48" rx="13" fill="#5B42C3"></rect>
-						<path d="M24 7 L25.6 11.4 L30 13 L25.6 14.6 L24 19 L22.4 14.6 L18 13 L22.4 11.4 Z" fill="#F59E0B"></path>
-						<path d="M24 23 C20 20.5 14 20 9 21.5 V37.5 C14 36 20 36.5 24 39 Z" fill="#FFFFFF"></path>
-						<path d="M24 23 C28 20.5 34 20 39 21.5 V37.5 C34 36 28 36.5 24 39 Z" fill="#C9BCFF"></path>
-					</svg>
-					<span class="font-display text-[15px] font-semibold">Faheem</span>
-				</a>
-				<nav class="hidden items-center gap-6 sm:flex">
-					<a href="/student/dashboard" class="text-[13.5px] text-muted hover:text-ink">Dashboard</a>
-					<a href="/student/subjects" class="text-[13.5px] font-semibold text-brand">My subjects</a>
-					<a href="#" class="text-[13.5px] text-muted hover:text-ink">Practice</a>
-					<a href="#" class="text-[13.5px] text-muted hover:text-ink">My progress</a>
-				</nav>
-			</div>
-			<div class="flex items-center gap-3.5">
-				<span class="rounded-full bg-[#FEF3E2] px-3 py-1.5 text-[12.5px] font-semibold text-xp-text">
-					${student.totalXp} XP
-				</span>
-				<%-- OUTSIDE BASICS: POST + CSRF, note 3 at the top --%>
-				<form action="/logout" method="post">
-					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-					<button type="submit" class="text-[13px] text-muted hover:text-ink">Log out</button>
-				</form>
-			</div>
-		</div>
-	</header>
+	<%@ include file="student-classroom-nav.jspf" %>
 
 	<main class="mx-auto max-w-6xl px-6 py-9">
 
@@ -100,8 +72,8 @@
 					</div>
 
 					<div>
-						<h1 class="font-display text-[26px] font-semibold">${subject.name}</h1>
-						<p class="mt-1 max-w-md text-[13.5px] text-muted">${subject.description}</p>
+						<h1 class="font-display text-[26px] font-semibold"><c:out value="${subject.name}"/></h1>
+						<p class="mt-1 max-w-md text-[13.5px] text-muted"><c:out value="${subject.description}"/></p>
 						<p class="mt-2.5 text-[13px] font-semibold ${overallText}">
 							${overallBand}
 							<c:if test="${not empty weakTopics}">
@@ -135,7 +107,7 @@
 					<c:forEach var="weak" items="${weakTopics}">
 						<a href="/student/practice/topic/${weak.id}"
 						   class="rounded-full border border-[#E8A9AB] bg-card px-3 py-1.5 text-[12.5px] font-semibold text-warn-text hover:border-warn">
-							${weak.name} &middot; ${masteryByTopic[weak.id] == null ? 0 : masteryByTopic[weak.id]}%
+							<c:out value="${weak.name}"/> &middot; ${masteryByTopic[weak.id] == null ? 0 : masteryByTopic[weak.id]}%
 						</a>
 					</c:forEach>
 				</div>
@@ -176,13 +148,13 @@
 
 								<div class="min-w-0 flex-1">
 									<div class="flex items-center gap-2.5">
-										<span class="text-[14.5px] font-semibold">${topic.name}</span>
+									<span class="text-[14.5px] font-semibold"><c:out value="${topic.name}"/></span>
 										<span class="rounded-full bg-canvas px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-faint">
 											${topic.difficulty}
 										</span>
 									</div>
 									<c:if test="${not empty topic.description}">
-										<p class="mt-1 text-[12.5px] text-muted">${topic.description}</p>
+									<p class="mt-1 text-[12.5px] text-muted"><c:out value="${topic.description}"/></p>
 									</c:if>
 								</div>
 

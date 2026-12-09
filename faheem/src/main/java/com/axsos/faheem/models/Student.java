@@ -82,6 +82,13 @@ public class Student {
 	@OneToMany(mappedBy="student", cascade=CascadeType.ALL)
 	private List<StudentProgress> progressRecords = new ArrayList<>();
 
+	@OneToMany(mappedBy = "student", cascade = CascadeType.REMOVE)
+	private List<TutorTurn> tutorTurns = new ArrayList<>();
+
+	// Practice dates contribute to the streak and are removed with the student.
+	@OneToMany(mappedBy = "student", cascade = CascadeType.REMOVE)
+	private List<PracticeActivity> practiceActivities = new ArrayList<>();
+
 	public Student() {}
 
 	@PrePersist

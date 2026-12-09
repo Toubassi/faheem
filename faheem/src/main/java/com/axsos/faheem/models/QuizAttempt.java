@@ -108,6 +108,12 @@ public class QuizAttempt {
 		this.analysisSource = analysisSource;
 	}
 
+	// Previously saved generated feedback remains available across provider changes.
+	public boolean isGeneratedFeedback() {
+		return analysisSource != null && !analysisSource.isBlank() && !"FALLBACK".equals(analysisSource)
+				&& aiAssessment != null && !aiAssessment.isBlank();
+	}
+
 	public LocalDateTime getCompletedAt() { return completedAt; }
 	public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
 

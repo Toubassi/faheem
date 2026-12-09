@@ -27,7 +27,8 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 	@EntityGraph(attributePaths = {"assignedSubjects", "teacher"})
 	Optional<Student> findWithDashboardDetailsById(Long id);
 
-	@EntityGraph(attributePaths = {"assignedSubjects"})
+	// Teacher previews render the teacher name and assignments after this query completes.
+	@EntityGraph(attributePaths = {"assignedSubjects", "teacher"})
 	Optional<Student> findByIdAndTeacherId(Long id, Long teacherId);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -37,20 +38,21 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 	boolean existsByUsernameAndIdNot(String username, Long id);
 
 	@Query("""
-			select subject.id as subjectId, subject.name as subjectName, topic.name as name,
+			select subject.id as subjectId, coalesce(subject.displayName, subject.name) as subjectName, topic.name as name,
 			       topic.id as topicId, topic.description as description, max(progress.masteryPercentage) as mastery
 			from Student student
 			join student.assignedSubjects subject
 			join subject.topics topic
 			left join StudentProgress progress on progress.student = student and progress.topic = topic
 			where student.id = :studentId
-			group by subject.id, subject.name, topic.id, topic.name, topic.description
+			group by subject.id, subject.displayName, subject.name, topic.id, topic.name, topic.description
 			order by lower(topic.name), topic.id
 			""")
 	List<DashboardTopic> findDashboardTopics(@Param("studentId") Long studentId);
 
 	@Query("""
-			select attempt.subject.name as subjectName, attempt.score as score, attempt.completedAt as completedAt
+			select coalesce(attempt.subject.displayName, attempt.subject.name) as subjectName,
+			       attempt.score as score, attempt.completedAt as completedAt
 			from QuizAttempt attempt
 			where attempt.student.id = :studentId
 			order by attempt.completedAt desc, attempt.id desc

@@ -1,184 +1,178 @@
 package com.axsos.faheem.controllers;
 
-import java.security.Principal;
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Locale;
 import java.util.UUID;
-
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.server.ResponseStatusException;
-
-import com.axsos.faheem.models.Question;
-import com.axsos.faheem.models.QuizAttempt;
-import com.axsos.faheem.services.AssessmentSubmissionService;
+import java.util.Collections;
+import java.util.stream.Collectors;
 
 import jakarta.servlet.http.HttpSession;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.axsos.faheem.models.Question;
+import com.axsos.faheem.repositories.AssessmentRepository;
+import com.axsos.faheem.repositories.QuestionRepository;
+import com.axsos.faheem.services.AssessmentSitting;
+import com.axsos.faheem.services.AssessmentSubmissionService;
+import com.axsos.faheem.services.StudentPrincipal;
+
 @Controller
 public class AssessmentController {
-	 private final AssessmentSubmissionService assessmentService;
+    private static final String ACTIVE = "currentTimedAssessment";
+    private final AssessmentSubmissionService assessments;
+    private final AssessmentRepository tests;
+    private final QuestionRepository questions;
 
-	    public AssessmentController(
-	            AssessmentSubmissionService assessmentService) {
+    public AssessmentController(AssessmentSubmissionService assessments, AssessmentRepository tests,
+            QuestionRepository questions) {
+        this.assessments = assessments;
+        this.tests = tests;
+        this.questions = questions;
+    }
 
-	        this.assessmentService = assessmentService;
-	    }
+    // Publish only subject assessments that the current student is allowed to open.
+    @GetMapping("/student/assessments")
+    public String subjects(Authentication auth, Model model) {
+        Long student = StudentPrincipal.idOf(auth);
+        model.addAttribute("subjects", assessments.getAssignedSubjects(student));
+        model.addAttribute("publishedTests", tests.findDistinctBySubjectStudentsIdAndPublishedTrueOrderByIdDesc(student)
+                .stream().collect(Collectors.groupingBy(test -> test.getSubject().getId())));
+        model.addAttribute("legacySubjects", questions.findLegacyAssessmentSubjectIds(student));
+        return "assessmentSubjects";
+    }
 
+    @GetMapping("/student/assessment/start/{subjectId}")
+    public String startSubject(@PathVariable Long subjectId, Authentication auth, HttpSession session, RedirectAttributes redirect) {
+        Long student = StudentPrincipal.idOf(auth);
+        var subject = assessments.getAssignedSubjects(student).stream().filter(item -> item.getId().equals(subjectId))
+                .findFirst().orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject not found."));
+        return start(session, student, subjectId, subject.getName() + " assessment",
+                "/student/assessment/start/" + subjectId, List.of(), redirect);
+    }
 
-	    // Display assigned subjects
-	    @GetMapping("/student/assessments")
-	    public String showSubjects(
-	            Principal principal, Model model) {
+    @GetMapping("/student/assessment/test/{id}")
+    public String startTest(@PathVariable Long id, Authentication auth, HttpSession session, RedirectAttributes redirect) {
+        Long student = StudentPrincipal.idOf(auth);
+        var test = tests.findDistinctByIdAndSubjectStudentsIdAndPublishedTrue(id, student)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Assessment not found."));
+        return start(session, student, test.getSubject().getId(), test.getTitle(),
+                "/student/assessment/test/" + id, test.getQuestions(), redirect);
+    }
 
-	        model.addAttribute(
-	                "subjects",
-	                assessmentService.getAssignedSubjects(
-	                        principal.getName()));
+    // A retry after abandonment excludes the previous set. Draft questions never enter the pool.
+    private String start(HttpSession session, Long student, Long subject, String title, String retryPath,
+            List<Question> preferred, RedirectAttributes redirect) {
+        synchronized (session) {
+            var previous = (AssessmentSitting) session.getAttribute(ACTIVE);
+            var now = Instant.now();
+            if (previous != null && previous.studentId.equals(student) && !previous.finished() && !previous.abandoned(now)) {
+                return sittingRedirect(previous);
+            }
+            var retry = previous != null && previous.studentId.equals(student) && previous.subjectId.equals(subject)
+                    && previous.abandoned(now);
+            var pool = new ArrayList<>(questions.findPublishedAndLegacyQuestions(subject));
+            Collections.shuffle(pool);
+            var candidates = new ArrayList<>(preferred);
+            candidates.addAll(pool);
+            var excluded = new HashSet<>(retry ? previous.questions : List.of());
+            var excludedPrompts = new HashSet<String>();
+            if (retry) {
+                for (var old : questions.findAllById(previous.questions)) excludedPrompts.add(normalized(old));
+            }
+            var chosen = new LinkedHashMap<String, Long>();
+            for (Question question : candidates) {
+                String prompt = normalized(question);
+                if (!excluded.contains(question.getId()) && !excludedPrompts.contains(prompt)) {
+                    chosen.putIfAbsent(prompt, question.getId());
+                }
+                if (chosen.size() == AssessmentSitting.QUESTION_COUNT) break;
+            }
+            if (chosen.size() < AssessmentSitting.QUESTION_COUNT) {
+                redirect.addFlashAttribute("error", retry
+                        ? "This subject needs 10 different published questions before you can retry."
+                        : "This subject needs at least 10 distinct published questions to start an assessment.");
+                return "redirect:/student/assessments";
+            }
+            var sitting = new AssessmentSitting(UUID.randomUUID().toString(), student, subject, title, retryPath,
+                    new ArrayList<>(chosen.values()), now);
+            session.setAttribute(ACTIVE, sitting);
+            return sittingRedirect(sitting);
+        }
+    }
 
-	        return "assessmentSubjects";
-	    }
+    // Serve a single question so later questions and their timers stay on the server.
+    @GetMapping("/student/assessment/session/{token}")
+    public String show(@PathVariable String token, Authentication auth, HttpSession session, Model model) {
+        synchronized (session) {
+            var sitting = current(session, auth, token);
+            var now = Instant.now();
+            if (sitting.finished()) return grade(sitting);
+            model.addAttribute("assessmentTitle", sitting.title);
+            model.addAttribute("retryPath", sitting.retryPath);
+            model.addAttribute("ended", sitting.abandoned(now));
+            if (!sitting.abandoned(now)) {
+                model.addAttribute("submissionToken", token);
+                model.addAttribute("index", sitting.index());
+                model.addAttribute("questionCount", AssessmentSitting.QUESTION_COUNT);
+                model.addAttribute("question", questions.findById(sitting.questions.get(sitting.index())).orElseThrow());
+                model.addAttribute("questionMillis", sitting.questionMillis(now));
+                model.addAttribute("warningMillis", sitting.warningMillis(now));
+            }
+            return "assessment";
+        }
+    }
 
+    @PostMapping("/student/assessment/session/{token}/answer")
+    public String answer(@PathVariable String token, @RequestParam int index, @RequestParam(required = false) String answer,
+            Authentication auth, HttpSession session) {
+        synchronized (session) {
+            var sitting = current(session, auth, token);
+            sitting.accept(index, answer, Instant.now());
+            return sitting.finished() ? grade(sitting) : sittingRedirect(sitting);
+        }
+    }
 
-	    // Start an assessment
-	    @GetMapping("/student/assessment/start/{subjectId}")
-	    public String startAssessment(
-	            @PathVariable("subjectId") Long subjectId,
-	            Principal principal,
-	            HttpSession session,
-	            Model model) {
+    // Presence signals start or cancel the server's fixed warning window.
+    @PostMapping("/student/assessment/session/{token}/presence")
+    @ResponseBody
+    public Presence presence(@PathVariable String token, @RequestParam boolean away, Authentication auth, HttpSession session) {
+        synchronized (session) {
+            var sitting = current(session, auth, token);
+            var now = Instant.now();
+            sitting.presence(away, now);
+            return new Presence(sitting.abandoned(now), sitting.warningMillis(now));
+        }
+    }
 
-	        List<Question> questions =
-	                assessmentService.getAssessmentQuestions(
-	                        subjectId, principal.getName());
+    private AssessmentSitting current(HttpSession session, Authentication auth, String token) {
+        var sitting = (AssessmentSitting) session.getAttribute(ACTIVE);
+        if (sitting == null || !sitting.token.equals(token) || !sitting.studentId.equals(StudentPrincipal.idOf(auth))) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Assessment session not found.");
+        }
+        return sitting;
+    }
 
+    private String sittingRedirect(AssessmentSitting sitting) {
+        return "redirect:/student/assessment/session/" + sitting.token;
+    }
 
-	        // Generate a unique token
-	        String submissionToken =
-	                UUID.randomUUID().toString();
+    private String grade(AssessmentSitting sitting) {
+        var result = assessments.submitAssessment(sitting.subjectId, sitting.studentId, sitting.token,
+                sitting.questions, sitting.answers());
+        return "redirect:/student/assessment/" + result.getId() + "/result";
+    }
 
-
-	        // Store the original question IDs
-	        List<Long> questionIds = new ArrayList<>();
-
-	        for (Question question : questions) {
-
-	            questionIds.add(question.getId());
-	        }
-
-
-	        // Store assessment information on the server
-	        session.setAttribute(
-	                "assessmentToken", submissionToken);
-
-	        session.setAttribute(
-	                "assessmentSubjectId", subjectId);
-
-	        session.setAttribute(
-	                "assessmentQuestionIds", questionIds);
-
-	        session.setAttribute(
-	                "assessmentUsername", principal.getName());
-
-
-	        // Send information to JSP
-	        model.addAttribute("questions", questions);
-	        model.addAttribute("subjectId", subjectId);
-
-	        model.addAttribute(
-	                "subjectName",
-	                questions.get(0).getTopic()
-	                        .getSubject().getName());
-
-	        model.addAttribute(
-	                "submissionToken", submissionToken);
-
-	        return "assessment";
-	    }
-
-
-	    // Submit and grade an assessment
-	    @PostMapping("/student/assessment/submit/{subjectId}")
-	    public String submitAssessment(
-	            @PathVariable("subjectId") Long subjectId,
-	            @RequestParam("submissionToken") String token,
-	            @RequestParam Map<String, String> submittedAnswers,
-	            Principal principal,
-	            HttpSession session) {
-
-
-	        // Return existing result for repeated submissions
-	        QuizAttempt existingAttempt =
-	                assessmentService.findExistingAttempt(
-	                        token, principal.getName());
-
-	        if (existingAttempt != null) {
-
-	            if (!existingAttempt.getSubject()
-	                    .getId().equals(subjectId)) {
-
-	                throw new ResponseStatusException(
-	                        HttpStatus.BAD_REQUEST,
-	                        "Invalid assessment subject");
-	            }
-
-	            return "redirect:/student/assessment/"
-	                    + existingAttempt.getId() + "/result";
-	        }
-
-
-	        // Retrieve the original assessment information
-	        String sessionToken = (String)
-	                session.getAttribute("assessmentToken");
-
-	        Long sessionSubjectId = (Long)
-	                session.getAttribute("assessmentSubjectId");
-
-	        String sessionUsername = (String)
-	                session.getAttribute("assessmentUsername");
-
-
-	        // Validate the assessment session
-	        if (!token.equals(sessionToken)
-	                || !subjectId.equals(sessionSubjectId)
-	                || !principal.getName().equals(sessionUsername)) {
-
-	            throw new ResponseStatusException(
-	                    HttpStatus.BAD_REQUEST,
-	                    "Invalid or expired assessment session");
-	        }
-
-
-	        @SuppressWarnings("unchecked")
-	        List<Long> questionIds = (List<Long>)
-	                session.getAttribute("assessmentQuestionIds");
-
-	        if (questionIds == null || questionIds.isEmpty()) {
-
-	            throw new ResponseStatusException(
-	                    HttpStatus.BAD_REQUEST,
-	                    "Assessment questions not found");
-	        }
-
-
-	        // Grade and save
-	        QuizAttempt attempt =
-	                assessmentService.submitAssessment(
-	                        subjectId,
-	                        principal.getName(),
-	                        token,
-	                        questionIds,
-	                        submittedAnswers);
-
-
-	        // Redirect to the existing results page
-	        return "redirect:/student/assessment/"
-	                + attempt.getId() + "/result";
-	    }
+    private String normalized(Question question) { return question.getQuestionText().strip().toLowerCase(Locale.ROOT); }
+    public record Presence(boolean abandoned, long warningMillis) {}
 }

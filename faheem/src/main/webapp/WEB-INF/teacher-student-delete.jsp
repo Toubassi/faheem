@@ -10,17 +10,10 @@
     <link rel="icon" type="image/svg+xml" href="<c:url value='/images/faheem-mark.svg'/>">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Poppins:wght@600;700&amp;display=swap">
     <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
+    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
 </head>
 <body>
-<header class="site-header">
-    <div class="site-bar">
-        <a href="<c:url value='/teacher/students'/>" class="brand"><img class="brand-mark" src="<c:url value='/images/faheem-mark.svg'/>" width="32" height="32" alt="">
-<span class="brand-wordmark">
-    <span class="brand-arabic" lang="ar" dir="rtl">&#x641;&#x64E;&#x647;&#x650;&#x64A;&#x645;</span>
-    <span class="brand-latin">Faheem</span>
-</span></a>
-    </div>
-</header>
+<%@ include file="teacher-classroom-nav.jspf" %>
 <main class="workspace compact-workspace">
     <section class="panel" aria-labelledby="delete-title">
         <header class="workspace-title">

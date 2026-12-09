@@ -64,9 +64,9 @@ public class Question {
 	@Column(nullable=false, length=20)
 	private Difficulty difficulty;
 
-	@Enumerated(EnumType.STRING)
+	// Store the original source value so existing questions keep their provenance.
 	@Column(nullable=false, length=20)
-	private QuestionSource source = QuestionSource.MANUAL;
+	private String source = QuestionSource.MANUAL.name();
 
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="topic_id", nullable=false)
@@ -106,8 +106,8 @@ public class Question {
 	public Difficulty getDifficulty() { return difficulty; }
 	public void setDifficulty(Difficulty difficulty) { this.difficulty = difficulty; }
 
-	public QuestionSource getSource() { return source; }
-	public void setSource(QuestionSource source) { this.source = source; }
+	public QuestionSource getSource() { return QuestionSource.fromStored(source); }
+	public void setSource(QuestionSource source) { this.source = source.name(); }
 
 	public Topic getTopic() { return topic; }
 	public void setTopic(Topic topic) { this.topic = topic; }

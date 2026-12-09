@@ -2,6 +2,7 @@ package com.axsos.faheem.models;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -32,6 +33,9 @@ public class Subject {
 	@Column(nullable=false, unique=true, length=80)
 	private String name;
 
+	@Column(name = "display_name", length = 80)
+	private String displayName;
+
 	@Size(max=500, message="Description must be at most 500 characters")
 	@Column(length=500)
 	private String description;
@@ -56,7 +60,12 @@ public class Subject {
 	public Long getId() { return id; }
 	public void setId(Long id) { this.id = id; }
 
-	public String getName() { return name; }
+	public String getName() { return displayName == null ? name : displayName; }
+	public void useTeacherScopedName(String displayName) {
+		// Existing databases have a global unique index on the original name column.
+		this.name = UUID.randomUUID().toString();
+		this.displayName = displayName;
+	}
 	public void setName(String name) { this.name = name; }
 
 	public String getDescription() { return description; }

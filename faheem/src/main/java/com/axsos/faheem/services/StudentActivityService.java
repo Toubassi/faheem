@@ -1,0 +1,72 @@
+package com.axsos.faheem.services;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.HashSet;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.axsos.faheem.models.PracticeActivity;
+import com.axsos.faheem.models.StudentProgress;
+import com.axsos.faheem.models.Topic;
+import com.axsos.faheem.repositories.PracticeActivityRepository;
+import com.axsos.faheem.repositories.QuizAttemptRepository;
+import com.axsos.faheem.repositories.StudentProgressRepository;
+import com.axsos.faheem.repositories.StudentRepository;
+
+@Service
+public class StudentActivityService {
+    private final StudentRepository students;
+    private final StudentProgressRepository progress;
+    private final PracticeActivityRepository practice;
+    private final QuizAttemptRepository exams;
+
+    public StudentActivityService(StudentRepository students, StudentProgressRepository progress,
+            PracticeActivityRepository practice, QuizAttemptRepository exams) {
+        this.students = students;
+        this.progress = progress;
+        this.practice = practice;
+        this.exams = exams;
+    }
+
+    // Lock the student so concurrent exams and practice cannot overwrite XP or topic statistics.
+    @Transactional
+    public int completePractice(Long studentId, Topic topic, boolean correct, boolean topicAligned) {
+        var student = students.findLockedById(studentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found."));
+        if (student.getAssignedSubjects().stream().noneMatch(subject -> subject.getId().equals(topic.getSubject().getId()))) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject is not assigned.");
+        }
+        int xp = correct ? 5 : 0;
+        student.setTotalXp(student.getTotalXp() + xp);
+        practice.save(new PracticeActivity(student, LocalDateTime.now()));
+        if (topicAligned) {
+            var record = progress.findByStudentIdAndTopicId(studentId, topic.getId()).orElseGet(StudentProgress::new);
+            record.setStudent(student);
+            record.setTopic(topic);
+            int count = record.getCompletedActivities();
+            record.setMasteryPercentage((int) Math.round((record.getMasteryPercentage() * (double) count
+                    + (correct ? 100 : 0)) / (count + 1)));
+            record.setCompletedActivities(count + 1);
+            progress.save(record);
+        }
+        return xp;
+    }
+
+    // Count consecutive active calendar days, with today still available if the last activity was yesterday.
+    @Transactional(readOnly = true)
+    public int streak(Long studentId) {
+        var dates = new HashSet<>(practice.activeDates(studentId));
+        dates.addAll(exams.activeDates(studentId));
+        LocalDate date = LocalDate.now();
+        if (!dates.contains(date)) date = date.minusDays(1);
+        int streak = 0;
+        while (dates.contains(date)) {
+            streak++;
+            date = date.minusDays(1);
+        }
+        return streak;
+    }
+}

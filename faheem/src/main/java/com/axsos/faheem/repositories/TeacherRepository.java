@@ -2,7 +2,11 @@ package com.axsos.faheem.repositories;
 
 import java.util.Optional;
 
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
@@ -15,6 +19,10 @@ public interface TeacherRepository extends CrudRepository<Teacher, Long> {
 
 	@EntityGraph(attributePaths = "subjects")
 	Optional<Teacher> findWithSubjectsByEmail(String email);
+
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select teacher from Teacher teacher where teacher.id = :id")
+	Optional<Teacher> findLockedById(Long id);
 
 	boolean existsByEmail(String email);
 }

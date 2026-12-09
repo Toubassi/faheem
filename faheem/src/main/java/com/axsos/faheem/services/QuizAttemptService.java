@@ -16,11 +16,11 @@ public class QuizAttemptService {
 
     // Find an assessment belonging to a specific student
     public QuizAttempt findStudentAttempt(
-            Long id, String username) {
+            Long id, Long studentId) {
 
         return quizAttemptRepo
-                .findByIdAndStudentUsername(id, username)
-                .orElse(null);
+                .findByIdAndStudentId(id, studentId)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Assessment not found."));
     }
 
     // Save or update an assessment

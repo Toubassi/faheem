@@ -1,35 +1,24 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%--
-	NOTE - outside the bootcamp basics on this page:
-	The hidden _csrf input. Logout is a POST (a GET logout link would let
-	another site sign your users out), and Spring Security rejects a POST
-	without the token.
---%>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Teacher dashboard - Faheem</title>
-	<script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Teacher dashboard | Faheem</title>
+    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
+    <link rel="stylesheet" href="<c:url value='/css/classroom.css'/>">
+    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
 </head>
-<body class="min-h-screen bg-slate-900 text-slate-100">
-
-	<div class="min-h-screen flex items-center justify-center px-4">
-		<div class="w-full max-w-2xl rounded-2xl bg-slate-800 p-8 text-center shadow-xl">
-			<p class="text-xs uppercase tracking-widest text-indigo-400 mb-2">Teacher</p>
-			<h1 class="text-2xl font-semibold mb-2">Welcome, ${name}</h1>
-			<p class="text-slate-400 mb-6">Placeholder page - subjects, students and questions go here.</p>
-
-			<form action="/logout" method="post" class="inline">
-				<%-- OUTSIDE BASICS: the CSRF token, see the note at the top --%>
-				<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-				<button type="submit" class="rounded-lg bg-slate-700 hover:bg-slate-600 px-4 py-2 text-sm font-medium">
-					Sign out
-				</button>
-			</form>
-		</div>
-	</div>
-
+<body>
+<%@ include file="teacher-classroom-nav.jspf" %>
+<main class="workspace">
+    <header class="workspace-title"><h1>Teacher workspace</h1><p><c:out value="${name}"/></p></header>
+    <div class="classroom-cards">
+        <section class="panel"><h2>Students</h2><p class="panel-note">Manage student accounts and assignments.</p><p><a href="<c:url value='/teacher/students'/>">Open students</a></p></section>
+        <section class="panel"><h2>Subjects</h2><p class="panel-note">Add topics and upload curriculum books.</p><p><a href="<c:url value='/teacher/subjects'/>">Open subjects</a></p></section>
+        <section class="panel"><h2>Assessments</h2><p class="panel-note">Write tests or review AI-generated drafts.</p><p><a href="<c:url value='/teacher/assessments'/>">Open assessments</a></p></section>
+    </div>
+</main>
 </body>
 </html>

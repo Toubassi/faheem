@@ -21,4 +21,6 @@ public interface TopicRepository extends CrudRepository<Topic, Long> {
 
 	// how many topics a subject has, without loading them all
 	long countBySubjectId(Long subjectId);
+
+	boolean existsBySubjectIdAndNameIgnoreCase(Long subjectId, String name);
 }
