@@ -1,0 +1,117 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage students | Faheem</title>
+    <%@ include file="layout/head.jspf" %>
+</head>
+<body>
+<header class="site-header">
+    <div class="site-bar">
+        <a href="${pageContext.request.contextPath}/teacher/students" class="brand">
+            <%@ include file="layout/brand.jspf" %>
+        </a>
+        <form method="post" action="${pageContext.request.contextPath}/logout">
+            <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
+            <button type="submit" class="button button-outline">Sign out</button>
+        </form>
+    </div>
+</header>
+<main class="workspace">
+    <div class="workspace-title">
+        <p class="eyebrow">Teacher workspace</p>
+        <h1>Your students<c:if test="${not empty teacherName}">, <c:out value="${teacherName}"/></c:if></h1>
+        <p>Create student accounts and share their usernames and passwords with them.</p>
+    </div>
+
+    <c:if test="${param.created != null}">
+        <div role="status" class="notice">
+            Student account created successfully.
+        </div>
+    </c:if>
+    <c:if test="${not empty errors}">
+        <div role="alert" class="notice notice-error">
+            <ul>
+                <c:forEach var="error" items="${errors}">
+                    <li><c:out value="${error}"/></li>
+                </c:forEach>
+            </ul>
+        </div>
+    </c:if>
+
+    <div class="teacher-grid">
+        <section class="panel">
+            <h2>Add a student</h2>
+            <p class="panel-note">Student accounts are created by teachers only.</p>
+            <form method="post" action="${pageContext.request.contextPath}/teacher/students" class="stack-form">
+                <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
+                <div class="field">
+                    <label for="firstName">First name</label>
+                    <input id="firstName" name="firstName" type="text" required minlength="2" maxlength="50" autocomplete="given-name"
+                           value="<c:out value='${form.firstName}'/>">
+                </div>
+                <div class="field">
+                    <label for="lastName">Last name</label>
+                    <input id="lastName" name="lastName" type="text" required minlength="2" maxlength="50" autocomplete="family-name"
+                           value="<c:out value='${form.lastName}'/>">
+                </div>
+                <div class="field">
+                    <label for="username">Student username</label>
+                    <input id="username" name="username" type="text" required minlength="3" maxlength="50" autocomplete="off"
+                           value="<c:out value='${form.username}'/>">
+                    <p class="panel-note">Use a username without @. Students sign in with this name.</p>
+                </div>
+                <div class="field">
+                    <label for="password">Temporary password</label>
+                    <input id="password" name="password" type="password" required minlength="8" maxlength="100" autocomplete="new-password">
+                </div>
+                <button type="submit" class="button">
+                    Create student account
+                </button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="section-heading">
+                <div>
+                    <h2>Student accounts</h2>
+                    <p class="panel-note">Only students assigned to your account are listed.</p>
+                </div>
+                <span class="count"><c:out value="${students.size()}"/> total</span>
+            </div>
+            <c:choose>
+                <c:when test="${empty students}">
+                    <div class="empty-state">
+                        <p>No students yet</p>
+                        <p class="panel-note">Create your first student account using the form.</p>
+                    </div>
+                </c:when>
+                <c:otherwise>
+                    <div class="table-wrap">
+                        <table class="student-table">
+                            <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Username</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <c:forEach var="student" items="${students}">
+                                <tr>
+                                    <td><c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/></td>
+                                    <td><c:out value="${student.username}"/></td>
+                                </tr>
+                            </c:forEach>
+                            </tbody>
+                        </table>
+                    </div>
+                </c:otherwise>
+            </c:choose>
+        </section>
+    </div>
+</main>
+</body>
+</html>
