@@ -4,7 +4,20 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+
+
 
 @Entity
 @Table(name="quiz_attempts")
@@ -23,6 +36,14 @@ public class QuizAttempt {
 
 	@Column(nullable=false)
 	private int correctAnswers;
+	
+	@Column(nullable = false)
+	private int xpEarned;
+
+	@Column(columnDefinition = "TEXT")
+	private String aiAssessment;
+
+	private String analysisSource;
 
 	@Column(nullable=false)
 	private LocalDateTime completedAt;
@@ -37,6 +58,9 @@ public class QuizAttempt {
 
 	@OneToMany(mappedBy="quizAttempt", cascade=CascadeType.ALL)
 	private List<StudentAnswer> answers = new ArrayList<>();
+	
+	@Column(unique = true, length = 36)
+	private String submissionToken;
 
 	public QuizAttempt() {}
 
@@ -58,6 +82,31 @@ public class QuizAttempt {
 
 	public int getCorrectAnswers() { return correctAnswers; }
 	public void setCorrectAnswers(int correctAnswers) { this.correctAnswers = correctAnswers; }
+	
+	
+	public int getXpEarned() {
+		return xpEarned;
+	}
+
+	public void setXpEarned(int xpEarned) {
+		this.xpEarned = xpEarned;
+	}
+
+	public String getAiAssessment() {
+		return aiAssessment;
+	}
+
+	public void setAiAssessment(String aiAssessment) {
+		this.aiAssessment = aiAssessment;
+	}
+
+	public String getAnalysisSource() {
+		return analysisSource;
+	}
+
+	public void setAnalysisSource(String analysisSource) {
+		this.analysisSource = analysisSource;
+	}
 
 	public LocalDateTime getCompletedAt() { return completedAt; }
 	public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
@@ -70,4 +119,14 @@ public class QuizAttempt {
 
 	public List<StudentAnswer> getAnswers() { return answers; }
 	public void setAnswers(List<StudentAnswer> answers) { this.answers = answers; }
+
+	public String getSubmissionToken() {
+		return submissionToken;
+	}
+
+	public void setSubmissionToken(String submissionToken) {
+		this.submissionToken = submissionToken;
+	}
+	
+	
 }

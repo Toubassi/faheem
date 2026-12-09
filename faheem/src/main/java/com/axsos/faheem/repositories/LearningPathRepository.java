@@ -8,4 +8,6 @@ import com.axsos.faheem.models.LearningPath;
 
 public interface LearningPathRepository extends CrudRepository<LearningPath, Long> {
 	Optional<LearningPath> findFirstByStudentIdAndSubjectIdOrderByCreatedAtDescIdDesc(Long studentId, Long subjectId);
+public interface LearningPathRepository extends CrudRepository<LearningPath, Long>{
+
 }
