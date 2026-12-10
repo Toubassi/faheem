@@ -1,5 +1,6 @@
 package com.axsos.faheem.models;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -54,6 +55,9 @@ public class Student {
 	@PositiveOrZero(message="XP cannot be negative")
 	@Column(nullable=false)
 	private int totalXp = 0;
+
+	private LocalDate dailyChallengeDate;
+	private Boolean dailyChallengeCorrect;
 
 	@Column(nullable=false, updatable=false)
 	private LocalDateTime createdAt;
@@ -132,6 +136,15 @@ public class Student {
 
 	public int getTotalXp() { return totalXp; }
 	public void setTotalXp(int totalXp) { this.totalXp = totalXp; }
+
+	public Boolean dailyChallengeResult(LocalDate date) {
+		return date.equals(dailyChallengeDate) ? dailyChallengeCorrect : null;
+	}
+
+	public void recordDailyChallenge(LocalDate date, boolean correct) {
+		dailyChallengeDate = date;
+		dailyChallengeCorrect = correct;
+	}
 
 	public LocalDateTime getCreatedAt() { return createdAt; }
 	public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

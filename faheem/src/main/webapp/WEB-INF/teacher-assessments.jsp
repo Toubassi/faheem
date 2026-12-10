@@ -41,14 +41,14 @@
             </section>
             <c:choose>
                 <c:when test="${empty topics}">
-                    <div class="notice">Add at least one topic before creating a test. <a href="<c:url value='/teacher/subjects/${subject.id}'/>">Manage topics</a></div>
+                    <div class="notice">Add at least one topic before creating a test. <a href="<c:url value='/teacher/subjects/${subject.id}'/>#subject-topics">Manage topics</a></div>
                 </c:when>
                 <c:otherwise>
                     <div class="teacher-grid assessment-authoring">
                         <section class="panel">
                             <h2>Generate with Gemini</h2>
                             <c:choose>
-                                <c:when test="${not hasCurriculum}"><p><a href="<c:url value='/teacher/subjects/${subject.id}'/>">Upload a curriculum</a> to generate questions.</p></c:when>
+                                <c:when test="${not hasCurriculum}"><p><a href="<c:url value='/teacher/subjects/${subject.id}'/>#subject-curriculum">Upload a curriculum</a> to generate questions.</p></c:when>
                                 <c:when test="${not geminiConfigured}"><p class="panel-note">Gemini is unavailable until the server has an API key.</p></c:when>
                                 <c:otherwise>
                                     <form class="stack-form" method="post" action="<c:url value='/teacher/assessments/subject/${subject.id}/generate'/>">
@@ -70,8 +70,8 @@
                         </section>
                         <section class="panel">
                             <h2>Write a manual assessment</h2>
-                            <p class="panel-note">Publish ten distinct questions. Add a second set for fresh retries.</p>
-                            <form class="stack-form" method="post" action="<c:url value='/teacher/assessments/subject/${subject.id}/manual'/>">
+                            <p class="panel-note">Add each question as you finish it. You need ${questionLimit} distinct questions to publish.</p>
+                            <form id="manual-assessment" class="stack-form" method="post" action="<c:url value='/teacher/assessments/subject/${subject.id}/manual'/>" data-question-limit="${questionLimit}">
                                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                                 <div class="field"><label>Assessment title<input name="title" maxlength="100" required value="<c:out value='${manualTitle}'/>"></label></div>
                                 <div class="field"><label>Topic<select name="topicId" required>
@@ -81,26 +81,30 @@
                                     <c:forEach var="level" items="${difficulties}"><option<c:if test="${level eq manualDifficulty}"> selected</c:if>><c:out value="${level}"/></option></c:forEach>
                                 </select></label></div>
                                 <div id="manual-questions">
-                                    <c:forEach var="row" items="${manualRows}">
-                                        <fieldset class="assignment-list author-question"><legend>Question</legend>
-                                            <div class="field"><label>Prompt<textarea name="question" maxlength="500" rows="2" required><c:out value="${row.question()}"/></textarea></label></div>
-                                            <div class="option-grid">
-                                                <div class="field"><label>Choice A<input name="a" maxlength="200" required value="<c:out value='${row.a()}'/>"></label></div>
-                                                <div class="field"><label>Choice B<input name="b" maxlength="200" required value="<c:out value='${row.b()}'/>"></label></div>
-                                                <div class="field"><label>Choice C<input name="c" maxlength="200" required value="<c:out value='${row.c()}'/>"></label></div>
-                                                <div class="field"><label>Choice D<input name="d" maxlength="200" required value="<c:out value='${row.d()}'/>"></label></div>
-                                            </div>
-                                            <div class="field"><label>Correct choice<select name="correct">
-                                                <c:forTokens var="letter" items="A,B,C,D" delims=","><option<c:if test="${row.correct() eq letter}"> selected</c:if>><c:out value="${letter}"/></option></c:forTokens>
-                                            </select></label></div>
-                                            <div class="field"><label>Explanation (optional)<textarea name="explanation" maxlength="1000" rows="2"><c:out value="${row.explanation()}"/></textarea></label></div>
-                                            <button class="button button-outline remove-question" type="button">Remove question</button>
-                                        </fieldset>
+                                    <c:forEach var="row" items="${manualRows}" varStatus="step">
+                                        <details class="author-question" name="manual-question"${step.first ? ' open' : ''}>
+                                            <summary>Question ${step.count}</summary>
+                                            <fieldset>
+                                                <div class="field"><label>Prompt<textarea name="question" maxlength="500" rows="2" required><c:out value="${row.question()}"/></textarea></label></div>
+                                                <div class="option-grid">
+                                                    <div class="field"><label>Choice A<input name="a" maxlength="200" required value="<c:out value='${row.a()}'/>"></label></div>
+                                                    <div class="field"><label>Choice B<input name="b" maxlength="200" required value="<c:out value='${row.b()}'/>"></label></div>
+                                                    <div class="field"><label>Choice C<input name="c" maxlength="200" required value="<c:out value='${row.c()}'/>"></label></div>
+                                                    <div class="field"><label>Choice D<input name="d" maxlength="200" required value="<c:out value='${row.d()}'/>"></label></div>
+                                                </div>
+                                                <div class="field"><label>Correct choice<select name="correct">
+                                                    <c:forTokens var="letter" items="A,B,C,D" delims=","><option<c:if test="${row.correct() eq letter}"> selected</c:if>><c:out value="${letter}"/></option></c:forTokens>
+                                                </select></label></div>
+                                                <div class="field"><label>Explanation (optional)<textarea name="explanation" maxlength="1000" rows="2"><c:out value="${row.explanation()}"/></textarea></label></div>
+                                                <button class="button button-outline remove-question" type="button">Remove question</button>
+                                            </fieldset>
+                                        </details>
                                     </c:forEach>
                                 </div>
+                                <p id="question-count" class="panel-note" role="status"></p>
                                 <div class="form-actions">
-                                    <button class="button button-outline" id="add-question" type="button">Add question</button>
-                                    <button class="button" type="submit">Publish manual assessment</button>
+                                    <button class="button button-outline" id="add-question" type="button">Add next question</button>
+                                    <button class="button" type="submit" id="publish-manual">Publish manual assessment</button>
                                 </div>
                             </form>
                         </section>

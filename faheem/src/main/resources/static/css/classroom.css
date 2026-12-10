@@ -8,6 +8,26 @@
 .classroom-list li:not(:last-child) { border-bottom: 1px solid var(--line); }
 .classroom-list li a { font-weight: 600; }
 .classroom-list p { flex-basis: 100%; }
+.teacher-dashboard { display: grid; gap: 1rem; }
+.teacher-dashboard-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1rem; }
+.teacher-dashboard-heading h1 { font: 600 clamp(1.65rem, 3vw, 2.3rem)/1.2 var(--display); overflow-wrap: anywhere; }
+.teacher-dashboard .panel > .panel-note { margin-top: .65rem; }
+.top-roster-result { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; margin-top: .65rem; }
+.top-roster-result > div { flex: 1 1 13rem; }
+.top-roster-result strong { font: 600 1.15rem/1.3 var(--display); overflow-wrap: anywhere; }
+.dashboard-drafts li { align-items: center; justify-content: space-between; }
+.dashboard-drafts li:last-child { padding-bottom: 0; }
+.subject-directory li { justify-content: space-between; align-items: center; padding-block: .8rem; }
+.subject-directory li > div { flex: 1 1 12rem; min-width: 0; }
+.subject-directory h3 { font-size: 1rem; }
+.subject-directory li:last-child { padding-bottom: 0; }
+.subject-header-actions { margin-top: .85rem; }
+.dashboard-roster-search { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 13rem) auto; align-items: end; gap: .65rem; margin-top: .85rem; }
+.dashboard-roster-search .field { min-width: 0; }
+.dashboard-roster-search > a { grid-column: 1 / -1; justify-self: start; }
+.roster-actions { align-items: center; }
+.student-table .roster-actions .button { min-height: 2.25rem; padding: .3rem .55rem; font-size: .8rem; }
+#my-students, #add-student, #create-subject, #subject-topics, #subject-curriculum { scroll-margin-top: 6rem; }
 .catalog { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
 .field select, .field textarea { width: 100%; min-height: 2.75rem; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--paper); color: var(--ink); font: inherit; }
 .field textarea { resize: vertical; }
@@ -16,7 +36,10 @@
 .assessment-authoring { margin-top: 1.25rem; }
 .option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 #manual-questions { display: grid; gap: .75rem; }
-.author-question { gap: .6rem; }
+.author-question { min-width: 0; border: 1px solid var(--line); border-radius: .5rem; }
+.author-question summary { padding: .6rem .75rem; font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
+.author-question[open] summary { background: var(--canvas); border-bottom: 1px solid var(--line); }
+.author-question fieldset { display: grid; gap: .6rem; min-width: 0; margin: 0; padding: .75rem; border: 0; }
 .author-question .remove-question { justify-self: start; }
 button:disabled { opacity: .6; cursor: default; }
 .review-questions { display: grid; gap: .65rem; padding-left: 1.7rem; }
@@ -45,4 +68,5 @@ button:disabled { opacity: .6; cursor: default; }
 @media (max-width: 700px) {
     .tutor-layout { grid-template-columns: 1fr; }
     .assessment-authoring { grid-template-columns: 1fr; }
+    .dashboard-roster-search { grid-template-columns: minmax(0, 1fr); }
 }

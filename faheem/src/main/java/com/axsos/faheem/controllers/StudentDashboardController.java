@@ -13,7 +13,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.axsos.faheem.models.Student;
@@ -21,6 +23,7 @@ import com.axsos.faheem.models.Subject;
 import com.axsos.faheem.repositories.StudentRepository;
 import com.axsos.faheem.repositories.TeacherRepository;
 import com.axsos.faheem.repositories.StudentRepository.DashboardTopic;
+import com.axsos.faheem.services.DailyChallengeService;
 import com.axsos.faheem.services.SchoolYearProgress;
 import com.axsos.faheem.services.StudentActivityService;
 import com.axsos.faheem.services.StudentPrincipal;
@@ -34,13 +37,28 @@ public class StudentDashboardController {
 	private final SchoolYearProgress schoolYearProgress;
 	private final TeacherRepository teachers;
 	private final StudentActivityService activity;
+	private final DailyChallengeService challenges;
 
 	public StudentDashboardController(StudentRepository studentRepository, SchoolYearProgress schoolYearProgress,
-			TeacherRepository teachers, StudentActivityService activity) {
+			TeacherRepository teachers, StudentActivityService activity, DailyChallengeService challenges) {
 		this.studentRepository = studentRepository;
 		this.schoolYearProgress = schoolYearProgress;
 		this.teachers = teachers;
 		this.activity = activity;
+		this.challenges = challenges;
+	}
+
+	@GetMapping("/student/dashboard/daily-challenge")
+	@ResponseBody
+	public DailyChallengeService.Challenge dailyChallenge(Authentication authentication) {
+		return challenges.today(StudentPrincipal.idOf(authentication));
+	}
+
+	@PostMapping("/student/dashboard/daily-challenge")
+	@ResponseBody
+	public DailyChallengeService.Challenge answerDailyChallenge(Authentication authentication,
+			@RequestParam String date, @RequestParam int choice) {
+		return challenges.answer(StudentPrincipal.idOf(authentication), date, choice);
 	}
 
 	@GetMapping("/student/dashboard")
@@ -51,13 +69,13 @@ public class StudentDashboardController {
 		return render(student, schoolYear, model);
 	}
 
-	// This teacher-only preview follows the same access rule as student details.
+	// Only teachers linked to the student can open their progress.
 	@GetMapping("/teacher/students/{id}/dashboard")
 	public String teacherPreview(@PathVariable Long id, Authentication authentication,
 			@RequestParam(required = false) Integer schoolYear, Model model) {
-		teachers.findByEmail(authentication.getName())
+		var teacher = teachers.findByEmail(authentication.getName())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher account not found."));
-		Student student = studentRepository.findWithSubjectsById(id)
+		Student student = studentRepository.findWithSubjectsByIdAndTeachersId(id, teacher.getId())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."));
 		model.addAttribute("teacherPreview", true);
 		model.addAttribute("dashboardPath", "/teacher/students/" + id + "/dashboard");
