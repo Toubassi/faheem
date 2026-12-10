@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import com.axsos.faheem.models.Theme;
 import com.axsos.faheem.repositories.StudentRepository;
+import com.axsos.faheem.repositories.TeacherRepository;
 import com.axsos.faheem.services.StudentPrincipal;
 
 /**
@@ -25,16 +26,29 @@ import com.axsos.faheem.services.StudentPrincipal;
 public class ThemeAdvice {
 
 	private final StudentRepository students;
+	private final TeacherRepository teachers;
 
-	public ThemeAdvice(StudentRepository students) {
+	public ThemeAdvice(StudentRepository students, TeacherRepository teachers) {
 		this.students = students;
+		this.teachers = teachers;
 	}
 
 	@ModelAttribute("currentTheme")
 	public String currentTheme(Authentication authentication) {
-		// nobody signed in (the login page), or a teacher: follow the device
-		if (authentication == null || !(authentication.getPrincipal() instanceof StudentPrincipal)) {
-			return "auto";
+		// nobody signed in - the login page follows the device
+		if (authentication == null) {
+			return Theme.AUTO.getId();
+		}
+
+		/*
+		 * A student's principal is our own StudentPrincipal, which carries
+		 * the id. A teacher signs in with an email, so their principal is
+		 * Spring's plain User and we look the row up by name.
+		 */
+		if (!(authentication.getPrincipal() instanceof StudentPrincipal)) {
+			return teachers.findByEmail(authentication.getName())
+					.map(teacher -> Theme.fromId(teacher.getTheme()).getId())
+					.orElse(Theme.AUTO.getId());
 		}
 		/*
 		 * Run the stored id through Theme.fromId rather than using it raw.

@@ -43,6 +43,7 @@
 	<script src="${pageContext.request.contextPath}/js/faheem-theme.js"></script>
     <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
     <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/classroom.css'/>">
 </head>
 <body class="min-h-screen bg-canvas font-sans text-ink">
 
