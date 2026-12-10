@@ -36,16 +36,6 @@ public class AssessmentSubmissionService {
                 .getAssignedSubjects());
     }
 
-    @Transactional(readOnly = true)
-    public List<Question> getAssessmentQuestions(Long subjectId, Long studentId) {
-        if (getAssignedSubjects(studentId).stream().noneMatch(subject -> subject.getId().equals(subjectId))) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject not found.");
-        }
-        List<Question> available = questions.findLegacyAssessmentQuestions(subjectId);
-        if (available.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No assessment questions available.");
-        return available;
-    }
-
     public QuizAttempt findExistingAttempt(String token, Long studentId) {
         return attempts.findBySubmissionTokenAndStudentId(token, studentId).orElse(null);
     }

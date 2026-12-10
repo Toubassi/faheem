@@ -56,9 +56,6 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 	@EntityGraph(attributePaths = {"assignedSubjects", "teachers"})
 	Optional<Student> findWithDashboardDetailsById(Long id);
 
-	// Teacher previews render the teacher name and assignments after this query completes.
-	@EntityGraph(attributePaths = {"assignedSubjects", "teacher"})
-	Optional<Student> findByIdAndTeacherId(Long id, Long teacherId);
 	// the student plus their subjects and teachers, for the details page
 	@EntityGraph(attributePaths = {"assignedSubjects", "teachers"})
 	Optional<Student> findWithSubjectsAndTeachersById(Long id);
@@ -66,10 +63,6 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select student from Student student where student.id = :id")
 	Optional<Student> findLockedById(@Param("id") Long id);
-
-	@Lock(LockModeType.PESSIMISTIC_WRITE)
-	@Query("SELECT s FROM Student s WHERE s.username = :username")
-	Optional<Student> findByUsernameForUpdate(@Param("username") String username);
 
 	@Query("""
 			select subject.id as subjectId, coalesce(subject.displayName, subject.name) as subjectName, topic.name as name,
