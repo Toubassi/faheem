@@ -1,7 +1,9 @@
 package com.axsos.faheem.repositories;
 
 import java.util.List;
+import java.util.Optional;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
@@ -22,8 +24,13 @@ public interface SubjectRepository extends CrudRepository<Subject, Long> {
 	 * only filled while the database session is still open. Reading it
 	 * in a controller throws LazyInitializationException.
 	 */
+	@Query("select subject from Subject subject join subject.students student where student.id = :studentId order by lower(coalesce(subject.displayName, subject.name)), subject.id")
 	List<Subject> findByStudentsIdOrderByNameAsc(Long studentId);
 
 	// every subject one teacher owns
+	@Query("select subject from Subject subject where subject.teacher.id = :teacherId order by lower(coalesce(subject.displayName, subject.name)), subject.id")
 	List<Subject> findByTeacherIdOrderByNameAsc(Long teacherId);
+
+	Optional<Subject> findByIdAndTeacherId(Long id, Long teacherId);
+	Optional<Subject> findDistinctByIdAndStudentsId(Long id, Long studentId);
 }

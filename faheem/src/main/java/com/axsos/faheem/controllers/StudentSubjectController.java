@@ -1,6 +1,7 @@
 package com.axsos.faheem.controllers;
 
-import java.security.Principal;
+import org.springframework.security.core.Authentication;
+import com.axsos.faheem.services.StudentPrincipal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,10 +51,10 @@ public class StudentSubjectController {
 	// ----------------------------------------------------------------
 
 	@GetMapping("/student/subjects")
-	public String subjects(Principal principal, Model model) {
+	public String subjects(Authentication authentication, Model model) {
 
 		// Principal is whoever is signed in. Spring Security fills it in.
-		Student student = studentService.findByUsername(principal.getName());
+		Student student = studentService.findById(StudentPrincipal.idOf(authentication));
 		if (student == null) {
 			return "redirect:/login?logout";
 		}
@@ -97,9 +98,9 @@ public class StudentSubjectController {
 	// ----------------------------------------------------------------
 
 	@GetMapping("/student/subjects/{id}")
-	public String subjectDetails(@PathVariable("id") Long id, Principal principal, Model model) {
+	public String subjectDetails(@PathVariable("id") Long id, Authentication authentication, Model model) {
 
-		Student student = studentService.findByUsername(principal.getName());
+		Student student = studentService.findById(StudentPrincipal.idOf(authentication));
 		if (student == null) {
 			return "redirect:/login?logout";
 		}
@@ -137,36 +138,11 @@ public class StudentSubjectController {
 	}
 
 	// ----------------------------------------------------------------
-	// TEMPORARY: so the buttons have somewhere to go until the quiz and
-	// practice pages exist. Delete these three handlers and
-	// comingNext.jsp when the real pages land.
-	// ----------------------------------------------------------------
-
 	@GetMapping("/student/quiz/diagnostic/{subjectId}")
-	public String diagnosticPlaceholder(@PathVariable("subjectId") Long subjectId, Model model) {
-		Subject subject = subjectService.findById(subjectId);
-		model.addAttribute("heading", "Diagnostic quiz");
-		model.addAttribute("detail", subject == null ? "" : subject.getName());
-		model.addAttribute("backUrl", "/student/subjects/" + subjectId);
-		return "comingNext";
-	}
-
-	@GetMapping("/student/practice/subject/{subjectId}")
-	public String subjectPracticePlaceholder(@PathVariable("subjectId") Long subjectId, Model model) {
-		Subject subject = subjectService.findById(subjectId);
-		model.addAttribute("heading", "Practice");
-		model.addAttribute("detail", subject == null ? "" : subject.getName());
-		model.addAttribute("backUrl", "/student/subjects/" + subjectId);
-		return "comingNext";
-	}
-
-	@GetMapping("/student/practice/topic/{topicId}")
-	public String topicPracticePlaceholder(@PathVariable("topicId") Long topicId, Model model) {
-		Topic topic = topicService.findById(topicId);
-		model.addAttribute("heading", "Practice");
-		model.addAttribute("detail", topic == null ? "" : topic.getName());
-		model.addAttribute("backUrl",
-			topic == null ? "/student/subjects" : "/student/subjects/" + topic.getSubject().getId());
-		return "comingNext";
+	public String diagnostic(@PathVariable Long subjectId, Authentication authentication) {
+		if (!subjectService.isAssignedTo(subjectId, StudentPrincipal.idOf(authentication))) {
+			throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND);
+		}
+		return "redirect:/student/assessments#subject-" + subjectId;
 	}
 }

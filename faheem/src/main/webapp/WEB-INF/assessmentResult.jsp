@@ -39,19 +39,12 @@
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap">
 	<script src="https://cdn.tailwindcss.com"></script>
 	<script src="${pageContext.request.contextPath}/js/faheem-theme.js"></script>
+    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
+    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
 </head>
 <body class="min-h-screen bg-canvas font-sans text-ink">
 
-	<header class="border-b border-line bg-card">
-		<div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-3.5">
-			<a href="${pageContext.request.contextPath}/student/dashboard" class="flex items-center gap-2.5">
-				<img src="${pageContext.request.contextPath}/images/faheem-mark.svg" width="30" height="30" alt="">
-				<span class="font-display text-[15px] font-semibold">Faheem</span>
-			</a>
-			<a href="${pageContext.request.contextPath}/student/dashboard"
-			   class="text-[13.5px] text-muted hover:text-ink">Dashboard</a>
-		</div>
-	</header>
+	<%@ include file="student-classroom-nav.jspf" %>
 
 	<main class="mx-auto max-w-5xl px-6 py-9">
 
@@ -184,7 +177,10 @@
 
 			<c:choose>
 				<c:when test="${attempt.analysisSource == 'GEMINI'}">
-					<p class="mt-1.5 text-[13px] text-muted">Written for you by Gemini.</p>
+					<p class="mt-1.5 text-[13px] text-muted">Generated with Gemini.</p>
+				</c:when>
+				<c:when test="${attempt.generatedFeedback}">
+					<p class="mt-1.5 text-[13px] text-muted">Previously saved feedback.</p>
 				</c:when>
 				<c:otherwise>
 					<p class="mt-1.5 text-[13px] text-muted">Based on your topic scores.</p>
@@ -195,7 +191,7 @@
 				<c:out value="${aiAssessment}"/>
 			</p>
 
-			<c:if test="${attempt.analysisSource != 'GEMINI'}">
+			<c:if test="${not attempt.generatedFeedback}">
 				<button id="generateAiBtn"
 				        data-url="${pageContext.request.contextPath}/student/assessment/${attempt.id}/ai"
 				        class="mt-5 rounded-lg bg-brand px-4 py-2.5 text-[13.5px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
@@ -226,7 +222,7 @@
 						</p>
 
 						<p class="mt-2 text-[13.5px] text-muted">
-							Your answer: <span class="font-semibold"><c:out value="${answer.selectedAnswer}"/></span>
+							Your answer: <span class="font-semibold"><c:out value="${answer.selectedAnswer eq '-' ? 'Time expired' : answer.selectedAnswer}"/></span>
 						</p>
 
 						<c:choose>

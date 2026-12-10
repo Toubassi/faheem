@@ -1,0 +1,42 @@
+<%-- Reused on every student page and on the read-only teacher preview. --%>
+<header class="site-header student-header dashboard-header">
+    <div class="site-bar">
+        <div class="dashboard-nav-left">
+            <c:url var="navHome" value="${teacherPreview ? '/teacher/students' : '/student/dashboard'}"/>
+            <a class="brand" href="<c:out value='${navHome}'/>" aria-label="Faheem dashboard">
+                <img class="brand-mark" src="<c:url value='/images/faheem-mark.svg'/>" alt="">
+                <span class="brand-wordmark">
+                    <span class="brand-arabic" lang="ar" dir="rtl">&#x641;&#x64E;&#x647;&#x650;&#x64A;&#x645;</span>
+                    <span class="brand-latin">Faheem</span>
+                </span>
+            </a>
+            <nav class="student-nav" aria-label="Dashboard navigation">
+                <c:choose>
+                    <c:when test="${teacherPreview}">
+                        <a href="<c:url value='/teacher/students'/>">Students</a>
+                        <a href="<c:url value='/teacher/students/${previewStudentId}'/>">Student details</a>
+                        <a href="#school-progress">Progress</a>
+                    </c:when>
+                    <c:otherwise>
+                        <a href="<c:url value='/student/dashboard'/>">Dashboard</a>
+                        <a href="<c:url value='/student/subjects'/>">Subjects</a>
+                        <a href="<c:url value='/student/learning-path'/>">Learning Path</a>
+                        <a href="<c:url value='/student/assessments'/>">Assessments</a>
+                        <a href="<c:url value='/student/tutor'/>">AI Tutor</a>
+                        <a href="<c:url value='/student/dashboard'/>#school-progress">My Progress</a>
+                    </c:otherwise>
+                </c:choose>
+            </nav>
+        </div>
+        <%-- Keep rollups and logout at the right edge. --%>
+        <div class="student-account dashboard-nav-right">
+            <span class="xp-badge"><c:out value="${navXp}"/> XP</span>
+            <span class="level-badge">Level <c:out value="${navLevel}"/></span>
+            <span class="streak-badge"><c:out value="${navStreak}"/>-day streak</span>
+            <form method="post" action="<c:url value='/logout'/>">
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                <button class="button button-outline" type="submit">Sign out</button>
+            </form>
+        </div>
+    </div>
+</header>

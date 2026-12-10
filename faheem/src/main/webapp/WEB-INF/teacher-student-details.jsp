@@ -10,26 +10,16 @@
     <link rel="icon" type="image/svg+xml" href="<c:url value='/images/faheem-mark.svg'/>">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Poppins:wght@600;700&amp;display=swap">
     <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
+    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
 </head>
 <body>
-<header class="site-header">
-    <div class="site-bar">
-        <a href="<c:url value='/teacher/students'/>" class="brand"><img class="brand-mark" src="<c:url value='/images/faheem-mark.svg'/>" width="32" height="32" alt="">
-<span class="brand-wordmark">
-    <span class="brand-arabic" lang="ar" dir="rtl">&#x641;&#x64E;&#x647;&#x650;&#x64A;&#x645;</span>
-    <span class="brand-latin">Faheem</span>
-</span></a>
-        <form method="post" action="<c:url value='/logout'/>">
-            <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
-            <button type="submit" class="button button-outline">Sign out</button>
-        </form>
-    </div>
-</header>
+<%@ include file="teacher-classroom-nav.jspf" %>
 <main class="workspace">
     <header class="workspace-title">
         <a href="<c:url value='/teacher/students'/>">← All students</a>
         <h1><c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/></h1>
         <p>Student details</p>
+        <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/dashboard'/>">View dashboard</a>
     </header>
     <c:if test="${not empty status}"><div class="notice" role="status"><c:out value="${status}"/></div></c:if>
     <c:if test="${not empty errors}">

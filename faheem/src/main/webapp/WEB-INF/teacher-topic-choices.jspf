@@ -1,0 +1,9 @@
+<fieldset class="assignment-list catalog">
+    <legend>Choose topics from the catalog</legend>
+    <c:forEach var="topicName" items="${catalog}">
+        <label>
+            <input type="checkbox" name="selected" value="<c:out value='${topicName}'/>"<c:if test="${not empty selected and selected.contains(topicName)}"> checked</c:if>>
+            <span><c:out value="${topicName}"/></span>
+        </label>
+    </c:forEach>
+</fieldset>

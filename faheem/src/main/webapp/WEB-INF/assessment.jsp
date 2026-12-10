@@ -1,133 +1,64 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%--
-	Sitting an assessment: every question with its four options.
-
-	Restyled from the dark prototype palette to the Faheem design system.
-	The form action, the CSRF and submissionToken inputs, the
-	answer_${question.id} field names and the A/B/C/D values are all
-	exactly as they were - the controller sees an identical submission.
-
-	NOTE - outside the bootcamp basics on this page:
-
-	1. uri="jakarta.tags.core"   (Jakarta JSTL)
-
-	2. The hidden _csrf input
-	   Spring Security rejects any POST without this token (403).
-
-	3. Tailwind CDN + /js/faheem-theme.js for the design-system colours.
-
-	4. has-[:checked]:border-brand
-	   A Tailwind "arbitrary variant". It styles the label when the radio
-	   INSIDE it is checked, which is how the chosen option highlights
-	   without a line of JavaScript.
-
-	5. <c:set var="optionClass" ...>
-	   All four options share one long class list, so it is stored once in
-	   a variable instead of being repeated four times.
---%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title><c:out value="${subjectName}"/> assessment - Faheem</title>
-	<link rel="icon" type="image/svg+xml" href="${pageContext.request.contextPath}/images/faheem-mark.svg">
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap">
-	<script src="https://cdn.tailwindcss.com"></script>
-	<script src="${pageContext.request.contextPath}/js/faheem-theme.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><c:out value="${assessmentTitle}"/> | Faheem</title>
+    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
+    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
+    <link rel="stylesheet" href="<c:url value='/css/classroom.css'/>">
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink">
+<body>
+<%@ include file="student-classroom-nav.jspf" %>
+<main class="workspace compact-workspace">
+    <header class="workspace-title"><h1><c:out value="${assessmentTitle}"/></h1></header>
 
-	<header class="border-b border-line bg-card">
-		<div class="mx-auto flex max-w-4xl items-center justify-between px-6 py-3.5">
-			<a href="${pageContext.request.contextPath}/student/dashboard" class="flex items-center gap-2.5">
-				<img src="${pageContext.request.contextPath}/images/faheem-mark.svg" width="30" height="30" alt="">
-				<span class="font-display text-[15px] font-semibold">Faheem</span>
-			</a>
-			<a href="${pageContext.request.contextPath}/student/dashboard"
-			   class="text-[13.5px] text-muted hover:text-ink">Dashboard</a>
-		</div>
-	</header>
-
-	<main class="mx-auto max-w-4xl px-6 py-9">
-
-		<h1 class="font-display text-[26px] font-semibold">
-			<c:out value="${subjectName}"/> assessment
-		</h1>
-		<p class="mt-1.5 text-sm text-muted">Answer every question, then submit at the bottom.</p>
-
-		<%-- one class list for all four options, see note 5 --%>
-		<c:set var="optionClass"
-		       value="flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-canvas p-4 text-[14.5px] hover:border-brand-soft has-[:checked]:border-brand has-[:checked]:bg-[#F8F6FF]" />
-
-		<form method="POST"
-		      action="${pageContext.request.contextPath}/student/assessment/submit/${subjectId}"
-		      class="mt-7">
-
-			<%-- OUTSIDE BASICS: the CSRF token, note 2 at the top --%>
-			<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-
-			<%-- stops the same attempt being submitted twice --%>
-			<input type="hidden" name="submissionToken" value="${submissionToken}" />
-
-			<c:forEach var="question" items="${questions}" varStatus="loop">
-
-				<section class="mb-4 rounded-xl border border-line bg-card p-6">
-
-					<div class="flex items-center justify-between">
-						<span class="rounded-full bg-brand-pale px-2.5 py-1 text-[11.5px] font-semibold text-brand">
-							Question ${loop.count} of ${loop.end + 1}
-						</span>
-						<span class="text-[12.5px] text-faint">
-							<c:out value="${question.topic.name}"/>
-						</span>
-					</div>
-
-					<h2 class="mt-4 font-display text-lg font-semibold leading-snug">
-						<c:out value="${question.questionText}"/>
-					</h2>
-
-					<div class="mt-5 flex flex-col gap-2.5">
-
-						<label class="${optionClass}">
-							<input type="radio" name="answer_${question.id}" value="A" required
-							       class="mt-0.5 accent-[#5B42C3]">
-							<span><span class="font-semibold">A.</span> <c:out value="${question.optionA}"/></span>
-						</label>
-
-						<label class="${optionClass}">
-							<input type="radio" name="answer_${question.id}" value="B" required
-							       class="mt-0.5 accent-[#5B42C3]">
-							<span><span class="font-semibold">B.</span> <c:out value="${question.optionB}"/></span>
-						</label>
-
-						<label class="${optionClass}">
-							<input type="radio" name="answer_${question.id}" value="C" required
-							       class="mt-0.5 accent-[#5B42C3]">
-							<span><span class="font-semibold">C.</span> <c:out value="${question.optionC}"/></span>
-						</label>
-
-						<label class="${optionClass}">
-							<input type="radio" name="answer_${question.id}" value="D" required
-							       class="mt-0.5 accent-[#5B42C3]">
-							<span><span class="font-semibold">D.</span> <c:out value="${question.optionD}"/></span>
-						</label>
-					</div>
-				</section>
-			</c:forEach>
-
-			<button type="submit"
-			        class="w-full rounded-xl bg-brand px-5 py-4 text-[15px] font-semibold text-white hover:bg-brand-hover">
-				Submit assessment
-			</button>
-
-			<p class="mt-3 text-center text-xs text-faint">
-				You cannot change your answers after submitting.
-			</p>
-		</form>
-
-	</main>
-
+    <%-- The server renders only the current question, or a retry link after an expired warning. --%>
+    <c:choose>
+        <c:when test="${ended}">
+            <section class="panel">
+                <h2>Assessment ended</h2>
+                <p>The 10-second warning expired. This sitting did not earn XP.</p>
+                <div class="form-actions">
+                    <a class="button" href="<c:url value='${retryPath}'/>">Retry with new questions</a>
+                    <a class="button button-outline" href="<c:url value='/student/assessments'/>">All assessments</a>
+                </div>
+            </section>
+        </c:when>
+        <c:otherwise>
+            <p class="panel-note">You have one minute per question. Leaving the assessment or staying inactive for 30 seconds starts a 10-second warning.</p>
+            <div class="exam-clock">
+                <strong>Question <c:out value="${index + 1}"/> of <c:out value="${questionCount}"/></strong>
+                <span id="question-clock" aria-label="Time left"><c:out value="${(questionMillis + 999) div 1000}"/></span>
+            </div>
+            <p class="notice notice-error" id="assessment-warning" role="alert" hidden>
+                Return to the page or resume activity within <strong id="warning-clock">10</strong> seconds.
+            </p>
+            <p class="notice notice-error" id="assessment-connection" role="alert" hidden>Connection interrupted. Keep this page open and try again.</p>
+            <section class="panel">
+                <h2><c:out value="${question.questionText}"/></h2>
+                <form id="timed-assessment" class="stack-form" method="post"
+                      action="<c:url value='/student/assessment/session/${submissionToken}/answer'/>"
+                      data-presence="<c:url value='/student/assessment/session/${submissionToken}/presence'/>"
+                      data-session="<c:url value='/student/assessment/session/${submissionToken}'/>"
+                      data-question-ms="${questionMillis}" data-warning-ms="${warningMillis}">
+                    <input id="exam-csrf" type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                    <input type="hidden" name="index" value="${index}">
+                    <fieldset class="assignment-list">
+                        <legend>Choose an answer</legend>
+                        <label><input type="radio" name="answer" value="A" required><span><c:out value="${question.optionA}"/></span></label>
+                        <label><input type="radio" name="answer" value="B"><span><c:out value="${question.optionB}"/></span></label>
+                        <label><input type="radio" name="answer" value="C"><span><c:out value="${question.optionC}"/></span></label>
+                        <label><input type="radio" name="answer" value="D"><span><c:out value="${question.optionD}"/></span></label>
+                    </fieldset>
+                    <button type="submit" class="button"><c:out value="${index + 1 eq questionCount ? 'Finish assessment' : 'Next question'}"/></button>
+                </form>
+            </section>
+        </c:otherwise>
+    </c:choose>
+</main>
+<script src="<c:url value='/js/timed-assessment.js'/>" defer></script>
 </body>
 </html>

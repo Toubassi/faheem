@@ -23,13 +23,16 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>${subject.name} - Faheem</title>
+	<title><c:out value="${subject.name}"/> - Faheem</title>
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap">
 	<script src="https://cdn.tailwindcss.com"></script>
 	<script src="/js/faheem-theme.js"></script>
+    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
+    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
 </head>
 <body class="min-h-screen bg-canvas font-sans text-ink">
 
+	<%@ include file="student-classroom-nav.jspf" %>
 	<header class="border-b border-line bg-card">
 		<div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
 			<div class="flex items-center gap-7">
@@ -100,8 +103,8 @@
 					</div>
 
 					<div>
-						<h1 class="font-display text-[26px] font-semibold">${subject.name}</h1>
-						<p class="mt-1 max-w-md text-[13.5px] text-muted">${subject.description}</p>
+						<h1 class="font-display text-[26px] font-semibold"><c:out value="${subject.name}"/></h1>
+						<p class="mt-1 max-w-md text-[13.5px] text-muted"><c:out value="${subject.description}"/></p>
 						<p class="mt-2.5 text-[13px] font-semibold ${overallText}">
 							${overallBand}
 							<c:if test="${not empty weakTopics}">
@@ -135,7 +138,7 @@
 					<c:forEach var="weak" items="${weakTopics}">
 						<a href="/student/practice/topic/${weak.id}"
 						   class="rounded-full border border-[#E8A9AB] bg-card px-3 py-1.5 text-[12.5px] font-semibold text-warn-text hover:border-warn">
-							${weak.name} &middot; ${masteryByTopic[weak.id] == null ? 0 : masteryByTopic[weak.id]}%
+							<c:out value="${weak.name}"/> &middot; ${masteryByTopic[weak.id] == null ? 0 : masteryByTopic[weak.id]}%
 						</a>
 					</c:forEach>
 				</div>
@@ -176,13 +179,13 @@
 
 								<div class="min-w-0 flex-1">
 									<div class="flex items-center gap-2.5">
-										<span class="text-[14.5px] font-semibold">${topic.name}</span>
+									<span class="text-[14.5px] font-semibold"><c:out value="${topic.name}"/></span>
 										<span class="rounded-full bg-canvas px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-faint">
 											${topic.difficulty}
 										</span>
 									</div>
 									<c:if test="${not empty topic.description}">
-										<p class="mt-1 text-[12.5px] text-muted">${topic.description}</p>
+									<p class="mt-1 text-[12.5px] text-muted"><c:out value="${topic.description}"/></p>
 									</c:if>
 								</div>
 

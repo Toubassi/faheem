@@ -17,6 +17,7 @@
 <body>
 <c:set var="studentSection" value="path"/>
 <%-- was layout/student-header.jspf --%>
+<%@ include file="student-classroom-nav.jspf" %>
 <header class="site-header student-header">
     <div class="site-bar">
         <a class="brand" href="<c:url value='/student/dashboard'/>" aria-label="Faheem dashboard">
@@ -108,6 +109,7 @@
                             <form class="form-actions" method="post" action="<c:url value='/student/learning-path/${selectedSubject.id}/steps/${step.id}'/>">
                                 <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
                                 <input type="hidden" name="completed" value="${not step.completed}">
+                                <a class="button button-outline" href="<c:url value='/student/practice/topic/${step.topic.id}'/>">Practice</a>
                                 <c:choose>
                                     <c:when test="${step.completed}"><button class="button button-outline" type="submit">Mark incomplete</button></c:when>
                                     <c:otherwise>

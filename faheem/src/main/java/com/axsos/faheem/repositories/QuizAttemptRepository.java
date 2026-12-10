@@ -1,15 +1,37 @@
 package com.axsos.faheem.repositories;
 
 import java.util.Optional;
+import java.util.List;
+import java.time.LocalDateTime;
+import java.time.LocalDate;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 
 import com.axsos.faheem.models.QuizAttempt;
 
 public interface QuizAttemptRepository extends CrudRepository<QuizAttempt, Long>{
 
-    Optional<QuizAttempt> findByIdAndStudentUsername(Long id, String username);
+    Optional<QuizAttempt> findByIdAndStudentId(Long id, Long studentId);
     
-    Optional<QuizAttempt> findBySubmissionTokenAndStudentUsername(String submissionToken, String username);
+    Optional<QuizAttempt> findBySubmissionTokenAndStudentId(String submissionToken, Long studentId);
+
+    @Query("""
+            select attempt.subject.id as subjectId, attempt.completedAt as completedAt, attempt.score as score
+            from QuizAttempt attempt
+            where attempt.student.id = :studentId and attempt.completedAt >= :start and attempt.completedAt < :end
+            order by attempt.completedAt
+            """)
+    List<SubjectScore> schoolYearScores(Long studentId, LocalDateTime start, LocalDateTime end);
+
+    // Completed exams contribute one active day regardless of how many were taken.
+    @Query("select distinct cast(attempt.completedAt as LocalDate) from QuizAttempt attempt where attempt.student.id = :studentId")
+    List<LocalDate> activeDates(Long studentId);
+
+    interface SubjectScore {
+        Long getSubjectId();
+        LocalDateTime getCompletedAt();
+        int getScore();
+    }
     
 }

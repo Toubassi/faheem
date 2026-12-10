@@ -4,267 +4,115 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.axsos.faheem.models.Question;
-import com.axsos.faheem.models.QuizAttempt;
-import com.axsos.faheem.models.Student;
-import com.axsos.faheem.models.StudentAnswer;
-import com.axsos.faheem.models.Subject;
-import com.axsos.faheem.repositories.QuestionRepository;
-import com.axsos.faheem.repositories.QuizAttemptRepository;
-import com.axsos.faheem.repositories.StudentRepository;
-
-// NOTE: must be Spring's Transactional, not jakarta.transaction's.
-// Only this one has the readOnly attribute used below.
-import org.springframework.transaction.annotation.Transactional;
+import com.axsos.faheem.models.*;
+import com.axsos.faheem.repositories.*;
 
 @Service
 public class AssessmentSubmissionService {
-	
-    private final QuestionRepository questionRepo;
-    private final QuizAttemptRepository quizAttemptRepo;
-    private final StudentRepository studentRepo;
+    private final QuestionRepository questions;
+    private final QuizAttemptRepository attempts;
+    private final StudentRepository students;
+    private final StudentProgressRepository progress;
 
-    public AssessmentSubmissionService(
-            QuestionRepository questionRepo,
-            QuizAttemptRepository quizAttemptRepo,
-            StudentRepository studentRepo) {
-
-        this.questionRepo = questionRepo;
-        this.quizAttemptRepo = quizAttemptRepo;
-        this.studentRepo = studentRepo;
+    public AssessmentSubmissionService(QuestionRepository questions, QuizAttemptRepository attempts,
+            StudentRepository students, StudentProgressRepository progress) {
+        this.questions = questions;
+        this.attempts = attempts;
+        this.students = students;
+        this.progress = progress;
     }
 
-
-    // Find a subject assigned to the student
-    private Subject findAssignedSubject(
-            Student student, Long subjectId) {
-
-        for (Subject subject : student.getAssignedSubjects()) {
-
-            if (subject.getId().equals(subjectId)) {
-                return subject;
-            }
-        }
-
-        throw new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "This subject is not assigned to you");
-    }
-
-
-    // Retrieve the student's assigned subjects
     @Transactional(readOnly = true)
-    public List<Subject> getAssignedSubjects(String username) {
-
-        Student student = studentRepo
-                .findByUsername(username)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Student not found"));
-
-        return new ArrayList<>(student.getAssignedSubjects());
+    public List<Subject> getAssignedSubjects(Long studentId) {
+        return List.copyOf(students.findWithDashboardDetailsById(studentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found."))
+                .getAssignedSubjects());
     }
 
-
-    // Retrieve questions when starting an assessment
     @Transactional(readOnly = true)
-    public List<Question> getAssessmentQuestions(
-            Long subjectId, String username) {
-
-        Student student = studentRepo
-                .findByUsername(username)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Student not found"));
-
-        findAssignedSubject(student, subjectId);
-
-        List<Question> questions =
-                questionRepo.findByTopicSubjectIdOrderByIdAsc(
-                        subjectId);
-
-        if (questions.isEmpty()) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "This subject has no questions");
+    public List<Question> getAssessmentQuestions(Long subjectId, Long studentId) {
+        if (getAssignedSubjects(studentId).stream().noneMatch(subject -> subject.getId().equals(subjectId))) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject not found.");
         }
-
-        return questions;
+        List<Question> available = questions.findLegacyAssessmentQuestions(subjectId);
+        if (available.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No assessment questions available.");
+        return available;
     }
 
-
-    // Find an assessment that was already submitted
-    public QuizAttempt findExistingAttempt(
-            String token, String username) {
-
-        return quizAttemptRepo
-                .findBySubmissionTokenAndStudentUsername(
-                        token, username)
-                .orElse(null);
+    public QuizAttempt findExistingAttempt(String token, Long studentId) {
+        return attempts.findBySubmissionTokenAndStudentId(token, studentId).orElse(null);
     }
 
-
-    // Grade and save the assessment
     @Transactional
-    public QuizAttempt submitAssessment(
-            Long subjectId,
-            String username,
-            String submissionToken,
-            List<Long> questionIds,
+    public QuizAttempt submitAssessment(Long subjectId, Long studentId, String token, List<Long> questionIds,
             Map<String, String> submittedAnswers) {
-
-        // 1. Find and lock the student
-        Student student = studentRepo
-                .findByUsernameForUpdate(username)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Student not found"));
-
-
-        // 2. Prevent duplicate submissions
-        QuizAttempt existingAttempt =
-                findExistingAttempt(submissionToken, username);
-
-        if (existingAttempt != null) {
-
-            if (!existingAttempt.getSubject()
-                    .getId().equals(subjectId)) {
-
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Invalid assessment subject");
+        Student student = students.findLockedById(studentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found."));
+        QuizAttempt existing = findExistingAttempt(token, studentId);
+        if (existing != null) {
+            if (!existing.getSubject().getId().equals(subjectId)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid assessment subject.");
             }
-
-            return existingAttempt;
+            return existing;
         }
+        Subject subject = student.getAssignedSubjects().stream().filter(item -> item.getId().equals(subjectId)).findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject not found."));
+        if (questionIds.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No questions to grade.");
 
-
-        // 3. Verify the student can access the subject
-        Subject subject =
-                findAssignedSubject(student, subjectId);
-
-
-        // 4. Retrieve the original assessment questions
-        List<Question> questions = new ArrayList<>();
-
-        for (Long questionId : questionIds) {
-
-            Question question = questionRepo
-                    .findById(questionId)
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.BAD_REQUEST,
-                            "Question no longer exists"));
-
-            if (!question.getTopic().getSubject()
-                    .getId().equals(subjectId)) {
-
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Invalid assessment question");
-            }
-
-            questions.add(question);
-        }
-
-        if (questions.isEmpty()) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Assessment has no questions");
-        }
-
-
-        // 5. Create the quiz attempt
         QuizAttempt attempt = new QuizAttempt();
-
         attempt.setStudent(student);
         attempt.setSubject(subject);
-        attempt.setSubmissionToken(submissionToken);
-
-        int totalQuestions = questions.size();
-        int correctAnswers = 0;
-
+        attempt.setSubmissionToken(token);
         List<StudentAnswer> answers = new ArrayList<>();
-
-
-        // 6. Grade every question
-        for (Question question : questions) {
-
-            String selectedAnswer = submittedAnswers.get(
-                    "answer_" + question.getId());
-
-
-            // Validate the submitted answer
-            if (selectedAnswer == null
-                    || !selectedAnswer.matches("[ABCD]")) {
-
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Please answer every question");
+        for (Long id : questionIds) {
+            Question question = questions.findById(id)
+                    .filter(item -> item.getTopic().getSubject().getId().equals(subjectId))
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Assessment question no longer available."));
+            String submitted = submittedAnswers.get("answer_" + id);
+            // Only the server-owned sitting can mark an expired question with a dash.
+            if (submitted == null || !submitted.matches("[ABCD-]")) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please answer every question.");
             }
-
-
-            // Compare with the correct answer from MySQL
-            boolean correct = question.getCorrectAnswer()
-                    .equals(selectedAnswer);
-
-            if (correct) {
-                correctAnswers++;
-            }
-
-
-            // Create the StudentAnswer
-            StudentAnswer answer = new StudentAnswer();
-
+            var answer = new StudentAnswer();
             answer.setQuestion(question);
             answer.setQuizAttempt(attempt);
-            answer.setSelectedAnswer(selectedAnswer);
-            answer.setCorrect(correct);
-
+            answer.setSelectedAnswer(submitted);
+            answer.setCorrect(submitted.equals(question.getCorrectAnswer()));
             answers.add(answer);
         }
 
-
-        // 7. Calculate the score
-        int score = (int) Math.round(
-                correctAnswers * 100.0 / totalQuestions);
-
-
-        // 8. Calculate the XP earned
-        int xpEarned = correctAnswers * 5;
-
-
-        // 9. Complete the quiz attempt
-        attempt.setScore(score);
-        attempt.setTotalQuestions(totalQuestions);
-        attempt.setCorrectAnswers(correctAnswers);
-        attempt.setXpEarned(xpEarned);
+        int correct = (int) answers.stream().filter(StudentAnswer::isCorrect).count();
+        int xp = correct * 5;
+        attempt.setScore((int) Math.round(correct * 100.0 / answers.size()));
+        attempt.setTotalQuestions(answers.size());
+        attempt.setCorrectAnswers(correct);
+        attempt.setXpEarned(xp);
         attempt.setCompletedAt(LocalDateTime.now());
         attempt.setAnswers(answers);
+        student.setTotalXp(student.getTotalXp() + xp);
 
-
-        // 10. Update the student's total XP
-        student.setTotalXp(
-                student.getTotalXp() + xpEarned);
-
-
-        // 11. Save the attempt and its answers
-        QuizAttempt savedAttempt =
-                quizAttemptRepo.save(attempt);
-
-
-        // 12. Save the updated student
-        studentRepo.save(student);
-
-
-        // 13. Return the completed assessment
-        return savedAttempt;
+        Map<Topic, List<StudentAnswer>> byTopic = answers.stream()
+                .collect(Collectors.groupingBy(answer -> answer.getQuestion().getTopic()));
+        byTopic.forEach((topic, results) -> {
+            StudentProgress record = progress.findByStudentIdAndTopicId(studentId, topic.getId()).orElseGet(StudentProgress::new);
+            record.setStudent(student);
+            record.setTopic(topic);
+            long earned = results.stream().filter(StudentAnswer::isCorrect).count();
+            // Average this exam's topic score with earlier measured activities.
+            int previous = record.getCompletedActivities();
+            double scoreForTopic = earned * 100.0 / results.size();
+            record.setMasteryPercentage((int) Math.round((record.getMasteryPercentage() * (double) previous
+                    + scoreForTopic) / (previous + 1)));
+            record.setCompletedActivities(previous + 1);
+            progress.save(record);
+        });
+        return attempts.save(attempt);
     }
-
 }

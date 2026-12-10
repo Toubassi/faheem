@@ -29,9 +29,12 @@
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap">
 	<script src="https://cdn.tailwindcss.com"></script>
 	<script src="/js/faheem-theme.js"></script>
+    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
+    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
 </head>
 <body class="min-h-screen bg-canvas font-sans text-ink">
 
+	<%@ include file="student-classroom-nav.jspf" %>
 	<header class="border-b border-line bg-card">
 		<div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
 			<div class="flex items-center gap-7">
@@ -130,8 +133,8 @@
 								</c:if>
 							</div>
 
-							<h2 class="mt-3.5 font-display text-lg font-semibold">${subject.name}</h2>
-							<p class="mt-1 line-clamp-2 text-[13px] text-muted">${subject.description}</p>
+							<h2 class="mt-3.5 font-display text-lg font-semibold"><c:out value="${subject.name}"/></h2>
+							<p class="mt-1 line-clamp-2 text-[13px] text-muted"><c:out value="${subject.description}"/></p>
 
 							<div class="mt-4">
 								<div class="flex items-baseline justify-between">

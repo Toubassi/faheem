@@ -1,6 +1,7 @@
 package com.axsos.faheem.controllers;
 
-import java.security.Principal;
+import org.springframework.security.core.Authentication;
+import com.axsos.faheem.services.StudentPrincipal;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -28,14 +29,9 @@ public class AssessmentResultController {
     @GetMapping("/student/assessment/{id}/result")
     public String showResult(
             @PathVariable("id") Long id,
-            Principal principal,
+            Authentication authentication,
             Model model) {
-        QuizAttempt attempt = assessmentResultService.getResult(id, principal.getName());
-
-        // Prevent students from viewing other students' results
-//        if (attempt == null) {
-//            return "redirect:/student/dashboard";
-//        }
+        QuizAttempt attempt = assessmentResultService.getResult(id, StudentPrincipal.idOf(authentication));
 
         List<StudentAnswer> answers = assessmentResultService.getAnswers(attempt);
 
@@ -60,8 +56,8 @@ public class AssessmentResultController {
     @ResponseBody
     public String generateAiAssessment(
             @PathVariable("id") Long id,
-            Principal principal) {
-        QuizAttempt attempt = assessmentResultService.getResult(id, principal.getName());
+            Authentication authentication) {
+        QuizAttempt attempt = assessmentResultService.getResult(id, StudentPrincipal.idOf(authentication));
 
         if (attempt == null) {
             throw new ResponseStatusException(

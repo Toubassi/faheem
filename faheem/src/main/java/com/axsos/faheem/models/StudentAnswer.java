@@ -21,7 +21,8 @@ public class StudentAnswer {
 	private Long id;
 
 	@NotBlank(message="Please choose an answer")
-	@Pattern(regexp="[ABCD]", message="Answer must be A, B, C or D")
+	// A dash records a question that expired before an answer reached the server.
+	@Pattern(regexp="[ABCD-]", message="Answer must be A, B, C, D or a timeout")
 	@Column(nullable=false, length=1)
 	private String selectedAnswer;
 

@@ -14,23 +14,23 @@ import com.axsos.faheem.models.Topic;
 public class AssessmentResultService {
 	private final QuizAttemptService quizAttemptService;
     private final StudentAnswerService studentAnswerService;
-    private final GeminiService geminiService;
+    private final AssessmentFeedbackService feedbackService;
 
     public AssessmentResultService(
             QuizAttemptService quizAttemptService,
             StudentAnswerService studentAnswerService,
-            GeminiService geminiService) {
+            AssessmentFeedbackService feedbackService) {
 
         this.quizAttemptService = quizAttemptService;
         this.studentAnswerService = studentAnswerService;
-        this.geminiService = geminiService;
+        this.feedbackService = feedbackService;
     }
     
  // Retrieve the student's assessment
-    public QuizAttempt getResult(Long id, String username) {
+    public QuizAttempt getResult(Long id, Long studentId) {
 
         return quizAttemptService
-                .findStudentAttempt(id, username);
+                .findStudentAttempt(id, studentId);
     }
 
     // Retrieve the assessment answers
@@ -81,7 +81,7 @@ public class AssessmentResultService {
         return performances;
     }
 
-    // Generate feedback without AI if Gemini is unavailable
+    // Use topic scores when Gemini feedback is unavailable.
     public String generateFallbackAssessment(
             List<TopicPerformance> performances) {
 
@@ -118,15 +118,13 @@ public class AssessmentResultService {
             QuizAttempt attempt,
             List<TopicPerformance> performances) {
 
-        // If Gemini feedback already exists, return it
-        if ("GEMINI".equals(attempt.getAnalysisSource())
-                && attempt.getAiAssessment() != null
-                && !attempt.getAiAssessment().isBlank()) {
+        // Reuse saved generated feedback for this attempt.
+        if (attempt.isGeneratedFeedback()) {
 
             return attempt.getAiAssessment();
         }
 
-        // Do not send an empty assessment to Gemini
+        // Empty assessments use the local score summary.
         if (performances.isEmpty()) {
 
             return generateFallbackAssessment(performances);
@@ -134,7 +132,7 @@ public class AssessmentResultService {
 
         try {
 
-            String feedback = geminiService.generateAssessment(
+            String feedback = feedbackService.generateAssessment(
                     attempt, performances);
 
             if (feedback == null || feedback.isBlank()) {
@@ -146,7 +144,7 @@ public class AssessmentResultService {
             attempt.setAiAssessment(feedback);
             attempt.setAnalysisSource("GEMINI");
 
-        } catch (Exception e) {
+        } catch (org.springframework.web.server.ResponseStatusException exception) {
 
             String feedback =
                     generateFallbackAssessment(performances);

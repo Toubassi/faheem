@@ -12,10 +12,12 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Poppins:wght@600;700&amp;display=swap">
     <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
     <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
+    <link rel="stylesheet" href="<c:url value='/css/classroom.css'/>">
 </head>
 <body>
 <c:set var="studentSection" value="dashboard"/>
 <%-- was layout/student-header.jspf --%>
+<%@ include file="student-classroom-nav.jspf" %>
 <header class="site-header student-header">
     <div class="site-bar">
         <a class="brand" href="<c:url value='/student/dashboard'/>" aria-label="Faheem dashboard">
@@ -48,14 +50,22 @@
 <main class="workspace student-workspace">
     <section class="panel student-overview" aria-labelledby="welcome-title">
         <div class="welcome-copy">
-            <h1 id="welcome-title">Welcome back, <c:out value="${firstName}"/>.</h1>
-            <p>Your subjects and progress, all in one place.</p>
+            <%-- Teacher previews read the same dashboard without exposing student-only actions. --%>
+            <h1 id="welcome-title"><c:choose><c:when test="${teacherPreview}"><c:out value="${firstName}"/>'s dashboard</c:when><c:otherwise>Welcome back, <c:out value="${firstName}"/>.</c:otherwise></c:choose></h1>
+            <p><c:out value="${teacherPreview ? 'Read-only teacher view.' : 'Your subjects and progress, all in one place.'}"/></p>
             <div class="xp-progress">
                 <div class="metric-row">
                     <label for="level-progress">Progress to level <c:out value="${level + 1}"/></label>
                     <span><c:out value="${xpThisLevel}"/> / 100 XP</span>
                 </div>
                 <progress id="level-progress" value="${xpThisLevel}" max="100"></progress>
+            </div>
+            <div class="xp-progress">
+                <div class="metric-row">
+                    <label for="curriculum-progress">Curriculum progress</label>
+                    <span><c:out value="${curriculumProgress}"/>% &middot; <c:out value="${measuredTopicCount}"/>/<c:out value="${curriculumTopicCount}"/> topics</span>
+                </div>
+                <progress id="curriculum-progress" value="${curriculumProgress}" max="100"></progress>
             </div>
         </div>
         <div class="mastery-summary">
@@ -75,6 +85,7 @@
         </div>
     </section>
 
+    <c:if test="${not teacherPreview}">
     <section class="panel continue-panel" aria-labelledby="continue-title">
         <h2 id="continue-title" class="eyebrow">Continue learning</h2>
         <c:choose>
@@ -102,6 +113,7 @@
             </c:otherwise>
         </c:choose>
     </section>
+    </c:if>
 
     <div id="progress" class="student-progress-grid">
         <section class="panel" aria-labelledby="review-title">
@@ -168,6 +180,7 @@
                                 <span class="subject-chevron" aria-hidden="true">⌄</span>
                                 <c:if test="${not empty subject.description}"><span class="subject-description"><c:out value="${subject.description}"/></span></c:if>
                                 <span class="subject-count"><c:out value="${empty topics ? 0 : topics.size()}"/> <c:choose><c:when test="${not empty topics and topics.size() eq 1}">topic</c:when><c:otherwise>topics</c:otherwise></c:choose></span>
+                                <c:if test="${not empty topics}"><span class="subject-count"><c:out value="${subjectCoverage[subject.id]}"/>% explored</span></c:if>
                             </summary>
                             <c:choose>
                                 <c:when test="${empty topics}"><p class="card-placeholder">No topics have been added to this subject yet.</p></c:when>
@@ -183,6 +196,51 @@
                                 </c:otherwise>
                             </c:choose>
                         </details>
+                    </c:forEach>
+                </div>
+            </c:otherwise>
+        </c:choose>
+    </section>
+    <section id="school-progress" class="school-progress" aria-labelledby="year-heading">
+        <header class="section-heading">
+            <div>
+                <h2 id="year-heading">School-year progress</h2>
+                <p><c:out value="${schoolChart.label()}"/> &middot; Monthly average assessment scores by subject</p>
+            </div>
+            <div class="form-actions">
+                <c:if test="${schoolChart.year() gt 1900}">
+                    <c:url var="previousYear" value="${dashboardPath}"><c:param name="schoolYear" value="${schoolChart.year() - 1}"/></c:url>
+                    <a class="button button-outline" href="<c:out value='${previousYear}'/>#school-progress">Previous year</a>
+                </c:if>
+                <c:if test="${schoolChart.year() lt schoolChart.latest()}">
+                    <c:url var="nextYear" value="${dashboardPath}"><c:param name="schoolYear" value="${schoolChart.year() + 1}"/></c:url>
+                    <a class="button button-outline" href="<c:out value='${nextYear}'/>#school-progress">Next year</a>
+                </c:if>
+            </div>
+        </header>
+        <c:choose>
+            <c:when test="${empty schoolChart.subjects()}"><p class="panel-note">When your teacher assigns subjects, their charts will appear here.</p></c:when>
+            <c:otherwise>
+                <div class="school-charts">
+                    <c:forEach var="chart" items="${schoolChart.subjects()}">
+                        <div class="panel">
+                            <h3><c:out value="${chart.subject()}"/></h3>
+                            <div class="month-chart">
+                                <ol>
+                                    <c:forEach var="point" items="${chart.points()}">
+                                        <li>
+                                            <div class="month-bar">
+                                                <c:choose>
+                                                    <c:when test="${point.count() eq 0}"><span aria-label="No assessments">&ndash;</span></c:when>
+                                                    <c:otherwise><strong title="${point.count()} assessment(s)"><c:out value="${point.average()}"/>%</strong><i style="--score: ${point.average()}" aria-hidden="true"></i></c:otherwise>
+                                                </c:choose>
+                                            </div>
+                                            <span><c:out value="${point.month()}"/></span>
+                                        </li>
+                                    </c:forEach>
+                                </ol>
+                            </div>
+                        </div>
                     </c:forEach>
                 </div>
             </c:otherwise>
