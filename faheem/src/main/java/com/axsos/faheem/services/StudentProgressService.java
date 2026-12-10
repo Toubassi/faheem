@@ -76,7 +76,4 @@ public class StudentProgressService {
 		return weak;
 	}
 
-	public int countAttempted(Long studentId) {
-		return studentProgressRepo.findByStudentId(studentId).size();
-	}
 }

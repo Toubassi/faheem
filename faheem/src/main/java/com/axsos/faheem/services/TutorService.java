@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
@@ -78,7 +77,10 @@ public class TutorService {
         });
     }
 
-    @Scheduled(fixedDelay = 60000)
+    // Deletes tutor messages older than the cutoff.
+    // No longer on a timer: history() and ask() already ignore anything past
+    // the cutoff, so students never see old turns either way. Kept as a plain
+    // method because FaheemApplicationTests calls it directly.
     public void purgeExpired() {
         turns.purgeExpired(cutoff());
     }

@@ -21,11 +21,6 @@ public class TopicService {
 		return topicRepo.findBySubjectIdOrderByIdAsc(subjectId);
 	}
 
-	// how many topics a subject has, without loading them
-	public long countBySubject(Long subjectId) {
-		return topicRepo.countBySubjectId(subjectId);
-	}
-
 	public Topic findById(Long id) {
 		return topicRepo.findById(id).orElse(null);
 	}
