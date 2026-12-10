@@ -1,8 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="${currentTheme}">
 <head>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/themes.css">
+    <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Student dashboard | Faheem</title>
@@ -14,7 +16,9 @@
     <link rel="stylesheet" href="<c:url value='/css/classroom.css'/>">
 </head>
 <body>
+<c:set var="studentSection" value="dashboard"/>
 <%@ include file="student-classroom-nav.jspf" %>
+
 <main class="workspace student-workspace">
     <section class="panel student-overview" aria-labelledby="welcome-title">
         <div class="welcome-copy">
@@ -208,14 +212,12 @@
             <c:otherwise>
                 <div class="school-charts">
                     <c:forEach var="chart" items="${schoolChart.subjects()}">
-                        <div class="panel" data-school-chart>
+                        <div class="panel">
                             <h3><c:out value="${chart.subject()}"/></h3>
-                            <%-- The same monthly data also serves as the chart's text alternative. --%>
-                            <div class="school-chart-canvas" hidden><canvas aria-hidden="true"></canvas></div>
                             <div class="month-chart">
                                 <ol>
                                     <c:forEach var="point" items="${chart.points()}">
-                                        <li data-month="<c:out value='${point.month()}'/>" data-score="${point.average()}">
+                                        <li>
                                             <div class="month-bar">
                                                 <c:choose>
                                                     <c:when test="${point.count() eq 0}"><span aria-label="No assessments">&ndash;</span></c:when>
@@ -234,7 +236,6 @@
         </c:choose>
     </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script>
 <script src="<c:url value='/js/student-dashboard.js'/>" defer></script>
 </body>
 </html>

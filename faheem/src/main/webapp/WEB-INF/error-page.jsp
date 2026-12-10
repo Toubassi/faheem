@@ -22,8 +22,10 @@
 	   bg-brand) so this page matches the rest of Faheem.
 --%>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="${currentTheme}">
 <head>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/themes.css">
+    <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title><c:out value="${heading}"/> - Faheem</title>

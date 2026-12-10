@@ -1,8 +1,13 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
-<html lang="en">
+<%-- The book keeps its own light paper look. Its stylesheet paints real
+     materials - paper grain, page edges, the spine - which do not follow a
+     colour variable, and nobody has chosen a theme before signing in. --%>
+<html lang="en" data-theme="light">
 <head>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/themes.css">
+    <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:choose><c:when test="${currentPage eq 'register'}">Teacher registration</c:when><c:otherwise>Sign in</c:otherwise></c:choose> | Faheem</title>

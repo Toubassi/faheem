@@ -30,6 +30,15 @@ public interface TeacherRepository extends CrudRepository<Teacher, Long> {
 	// every teacher, A-Z - for the "add a teacher" picker
 	List<Teacher> findAllByOrderByFirstNameAscLastNameAsc();
 
-	// Read the student's teachers independently of the student's assigned subjects.
-	List<Teacher> findDistinctByStudentsId(Long studentId);
+	/*
+	 * The teachers of one student, A-Z.
+	 *
+	 * Teacher.students is the mappedBy side of the many-to-many, so Spring
+	 * reads "students -> Id" and joins through student_teachers.
+	 *
+	 * This exists as its own query rather than an @EntityGraph on Student,
+	 * because fetching teachers AND assignedSubjects together would be two
+	 * Lists in one query - MultipleBagFetchException.
+	 */
+	List<Teacher> findByStudentsIdOrderByFirstNameAscLastNameAsc(Long studentId);
 }

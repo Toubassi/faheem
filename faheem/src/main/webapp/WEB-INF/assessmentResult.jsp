@@ -30,8 +30,10 @@
 	   JavaScript needed.
 --%>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="${currentTheme}">
 <head>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/themes.css">
+    <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Assessment results - Faheem</title>
@@ -44,7 +46,8 @@
 </head>
 <body class="min-h-screen bg-canvas font-sans text-ink">
 
-	<%@ include file="student-classroom-nav.jspf" %>
+	<c:set var="studentSection" value="assessments"/>
+<%@ include file="student-classroom-nav.jspf" %>
 
 	<main class="mx-auto max-w-5xl px-6 py-9">
 
@@ -60,7 +63,7 @@
 
 				<%-- OUTSIDE BASICS: conic-gradient, note 2 at the top --%>
 				<div class="flex h-36 w-36 shrink-0 items-center justify-center rounded-full"
-				     style="background: conic-gradient(#5B42C3 ${attempt.score}%, #EDE7FF 0);">
+				     style="background: conic-gradient(var(--brand) ${attempt.score}%, var(--brand-tint) 0);">
 					<div class="flex h-[7.5rem] w-[7.5rem] flex-col items-center justify-center rounded-full bg-card">
 						<span class="font-display text-[34px] font-semibold leading-none">${attempt.score}%</span>
 						<span class="mt-1 text-[11px] font-semibold uppercase tracking-wide text-faint">overall</span>

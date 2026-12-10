@@ -1,9 +1,6 @@
 package com.axsos.faheem.controllers;
 
-import java.util.Map;
-
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -73,20 +70,5 @@ public class TutorController {
         redirect.addAttribute("subjectId", topic.getSubject().getId());
         redirect.addAttribute("topicId", topicId);
         return "redirect:/student/tutor";
-    }
-
-    // The chat script receives JSON while the regular form remains usable without JavaScript.
-    @PostMapping("/messages")
-    @ResponseBody
-    public ResponseEntity<?> sendMessage(Authentication authentication, @RequestParam Long topicId,
-            @RequestParam String message) {
-        try {
-            var turn = tutor.ask(StudentPrincipal.idOf(authentication), topicId, message);
-            return ResponseEntity.ok(Map.of("prompt", turn.getPrompt(), "reply", turn.getReply()));
-        } catch (IllegalArgumentException exception) {
-            return ResponseEntity.badRequest().body(Map.of("error", exception.getMessage()));
-        } catch (ResponseStatusException exception) {
-            return ResponseEntity.status(exception.getStatusCode()).body(Map.of("error", exception.getReason()));
-        }
     }
 }

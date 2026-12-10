@@ -1,8 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="${currentTheme}">
 <head>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/themes.css">
+    <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Manage subject | Faheem</title>
@@ -12,6 +14,7 @@
     <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
 </head>
 <body>
+<c:set var="teacherSection" value="subjects"/>
 <%@ include file="teacher-classroom-nav.jspf" %>
 <main class="workspace">
     <header class="workspace-title">
@@ -50,14 +53,15 @@
                 <c:if test="${empty topics}"><p class="panel-note">Add topics to create a learning path or assessment.</p></c:if>
             </section>
         </div>
-        <section class="panel" id="subject-topics" aria-labelledby="add-topic-heading">
-            <h2 id="add-topic-heading">Add a topic to <c:out value="${subject.name}"/></h2>
+        <section class="panel">
+            <h2>Add topics</h2>
             <form class="stack-form" method="post" action="<c:url value='/teacher/subjects/${subject.id}/topics'/>">
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
-                <div class="field"><label for="topic-name">Topic name</label><input id="topic-name" name="topicName" maxlength="100" required></div>
-                <div class="field"><label for="description">Topic description (optional)</label><textarea id="description" name="description" maxlength="500" rows="3"></textarea></div>
-                <div class="field"><label for="difficulty">Difficulty</label><select id="difficulty" name="difficulty"><option value="BEGINNER">Beginner</option><option value="INTERMEDIATE">Intermediate</option><option value="ADVANCED">Advanced</option></select></div>
-                <button class="button" type="submit">Add topic to <c:out value="${subject.name}"/></button>
+                <%@ include file="teacher-topic-choices.jspf" %>
+                <div class="field"><label for="topic-name">Or add a custom topic</label><input id="topic-name" name="topicName" maxlength="100"></div>
+                <div class="field"><label for="description">Custom topic description</label><textarea id="description" name="description" maxlength="500" rows="3"></textarea></div>
+                <div class="field"><label for="difficulty">Custom topic difficulty</label><select id="difficulty" name="difficulty"><option>BEGINNER</option><option>INTERMEDIATE</option><option>ADVANCED</option></select></div>
+                <button class="button" type="submit">Save topics</button>
             </form>
         </section>
     </div>

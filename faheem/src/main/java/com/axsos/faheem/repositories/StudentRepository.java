@@ -53,8 +53,24 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 			""")
 	List<Student> findNotTaughtBy(@Param("teacherId") Long teacherId);
 
-	// Fetch subjects here. Teacher lists use a separate query to avoid joining two bags.
-	@EntityGraph(attributePaths = "assignedSubjects")
+	/*
+	 * ONE collection per fetch. Hibernate throws MultipleBagFetchException if
+	 * an @EntityGraph names two List-typed associations, because a single SQL
+	 * join cannot keep two unordered lists apart - the rows multiply and it
+	 * can no longer tell which row belongs to which list.
+	 *
+	 * Student.assignedSubjects and Student.teachers are both Lists, so only
+	 * one of them may appear here. The dashboard never reads the teachers.
+	 */
+	@EntityGraph(attributePaths = {"assignedSubjects"})
+	Optional<Student> findWithDashboardDetailsById(Long id);
+
+	/*
+	 * The student plus their subjects, for the details page. Their teachers
+	 * are fetched separately by TeacherRepository.findByStudentsId... for the
+	 * MultipleBagFetchException reason explained above.
+	 */
+	@EntityGraph(attributePaths = {"assignedSubjects"})
 	Optional<Student> findWithSubjectsById(Long id);
 
 	@EntityGraph(attributePaths = "assignedSubjects")

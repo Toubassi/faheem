@@ -4,10 +4,7 @@
     const messages = document.querySelector(".tutor-messages");
     if (messages) messages.scrollTop = messages.scrollHeight;
     if (!textarea || !composer) return;
-    const sendButton = composer.querySelector("button[type=submit]");
-    const notice = document.getElementById("tutor-error");
-    const suggestions = document.querySelectorAll("[data-prompt]");
-    suggestions.forEach(button => {
+    document.querySelectorAll("[data-prompt]").forEach(button => {
         button.addEventListener("click", () => {
             textarea.value = button.dataset.prompt;
             textarea.focus();

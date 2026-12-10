@@ -8,9 +8,6 @@ import org.springframework.data.repository.CrudRepository;
 import com.axsos.faheem.models.Question;
 
 public interface QuestionRepository extends CrudRepository<Question, Long>{
-	 List<Question> findByTopicSubjectIdOrderByIdAsc(
-	            Long subjectId);
-
     @Query("""
             select question from Question question where question.topic.subject.id = :subjectId
             and not exists (select test.id from Assessment test join test.questions item where item = question)

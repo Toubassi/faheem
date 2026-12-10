@@ -22,6 +22,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Set;
 import java.util.Map;
 import java.util.stream.IntStream;
 
@@ -451,15 +452,11 @@ class FaheemApplicationTests {
 		System.arraycopy(signature, 0, content, 0, signature.length);
 		content[content.length - 1] = 42;
 		var upload = new MockMultipartFile("curriculumFiles", "book.pdf", "application/pdf", content);
-		Long subjectId = curriculum.create(teacher.getId(), "Curriculum storage fixture", "", "", List.of(upload)).getId();
+		Long subjectId = curriculum.create(teacher.getId(), "Curriculum storage fixture", "", Set.of(), List.of(upload)).getId();
 
 		entities.flush();
 		entities.clear();
 		assertArrayEquals(content, curriculumFiles.findBySubjectIdOrderByIdAsc(subjectId).getFirst().getContent());
-		// A subject can start without topics, then accept a teacher's own topic name.
-		assertEquals(List.of(), topics.findBySubjectIdOrderByIdAsc(subjectId));
-		curriculum.addTopic(teacher.getId(), subjectId, "Reading a bus timetable", "", Difficulty.BEGINNER);
-		assertEquals("Reading a bus timetable", topics.findBySubjectIdOrderByIdAsc(subjectId).getFirst().getName());
 	}
 
 	@Test

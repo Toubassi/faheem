@@ -2,6 +2,7 @@ package com.axsos.faheem.controllers;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -39,22 +40,23 @@ public class TeacherCurriculumController {
     @GetMapping
     public String subjects(Principal principal, Model model) {
         model.addAttribute("subjects", subjects.findByTeacherIdOrderByNameAsc(teacherId(principal)));
+        model.addAttribute("catalog", CurriculumService.TOPIC_CATALOG);
         return "teacher-subjects";
     }
 
     @PostMapping
     public String create(Principal principal, @RequestParam String name, @RequestParam(defaultValue = "") String description,
-            @RequestParam(defaultValue = "") String topicName, @RequestParam List<MultipartFile> curriculumFiles,
+            @RequestParam(required = false) Set<String> selected, @RequestParam List<MultipartFile> curriculumFiles,
             RedirectAttributes redirect) {
         try {
-            var subject = curriculum.create(teacherId(principal), name, description, topicName, curriculumFiles);
+            var subject = curriculum.create(teacherId(principal), name, description, choices(selected), curriculumFiles);
             redirect.addFlashAttribute("status", "Subject created.");
             return "redirect:/teacher/subjects/" + subject.getId();
         } catch (IllegalArgumentException exception) {
             redirect.addFlashAttribute("error", exception.getMessage());
             redirect.addFlashAttribute("subjectName", name);
             redirect.addFlashAttribute("description", description);
-            redirect.addFlashAttribute("topicName", topicName);
+            redirect.addFlashAttribute("selected", choices(selected));
             return "redirect:/teacher/subjects";
         }
     }
@@ -63,17 +65,18 @@ public class TeacherCurriculumController {
     public String subject(@PathVariable Long id, Principal principal, Model model) {
         model.addAttribute("subject", curriculum.ownedSubject(teacherId(principal), id));
         model.addAttribute("topics", topics.findBySubjectIdOrderByIdAsc(id));
+        model.addAttribute("catalog", CurriculumService.TOPIC_CATALOG);
         model.addAttribute("fileCount", files.countBySubjectId(id));
         return "teacher-subject";
     }
 
     @PostMapping("/{id}/topics")
-    public String addTopic(@PathVariable Long id, Principal principal,
+    public String addTopics(@PathVariable Long id, Principal principal, @RequestParam(required = false) Set<String> selected,
             @RequestParam(defaultValue = "") String topicName, @RequestParam(defaultValue = "") String description,
             @RequestParam(defaultValue = "BEGINNER") Difficulty difficulty, RedirectAttributes redirect) {
         try {
-            curriculum.addTopic(teacherId(principal), id, topicName, description, difficulty);
-            redirect.addFlashAttribute("status", "Topic saved.");
+            curriculum.addTopics(teacherId(principal), id, choices(selected), topicName, description, difficulty);
+            redirect.addFlashAttribute("status", "Topics saved.");
         } catch (IllegalArgumentException exception) {
             redirect.addFlashAttribute("error", exception.getMessage());
         }
@@ -95,6 +98,10 @@ public class TeacherCurriculumController {
     private Long teacherId(Principal principal) {
         return teachers.findByEmail(principal.getName()).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher not found.")).getId();
+    }
+
+    private Set<String> choices(Set<String> selected) {
+        return selected == null ? Set.of() : selected;
     }
 
     @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)

@@ -5,7 +5,7 @@
 .classroom-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
 .classroom-list { list-style: none; padding: 0; margin: .75rem 0 0; }
 .classroom-list li { padding-block: .55rem; display: flex; align-items: baseline; gap: .45rem; flex-wrap: wrap; overflow-wrap: anywhere; }
-.classroom-list li:not(:last-child) { border-bottom: 1px solid var(--line); }
+.classroom-list li:not(:last-child) { border-bottom: var(--border-w) solid var(--line); }
 .classroom-list li a { font-weight: 600; }
 .classroom-list p { flex-basis: 100%; }
 .teacher-dashboard { display: grid; gap: 1rem; }
@@ -29,7 +29,7 @@
 .student-table .roster-actions .button { min-height: 2.25rem; padding: .3rem .55rem; font-size: .8rem; }
 #my-students, #add-student, #create-subject, #subject-topics, #subject-curriculum { scroll-margin-top: 6rem; }
 .catalog { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
-.field select, .field textarea { width: 100%; min-height: 2.75rem; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--paper); color: var(--ink); font: inherit; }
+.field select, .field textarea { width: 100%; min-height: 2.75rem; padding: .45rem .8rem; border: var(--border-w) solid var(--line); border-radius: var(--radius-sm); background: var(--paper); color: var(--ink); font: inherit; }
 .field textarea { resize: vertical; }
 .field :is(select, textarea):focus { border-color: var(--brand); }
 .field label > :is(input, select, textarea) { display: block; margin-top: .25rem; font-size: .9rem; font-weight: 400; }
@@ -47,7 +47,7 @@ button:disabled { opacity: .6; cursor: default; }
 .tutor-layout { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.5fr); align-items: start; gap: 1.2rem; }
 .tutor-options p { margin-top: .8rem; }
 .tutor-messages { display: grid; gap: .75rem; list-style: none; margin: 1rem 0; padding: 0 .25rem 0 0; max-height: 29rem; overflow-y: auto; }
-.chat-message { width: fit-content; max-width: 88%; padding: .7rem 1rem; background: var(--canvas); border-radius: .8rem; overflow-wrap: anywhere; }
+.chat-message { width: fit-content; max-width: 88%; padding: .7rem 1rem; background: var(--canvas); border-radius: var(--radius); overflow-wrap: anywhere; }
 .chat-message strong { font-size: .77rem; color: var(--muted); }
 .chat-message p { white-space: pre-wrap; }
 .chat-user { justify-self: end; background: var(--brand-tint); }
@@ -56,9 +56,6 @@ button:disabled { opacity: .6; cursor: default; }
 .school-progress { display: grid; gap: 1rem; }
 .school-progress .section-heading p { font-size: .85rem; color: var(--muted); }
 .school-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: 1rem; }
-/* Keep a readable score list for assistive technology after Chart.js draws the canvas. */
-.school-chart-canvas { position: relative; height: 15rem; margin-top: .55rem; }
-.month-chart.chart-text-alternative { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .month-chart { overflow-x: auto; margin-top: .55rem; }
 .month-chart ol { display: grid; grid-template-columns: repeat(12, minmax(2.05rem, 1fr)); gap: .2rem; list-style: none; min-width: 27rem; margin: 0; padding: 0; }
 .month-chart li { display: grid; grid-template-rows: 7rem auto; align-items: end; text-align: center; gap: .2rem; font-size: .69rem; color: var(--muted); }
@@ -69,4 +66,52 @@ button:disabled { opacity: .6; cursor: default; }
     .tutor-layout { grid-template-columns: 1fr; }
     .assessment-authoring { grid-template-columns: 1fr; }
     .dashboard-roster-search { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ===========================================================
+   Navbar polish
+   ===========================================================
+   Colour, weight and focus only. No widths, heights, padding or
+   positions are touched here - the bar sits exactly where it did.
+   =========================================================== */
+
+/* The active page already had a style; nothing used to switch it on.
+   Every page now declares its section, so the current link gets a
+   brand underline and the rest step back. */
+.student-nav a {
+	position: relative;
+	transition: color 160ms ease, border-color 160ms ease;
+}
+
+.student-nav a:hover { border-color: var(--brand-soft); text-decoration: none; }
+
+.student-nav a[aria-current="page"] { color: var(--brand); }
+
+/* Keyboard users get a visible ring. Outlines are drawn outside the
+   box, so this adds nothing to the layout. */
+.student-nav a:focus-visible,
+.brand:focus-visible,
+.dashboard-nav-right .button:focus-visible {
+	outline: 2px solid var(--brand);
+	outline-offset: 3px;
+	border-radius: var(--radius-sm);
+}
+
+.brand { transition: opacity 160ms ease; }
+.brand:hover { opacity: .78; }
+
+/* In the dark palettes the badge tints are dark on dark, so a hairline
+   gives them an edge. An inset shadow paints inside the box and costs
+   no space. */
+.xp-badge, .level-badge, .streak-badge {
+	box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.level-badge { color: var(--brand); }
+
+/* A theme swap should not make the bar flash. */
+@media not (prefers-reduced-motion: reduce) {
+	.xp-badge, .level-badge, .streak-badge {
+		transition: background-color 220ms ease, color 220ms ease;
+	}
 }
