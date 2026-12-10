@@ -33,6 +33,9 @@ button:disabled { opacity: .6; cursor: default; }
 .school-progress { display: grid; gap: 1rem; }
 .school-progress .section-heading p { font-size: .85rem; color: var(--muted); }
 .school-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: 1rem; }
+/* Keep a readable score list for assistive technology after Chart.js draws the canvas. */
+.school-chart-canvas { position: relative; height: 15rem; margin-top: .55rem; }
+.month-chart.chart-text-alternative { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .month-chart { overflow-x: auto; margin-top: .55rem; }
 .month-chart ol { display: grid; grid-template-columns: repeat(12, minmax(2.05rem, 1fr)); gap: .2rem; list-style: none; min-width: 27rem; margin: 0; padding: 0; }
 .month-chart li { display: grid; grid-template-rows: 7rem auto; align-items: end; text-align: center; gap: .2rem; font-size: .69rem; color: var(--muted); }

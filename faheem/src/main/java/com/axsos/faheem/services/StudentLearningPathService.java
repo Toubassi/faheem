@@ -33,7 +33,7 @@ public class StudentLearningPathService {
 
 	@Transactional(readOnly = true)
 	public Overview overview(Long studentId, Long subjectId) {
-		Student student = students.findWithDashboardDetailsById(studentId)
+		Student student = students.findWithSubjectsById(studentId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."));
 		List<Subject> subjects = student.getAssignedSubjects().stream()
 				.sorted(Comparator.comparing(Subject::getName, String.CASE_INSENSITIVE_ORDER)).toList();

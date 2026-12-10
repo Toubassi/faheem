@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import jakarta.validation.Valid;
 import jakarta.validation.groups.Default;
@@ -169,11 +170,13 @@ public class TeacherStudentController {
 		model.addAttribute("availableSubjects", teacher.getSubjects().stream()
 				.sorted(Comparator.comparing(Subject::getName, String.CASE_INSENSITIVE_ORDER)).toList());
 
-		// for the teachers section: who teaches this student, and who could
-		model.addAttribute("studentTeachers", student.getTeachers().stream()
-				.sorted(Comparator.comparing(Teacher::getFirstName, String.CASE_INSENSITIVE_ORDER)).toList());
+		// Load the teachers separately from the student's subjects.
+		var studentTeachers = teacherRepository.findDistinctByStudentsId(student.getId()).stream()
+				.sorted(Comparator.comparing(Teacher::getFirstName, String.CASE_INSENSITIVE_ORDER)).toList();
+		var linkedTeacherIds = studentTeachers.stream().map(Teacher::getId).collect(Collectors.toSet());
+		model.addAttribute("studentTeachers", studentTeachers);
 		model.addAttribute("addableTeachers", teacherRepository.findAllByOrderByFirstNameAscLastNameAsc().stream()
-				.filter(candidate -> !student.isTaughtBy(candidate.getId()))
+				.filter(candidate -> !linkedTeacherIds.contains(candidate.getId()))
 				.toList());
 		return "teacher-student-details";
 	}
@@ -183,7 +186,7 @@ public class TeacherStudentController {
 	 * ownedStudent(), which refused students belonging to someone else.
 	 */
 	private Student findStudent(Long id) {
-		return studentRepository.findWithSubjectsAndTeachersById(id)
+		return studentRepository.findWithSubjectsById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."));
 	}
 
