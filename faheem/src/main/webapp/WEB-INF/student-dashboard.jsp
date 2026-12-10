@@ -28,7 +28,7 @@
             <div class="xp-progress">
                 <div class="metric-row">
                     <label for="level-progress">Progress to level <c:out value="${level + 1}"/></label>
-                    <span><c:out value="${xpThisLevel}"/> / 100 XP</span>
+                    <span id="xp-this-level"><c:out value="${xpThisLevel}"/> / 100 XP</span>
                 </div>
                 <progress id="level-progress" value="${xpThisLevel}" max="100"></progress>
             </div>
@@ -58,6 +58,23 @@
     </section>
 
     <c:if test="${not teacherPreview}">
+    <c:url var="challengeUrl" value="/student/dashboard/daily-challenge"/>
+    <section id="daily-challenge" class="panel" aria-labelledby="challenge-title">
+        <header class="section-heading">
+            <h2 id="challenge-title">Daily challenge</h2>
+            <span class="xp-badge" data-challenge-reward hidden></span>
+        </header>
+        <form action="<c:out value='${challengeUrl}'/>" method="post" hidden>
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+            <fieldset class="challenge-answers">
+                <legend></legend>
+                <div data-challenge-choices></div>
+                <button class="button" type="submit">Check answer</button>
+            </fieldset>
+        </form>
+        <p class="card-placeholder" role="status">Loading today's challenge…</p>
+        <noscript>Enable JavaScript to answer the daily challenge.</noscript>
+    </section>
     <section class="panel continue-panel" aria-labelledby="continue-title">
         <h2 id="continue-title" class="eyebrow">Continue learning</h2>
         <c:choose>

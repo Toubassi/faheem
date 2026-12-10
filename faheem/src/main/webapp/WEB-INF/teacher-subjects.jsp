@@ -17,28 +17,35 @@
 <c:set var="teacherSection" value="subjects"/>
 <%@ include file="teacher-classroom-nav.jspf" %>
 <main class="workspace">
-    <header class="workspace-title"><h1>Your subjects</h1><p>Add subjects, choose topics, and upload the books used in class.</p></header>
+    <header class="workspace-title"><h1>Your subjects</h1><p>Open a subject to manage its topics, curriculum, and assessments.</p></header>
     <%@ include file="classroom-messages.jspf" %>
     <div class="teacher-grid">
-        <section class="panel">
-            <h2>Manage subjects</h2>
-            <ul class="classroom-list">
+        <section class="panel" aria-labelledby="existing-subjects-heading">
+            <h2 id="existing-subjects-heading">Existing subjects</h2>
+            <ul class="classroom-list subject-directory">
                 <c:forEach var="subject" items="${subjects}">
-                    <li><a href="<c:url value='/teacher/subjects/${subject.id}'/>"><c:out value="${subject.name}"/></a></li>
+                    <li>
+                        <div>
+                            <h3><c:out value="${subject.name}"/></h3>
+                            <c:if test="${not empty subject.description}"><p class="panel-note"><c:out value="${subject.description}"/></p></c:if>
+                        </div>
+                        <a class="button button-outline" href="<c:url value='/teacher/subjects/${subject.id}'/>"
+                           aria-label="Manage <c:out value='${subject.name}'/>">Manage subject</a>
+                    </li>
                 </c:forEach>
             </ul>
             <c:if test="${empty subjects}"><p class="panel-note">Your subjects will appear here after you add them.</p></c:if>
         </section>
-        <section class="panel">
-            <h2>Add a subject</h2>
+        <section class="panel" id="create-subject" aria-labelledby="new-subject-heading">
+            <h2 id="new-subject-heading">Create a new subject</h2>
             <form class="stack-form" method="post" enctype="multipart/form-data" action="<c:url value='/teacher/subjects'/>">
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                 <div class="field"><label for="subject-name">Subject name</label><input id="subject-name" name="name" required maxlength="80" value="<c:out value='${subjectName}'/>"></div>
-                <div class="field"><label for="description">Description</label><textarea id="description" name="description" maxlength="500" rows="3"><c:out value="${description}"/></textarea></div>
+                <div class="field"><label for="description">Subject description (optional)</label><textarea id="description" name="description" maxlength="500" rows="3"><c:out value="${description}"/></textarea></div>
                 <div class="field">
-                    <label for="book">Curriculum book or page images</label>
+                    <label for="book">Curriculum for the new subject</label>
                     <input id="book" type="file" name="curriculumFiles" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple required aria-describedby="file-hint">
-                    <p class="panel-note" id="file-hint">PDF, JPEG, PNG, or WebP. Up to 10 files and 20 MB total. These files are sent to Gemini when you generate an assessment.</p>
+                    <p class="panel-note" id="file-hint">Upload the book or page images for this subject. PDF, JPEG, PNG, or WebP. Up to 10 files and 20 MB total. Faheem sends these files to Gemini when you generate an assessment.</p>
                 </div>
                 <%@ include file="teacher-topic-choices.jspf" %>
                 <button class="button" type="submit">Create subject</button>

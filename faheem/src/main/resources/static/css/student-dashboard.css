@@ -48,6 +48,11 @@
 .continue-panel .button { margin-top: .85rem; }
 .student-progress-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 1.25rem; }
 .card-placeholder { margin-top: .75rem; color: var(--muted); font-size: .85rem; }
+#daily-challenge [hidden] { display: none; }
+.challenge-answers { min-width: 0; border: 0; padding: 0; margin: .65rem 0 0; }
+.challenge-answers legend { font-weight: 600; }
+.challenge-answers [data-challenge-choices] { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-block: .55rem .85rem; }
+.challenge-answers label { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; }
 .data-list { display: grid; gap: .75rem; margin: .85rem 0 0; padding: 0; list-style: none; }
 .data-list li { overflow-wrap: anywhere; }
 .topic-metric { --progress-fill: var(--progress-weak); }

@@ -4,12 +4,21 @@ import jakarta.servlet.DispatcherType;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationTrustResolverImpl;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.AndRequestMatcher;
+import org.springframework.security.web.util.matcher.DispatcherTypeRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 
 @Configuration
 @EnableWebSecurity
@@ -23,38 +32,50 @@ public class SecurityConfig {
 
 	@Bean
 	public AuthenticationSuccessHandler loginSuccessHandler() {
-		return (request, response, authentication) -> {
-			boolean isTeacher = authentication.getAuthorities().stream()
-					.anyMatch(authority -> authority.getAuthority().equals("ROLE_TEACHER"));
-			String destination = isTeacher ? "/teacher/students" : "/student/dashboard";
-			response.sendRedirect(request.getContextPath() + destination);
-		};
+		return (request, response, authentication) ->
+				response.sendRedirect(request.getContextPath() + homePath(authentication));
+	}
+
+	public static String homePath(Authentication authentication) {
+		if (authentication != null && authentication.isAuthenticated()) {
+			for (var authority : authentication.getAuthorities()) {
+				if ("ROLE_TEACHER".equals(authority.getAuthority())) return "/teacher/dashboard";
+				if ("ROLE_STUDENT".equals(authority.getAuthority())) return "/student/dashboard";
+			}
+		}
+		return "/login";
 	}
 
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http,
 			AuthenticationSuccessHandler loginSuccessHandler) throws Exception {
+		var paths = PathPatternRequestMatcher.withDefaults();
+		var teacherPages = paths.matcher("/teacher/**");
+		var studentPages = paths.matcher("/student/**");
+		var privatePages = new OrRequestMatcher(teacherPages, studentPages);
+		var viewForward = new AndRequestMatcher(new DispatcherTypeRequestMatcher(DispatcherType.FORWARD),
+				paths.matcher("/WEB-INF/**"));
+		var trust = new AuthenticationTrustResolverImpl();
+		var forbidden = new AccessDeniedHandlerImpl();
+
 		http
+			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+			.exceptionHandling(exceptions -> exceptions.accessDeniedHandler((request, response, denied) -> {
+				// A request with an expired session can reach CSRF before the role check.
+				if (privatePages.matches(request)
+						&& !trust.isAuthenticated(SecurityContextHolder.getContext().getAuthentication())) {
+					response.sendRedirect(request.getContextPath() + "/login");
+				} else {
+					forbidden.handle(request, response, denied);
+				}
+			}))
 			.authorizeHttpRequests(auth -> auth
-				// OUTSIDE BASICS: the dispatcherTypeMatchers line below.
-				//
-				// The bug it fixes: when a controller returns "auth-book",
-				// Spring does not send a new request to the browser - it
-				// FORWARDS internally to /WEB-INF/auth-book.jsp. This version
-				// of Spring Security authorizes that forward as if it were a
-				// fresh request from outside, finds nobody signed in, and
-				// redirects to /login... which forwards again. Endless loop,
-				// which is the ERR_TOO_MANY_REDIRECTS we were stuck on.
-				//
-				// This line says: do not authorize internal FORWARD or ERROR
-				// dispatches at all, only real requests from the browser. It
-				// is the documented fix and replaces an earlier workaround
-				// that permitted "/WEB-INF/**" by path.
-				.dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
+				// JSP rendering uses a forward. Controller forwards still need session and role checks.
+				.requestMatchers(viewForward).permitAll()
 				.requestMatchers("/", "/login", "/register", "/error",
 				                 "/css/**", "/js/**", "/images/**").permitAll()
-				.requestMatchers("/teacher/**").hasRole("TEACHER")
-				.requestMatchers("/student/**").hasRole("STUDENT")
+				.requestMatchers(teacherPages).hasRole("TEACHER")
+				.requestMatchers(studentPages).hasRole("STUDENT")
 				.anyRequest().authenticated()
 			)
 			.formLogin(form -> form

@@ -15,13 +15,122 @@
 <body>
 <c:set var="teacherSection" value="dashboard"/>
 <%@ include file="teacher-classroom-nav.jspf" %>
-<main class="workspace">
-    <header class="workspace-title"><h1>Teacher workspace</h1><p><c:out value="${name}"/></p></header>
-    <div class="classroom-cards">
-        <section class="panel"><h2>Students</h2><p class="panel-note">Manage student accounts and assignments.</p><p><a href="<c:url value='/teacher/students'/>">Open students</a></p></section>
-        <section class="panel"><h2>Subjects</h2><p class="panel-note">Add topics and upload curriculum books.</p><p><a href="<c:url value='/teacher/subjects'/>">Open subjects</a></p></section>
-        <section class="panel"><h2>Assessments</h2><p class="panel-note">Write tests or review AI-generated drafts.</p><p><a href="<c:url value='/teacher/assessments'/>">Open assessments</a></p></section>
-    </div>
+<main class="workspace teacher-dashboard">
+    <header class="teacher-dashboard-heading">
+        <h1>Welcome<c:if test="${not empty teacherDisplayName}">, <c:out value="${teacherDisplayName}"/></c:if>.</h1>
+        <div class="form-actions">
+            <a class="button" href="<c:url value='/teacher/assessments'/>">Create assessment</a>
+            <a class="button button-outline" href="<c:url value='/teacher/students'/>#add-student">Add student</a>
+            <a class="button button-outline" href="<c:url value='/teacher/subjects'/>#create-subject">Add subject</a>
+        </div>
+    </header>
+
+    <section class="panel top-roster-student" aria-labelledby="top-student-heading">
+        <h2 id="top-student-heading">Top-performing student</h2>
+        <c:choose>
+            <c:when test="${empty topStudent}">
+                <p class="panel-note">No student activity or points recorded yet.</p>
+            </c:when>
+            <c:otherwise>
+                <div class="top-roster-result">
+                    <div>
+                        <strong><c:out value="${topStudent.firstName}"/> <c:out value="${topStudent.lastName}"/></strong>
+                        <p class="panel-note"><c:out value="${topStudent.activityCount}"/> completed practice and assessment activities</p>
+                    </div>
+                    <span class="xp-badge"><c:out value="${topStudent.totalXp}"/> XP</span>
+                    <a class="button button-outline" href="<c:url value='/teacher/students/${topStudent.id}/dashboard'/>" aria-label="View progress for top student">View progress</a>
+                </div>
+                <p class="panel-note">Ranked by total XP, then completed activities.</p>
+            </c:otherwise>
+        </c:choose>
+    </section>
+
+    <section class="panel" aria-labelledby="drafts-heading">
+        <header class="section-heading"><h2 id="drafts-heading">Assessment drafts to review</h2></header>
+        <c:choose>
+            <c:when test="${empty drafts}">
+                <p class="panel-note">No drafts to review.</p>
+            </c:when>
+            <c:otherwise>
+                <ul class="classroom-list dashboard-drafts">
+                    <c:forEach var="draft" items="${drafts}">
+                        <li>
+                            <div>
+                                <strong><c:out value="${draft.title}"/></strong>
+                                <p class="panel-note"><c:out value="${draft.subject.name}"/></p>
+                            </div>
+                            <a class="button button-outline" href="<c:url value='/teacher/assessments/${draft.id}'/>" aria-label="Review draft: <c:out value='${draft.title}'/>">Review draft</a>
+                        </li>
+                    </c:forEach>
+                </ul>
+            </c:otherwise>
+        </c:choose>
+    </section>
+
+    <section class="panel" id="my-students" aria-labelledby="roster-heading">
+        <header class="section-heading">
+            <h2 id="roster-heading">My students</h2>
+            <a href="<c:url value='/teacher/students'/>">Manage students</a>
+        </header>
+        <%@ include file="classroom-messages.jspf" %>
+        <form class="dashboard-roster-search" method="get" action="<c:url value='/teacher/dashboard'/>#my-students">
+            <div class="field">
+                <label for="roster-search">Name or username</label>
+                <input type="search" id="roster-search" name="search" value="<c:out value='${search}'/>">
+            </div>
+            <div class="field">
+                <label for="roster-subject">Subject</label>
+                <select id="roster-subject" name="subjectId">
+                    <option value="">All subjects</option>
+                    <c:forEach var="subject" items="${subjects}">
+                        <option value="${subject.id}" ${selectedSubject eq subject.id ? 'selected' : ''}><c:out value="${subject.name}"/></option>
+                    </c:forEach>
+                </select>
+            </div>
+            <button class="button" type="submit">Search</button>
+            <c:if test="${not empty search or not empty selectedSubject}">
+                <a href="<c:url value='/teacher/dashboard'/>#my-students">Clear filters</a>
+            </c:if>
+        </form>
+
+        <c:choose>
+            <c:when test="${empty roster}">
+                <p class="panel-note"><c:choose><c:when test="${not empty search or not empty selectedSubject}">No students match these filters.</c:when><c:otherwise>No students on your roster yet.</c:otherwise></c:choose></p>
+            </c:when>
+            <c:otherwise>
+                <div class="table-wrap">
+                    <table class="student-table" aria-labelledby="roster-heading">
+                        <thead><tr><th scope="col">Student</th><th scope="col">Latest assessment</th><th scope="col">Actions</th></tr></thead>
+                        <tbody>
+                            <c:forEach var="student" items="${roster}">
+                                <tr>
+                                    <td>
+                                        <strong><c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/></strong>
+                                        <div class="panel-note"><c:out value="${student.username}"/></div>
+                                    </td>
+                                    <td>
+                                        <c:choose>
+                                            <c:when test="${empty student.completedAt}"><span class="panel-note">No assessment yet</span></c:when>
+                                            <c:otherwise>
+                                                <strong><c:out value="${student.score}"/>%</strong>
+                                                <div class="panel-note"><c:out value="${student.subjectName}"/> &middot; <time datetime="${student.completedAt.toLocalDate()}"><c:out value="${student.completedAt.toLocalDate()}"/></time></div>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </td>
+                                    <td>
+                                        <div class="form-actions roster-actions">
+                                            <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/dashboard'/>" aria-label="View progress for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">View progress</a>
+                                            <%@ include file="teacher-roster-actions.jspf" %>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </c:forEach>
+                        </tbody>
+                    </table>
+                </div>
+            </c:otherwise>
+        </c:choose>
+    </section>
 </main>
 </body>
 </html>

@@ -41,6 +41,10 @@ if (generateButton) {
 
         .then(function (response) {
 
+            if (response.redirected && new URL(response.url).pathname.endsWith("/login")) {
+                location.assign(response.url);
+                return null;
+            }
             if (!response.ok || response.redirected) {
 
                 throw new Error(
@@ -53,6 +57,7 @@ if (generateButton) {
 
         .then(function (data) {
 
+            if (data === null) return;
             feedback.textContent = data;
 
             status.textContent =

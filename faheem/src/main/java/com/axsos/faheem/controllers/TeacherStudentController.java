@@ -147,6 +147,27 @@ public class TeacherStudentController {
 
 	// ---- a student's teachers -------------------------------------
 
+	@PostMapping("/{id}/roster")
+	public String addToRoster(@PathVariable Long id, Authentication authentication, RedirectAttributes redirect) {
+		studentService.addTeacher(id, currentTeacher(authentication).getId());
+		redirect.addFlashAttribute("status", "Student added to My students.");
+		return "redirect:/teacher/students#my-students";
+	}
+
+	@PostMapping("/{id}/roster/remove")
+	public String removeFromRoster(@PathVariable Long id, Authentication authentication,
+			@RequestParam(defaultValue = "false") boolean fromDashboard, @RequestParam(required = false) String search,
+			@RequestParam(required = false) Long subjectId, RedirectAttributes redirect) {
+		studentService.removeTeacher(id, currentTeacher(authentication).getId());
+		redirect.addFlashAttribute("status", "Student removed from My students.");
+		if (fromDashboard) {
+			if (search != null && !search.isBlank()) redirect.addAttribute("search", search);
+			if (subjectId != null) redirect.addAttribute("subjectId", subjectId);
+			return "redirect:/teacher/dashboard#my-students";
+		}
+		return "redirect:/teacher/students#my-students";
+	}
+
 	@PostMapping("/{id}/teachers")
 	public String addTeacher(@PathVariable Long id,
 			@RequestParam("teacherId") Long teacherId,
@@ -171,17 +192,11 @@ public class TeacherStudentController {
 		model.addAttribute("availableSubjects", teacher.getSubjects().stream()
 				.sorted(Comparator.comparing(Subject::getName, String.CASE_INSENSITIVE_ORDER)).toList());
 
-		/*
-		 * The teachers come from their own query, not from student.getTeachers().
-		 * Two reasons: the student was loaded with its subjects already fetched,
-		 * and a second List in that same fetch is a MultipleBagFetchException;
-		 * and reading a lazy collection out here, after the query has finished,
-		 * would throw LazyInitializationException.
-		 */
-		List<Teacher> studentTeachers =
-				teacherRepository.findByStudentsIdOrderByFirstNameAscLastNameAsc(student.getId());
-		Set<Long> taughtBy = studentTeachers.stream().map(Teacher::getId).collect(Collectors.toSet());
-
+		// Load the teachers separately from the student's subjects.
+		var studentTeachers = teacherRepository.findDistinctByStudentsId(student.getId()).stream()
+				.sorted(Comparator.comparing(Teacher::getFirstName, String.CASE_INSENSITIVE_ORDER)).toList();
+		var linkedTeacherIds = studentTeachers.stream().map(Teacher::getId).collect(Collectors.toSet());
+		model.addAttribute("canViewProgress", linkedTeacherIds.contains(teacher.getId()));
 		model.addAttribute("studentTeachers", studentTeachers);
 		model.addAttribute("addableTeachers", teacherRepository.findAllByOrderByFirstNameAscLastNameAsc().stream()
 				.filter(candidate -> !taughtBy.contains(candidate.getId()))
@@ -202,8 +217,6 @@ public class TeacherStudentController {
 	private void addBothLists(Model model, Teacher teacher) {
 		model.addAttribute("myStudents", studentRepository.findByTeachersIdOrderByFirstNameAsc(teacher.getId()));
 		model.addAttribute("otherStudents", studentRepository.findNotTaughtBy(teacher.getId()));
-		// the page needs my own id for the "Add to my students" button
-		model.addAttribute("teacherId", teacher.getId());
 	}
 
 	private Teacher teacherWithSubjects(Authentication authentication) {

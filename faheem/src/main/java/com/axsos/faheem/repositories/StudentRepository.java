@@ -73,6 +73,45 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 	@EntityGraph(attributePaths = {"assignedSubjects"})
 	Optional<Student> findWithSubjectsById(Long id);
 
+	@EntityGraph(attributePaths = "assignedSubjects")
+	Optional<Student> findWithSubjectsByIdAndTeachersId(Long id, Long teacherId);
+
+	@Query("""
+			select student.id as id, student.firstName as firstName, student.lastName as lastName,
+			       student.username as username, attempt.score as score, attempt.completedAt as completedAt,
+			       coalesce(resultSubject.displayName, resultSubject.name) as subjectName
+			from Student student
+			join student.teachers teacher
+			left join QuizAttempt attempt on attempt.student = student
+			    and (:subjectId is null or attempt.subject.id = :subjectId)
+			left join attempt.subject resultSubject
+			where teacher.id = :teacherId
+			  and (:search = '' or locate(:search, lower(concat(student.firstName, ' ', student.lastName))) > 0
+			       or locate(:search, lower(student.username)) > 0)
+			  and (:subjectId is null or exists (
+			      select 1 from student.assignedSubjects assigned where assigned.id = :subjectId
+			  ))
+			  and not exists (
+			      select 1 from QuizAttempt newer where newer.student = student
+			        and (:subjectId is null or newer.subject.id = :subjectId)
+			        and (newer.completedAt > attempt.completedAt
+			             or (newer.completedAt = attempt.completedAt and newer.id > attempt.id))
+			  )
+			order by lower(student.firstName), lower(student.lastName), student.id
+			""")
+	List<TeacherDashboardStudent> findTeacherDashboardRoster(Long teacherId, String search, Long subjectId);
+
+	@Query("""
+			select student.id as id, student.firstName as firstName, student.lastName as lastName,
+			       student.totalXp as totalXp,
+			       (select count(practice) from PracticeActivity practice where practice.student = student)
+			       + (select count(attempt) from QuizAttempt attempt where attempt.student = student) as activityCount
+			from Student student join student.teachers teacher
+			where teacher.id = :teacherId
+			order by totalXp desc, activityCount desc, student.id
+			""")
+	List<TopRosterStudent> findTopRosterStudents(Long teacherId, Pageable page);
+
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select student from Student student where student.id = :id")
 	Optional<Student> findLockedById(@Param("id") Long id);
@@ -112,5 +151,23 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 		String getSubjectName();
 		int getScore();
 		LocalDateTime getCompletedAt();
+	}
+
+	interface TeacherDashboardStudent {
+		Long getId();
+		String getFirstName();
+		String getLastName();
+		String getUsername();
+		Integer getScore();
+		LocalDateTime getCompletedAt();
+		String getSubjectName();
+	}
+
+	interface TopRosterStudent {
+		Long getId();
+		String getFirstName();
+		String getLastName();
+		int getTotalXp();
+		long getActivityCount();
 	}
 }

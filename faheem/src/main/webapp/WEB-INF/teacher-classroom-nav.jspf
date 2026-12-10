@@ -2,12 +2,11 @@
 <header class="site-header student-header dashboard-header">
     <div class="site-bar">
         <div class="dashboard-nav-left">
-            <a class="brand" href="<c:url value='/teacher/dashboard'/>"><img class="brand-mark" src="<c:url value='/images/faheem-mark.svg'/>" alt=""> Faheem</a>
+            <a class="brand" href="<c:url value='/teacher/dashboard'/>" aria-current="${teacherDashboard ? 'page' : 'false'}"><img class="brand-mark" src="<c:url value='/images/faheem-mark.svg'/>" alt=""> Faheem</a>
             <nav class="student-nav" aria-label="Teacher workspace">
-                <a href="<c:url value='/teacher/dashboard'/>"<c:if test="${teacherSection eq 'dashboard'}"> aria-current="page"</c:if>>Dashboard</a>
-                <a href="<c:url value='/teacher/students'/>"<c:if test="${teacherSection eq 'students'}"> aria-current="page"</c:if>>Students</a>
-                <a href="<c:url value='/teacher/subjects'/>"<c:if test="${teacherSection eq 'subjects'}"> aria-current="page"</c:if>>Subjects</a>
-                <a href="<c:url value='/teacher/assessments'/>"<c:if test="${teacherSection eq 'assessments'}"> aria-current="page"</c:if>>Assessments</a>
+                <a href="<c:url value='/teacher/students'/>">Students</a>
+                <a href="<c:url value='/teacher/subjects'/>">Subjects</a>
+                <a href="<c:url value='/teacher/assessments'/>">Assessments</a>
             </nav>
         </div>
         <div class="dashboard-nav-right">
