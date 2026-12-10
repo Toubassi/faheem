@@ -36,7 +36,7 @@
 
 	<main class="mx-auto max-w-6xl px-6 py-9">
 
-		<a href="/student/subjects" class="text-[13px] font-semibold text-brand hover:text-brand-hover">&#8249; My subjects</a>
+		<a href="<c:url value='/student/subjects'/>" class="text-[13px] font-semibold text-brand hover:text-brand-hover">&#8249; My subjects</a>
 
 		<%-- band the overall number the same way the cards do --%>
 		<c:choose>
@@ -84,11 +84,11 @@
 				</div>
 
 				<div class="flex shrink-0 flex-col gap-2.5 sm:w-52">
-					<a href="/student/quiz/diagnostic/${subject.id}"
+					<a href="<c:url value='/student/assessments'/>#subject-${subject.id}"
 					   class="block rounded-lg bg-brand px-4 py-3 text-center text-[13.5px] font-semibold text-white hover:bg-brand-hover">
-						Take diagnostic quiz
+						View assessments
 					</a>
-					<a href="/student/practice/subject/${subject.id}"
+					<a href="<c:url value='/student/practice/subject/${subject.id}'/>"
 					   class="block rounded-lg border border-brand px-4 py-3 text-center text-[13.5px] font-semibold text-brand hover:bg-[#F8F6FF]">
 						Practice
 					</a>
@@ -105,7 +105,7 @@
 				</p>
 				<div class="mt-3 flex flex-wrap gap-2">
 					<c:forEach var="weak" items="${weakTopics}">
-						<a href="/student/practice/topic/${weak.id}"
+						<a href="<c:url value='/student/practice/topic/${weak.id}'/>"
 						   class="rounded-full border border-[#E8A9AB] bg-card px-3 py-1.5 text-[12.5px] font-semibold text-warn-text hover:border-warn">
 							<c:out value="${weak.name}"/> &middot; ${masteryByTopic[weak.id] == null ? 0 : masteryByTopic[weak.id]}%
 						</a>
@@ -168,7 +168,7 @@
 									</div>
 								</div>
 
-								<a href="/student/practice/topic/${topic.id}"
+								<a href="<c:url value='/student/practice/topic/${topic.id}'/>"
 								   class="shrink-0 rounded-lg border border-line px-4 py-2 text-center text-[13px] font-semibold text-brand hover:border-brand hover:bg-[#F8F6FF]">
 									Practice
 								</a>

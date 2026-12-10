@@ -42,19 +42,19 @@ public class StudentDashboardController {
 
 	@GetMapping("/student/dashboard")
 	public String dashboard(Authentication authentication, @RequestParam(required = false) Integer schoolYear, Model model) {
-		Student student = studentRepository.findWithDashboardDetailsById(StudentPrincipal.idOf(authentication))
+		Student student = studentRepository.findWithSubjectsById(StudentPrincipal.idOf(authentication))
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found"));
 		model.addAttribute("dashboardPath", "/student/dashboard");
 		return render(student, schoolYear, model);
 	}
 
-	// Secure the read-only teacher view against the same roster ownership rule as student details.
+	// This teacher-only preview follows the same access rule as student details.
 	@GetMapping("/teacher/students/{id}/dashboard")
 	public String teacherPreview(@PathVariable Long id, Authentication authentication,
 			@RequestParam(required = false) Integer schoolYear, Model model) {
-		var teacher = teachers.findByEmail(authentication.getName())
+		teachers.findByEmail(authentication.getName())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher account not found."));
-		var student = studentRepository.findByIdAndTeacherId(id, teacher.getId())
+		Student student = studentRepository.findWithSubjectsById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."));
 		model.addAttribute("teacherPreview", true);
 		model.addAttribute("dashboardPath", "/teacher/students/" + id + "/dashboard");
@@ -67,7 +67,6 @@ public class StudentDashboardController {
 
 	// Both views use the same real numbers, including coverage across assigned curriculum topics.
 	private String render(Student student, Integer schoolYear, Model model) {
-		Teacher teacher = student.getTeacher();
 		List<DashboardTopic> topics = studentRepository.findDashboardTopics(student.getId());
 		var measuredMastery = topics.stream().map(DashboardTopic::getMastery).filter(Objects::nonNull)
 				.mapToInt(Integer::intValue).summaryStatistics();

@@ -46,14 +46,13 @@
             </section>
         </div>
         <section class="panel">
-            <h2>Add topics</h2>
+            <h2>Add a topic</h2>
             <form class="stack-form" method="post" action="<c:url value='/teacher/subjects/${subject.id}/topics'/>">
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
-                <%@ include file="teacher-topic-choices.jspf" %>
-                <div class="field"><label for="topic-name">Or add a custom topic</label><input id="topic-name" name="topicName" maxlength="100"></div>
+                <div class="field"><label for="topic-name">Topic name</label><input id="topic-name" name="topicName" maxlength="100" required></div>
                 <div class="field"><label for="description">Custom topic description</label><textarea id="description" name="description" maxlength="500" rows="3"></textarea></div>
                 <div class="field"><label for="difficulty">Custom topic difficulty</label><select id="difficulty" name="difficulty"><option>BEGINNER</option><option>INTERMEDIATE</option><option>ADVANCED</option></select></div>
-                <button class="button" type="submit">Save topics</button>
+                <button class="button" type="submit">Save topic</button>
             </form>
         </section>
     </div>

@@ -29,4 +29,7 @@ public interface TeacherRepository extends CrudRepository<Teacher, Long> {
 
 	// every teacher, A-Z - for the "add a teacher" picker
 	List<Teacher> findAllByOrderByFirstNameAscLastNameAsc();
+
+	// Read the student's teachers independently of the student's assigned subjects.
+	List<Teacher> findDistinctByStudentsId(Long studentId);
 }

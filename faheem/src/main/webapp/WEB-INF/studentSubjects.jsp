@@ -116,7 +116,7 @@
 								<p class="mt-1.5 text-[12px] text-faint">${bandLabel} &middot; ${topicNum} topics</p>
 							</div>
 
-							<a href="/student/subjects/${subject.id}"
+							<a href="<c:url value='/student/subjects/${subject.id}'/>"
 							   class="mt-5 block rounded-lg bg-brand px-4 py-2.5 text-center text-[13.5px] font-semibold text-white hover:bg-brand-hover">
 								Explore
 							</a>

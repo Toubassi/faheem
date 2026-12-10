@@ -53,12 +53,9 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 			""")
 	List<Student> findNotTaughtBy(@Param("teacherId") Long teacherId);
 
-	@EntityGraph(attributePaths = {"assignedSubjects", "teachers"})
-	Optional<Student> findWithDashboardDetailsById(Long id);
-
-	// the student plus their subjects and teachers, for the details page
-	@EntityGraph(attributePaths = {"assignedSubjects", "teachers"})
-	Optional<Student> findWithSubjectsAndTeachersById(Long id);
+	// Fetch subjects here. Teacher lists use a separate query to avoid joining two bags.
+	@EntityGraph(attributePaths = "assignedSubjects")
+	Optional<Student> findWithSubjectsById(Long id);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select student from Student student where student.id = :id")

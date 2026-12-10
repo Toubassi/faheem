@@ -1,6 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,38 +14,7 @@
     <link rel="stylesheet" href="<c:url value='/css/learning-path.css'/>">
 </head>
 <body>
-<c:set var="studentSection" value="path"/>
-<%-- was layout/student-header.jspf --%>
 <%@ include file="student-classroom-nav.jspf" %>
-<header class="site-header student-header">
-    <div class="site-bar">
-        <a class="brand" href="<c:url value='/student/dashboard'/>" aria-label="Faheem dashboard">
-            <%-- was layout/brand.jspf --%>
-            <img class="brand-mark" src="<c:url value='/images/faheem-mark.svg'/>" width="32" height="32" alt="">
-            <span class="brand-wordmark">
-                <span class="brand-arabic" lang="ar" dir="rtl">&#x641;&#x64E;&#x647;&#x650;&#x64A;&#x645;</span>
-                <span class="brand-latin">Faheem</span>
-            </span>
-        </a>
-        <nav class="student-nav" aria-label="Student navigation">
-            <a href="<c:url value='/student/dashboard'/>"<c:if test="${studentSection eq 'dashboard'}"> aria-current="page"</c:if>>Dashboard</a>
-            <a href="<c:url value='/student/subjects'/>">Subjects</a>
-            <a href="<c:url value='/student/learning-path'/>"<c:if test="${studentSection eq 'path'}"> aria-current="page"</c:if>>Learning Path</a>
-            <a href="<c:url value='/student/dashboard'/>#progress">My Progress</a>
-        </nav>
-        <div class="student-account">
-            <span class="xp-badge"><fmt:formatNumber value="${totalXp}"/> XP</span>
-            <span class="level-badge">Level <c:out value="${level}"/></span>
-            <details class="account-menu">
-                <summary><span class="account-name"><c:out value="${firstName}"/></span><span aria-hidden="true">&#x2304;</span></summary>
-                <form method="post" action="<c:url value='/logout'/>">
-                    <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
-                    <button class="button button-outline" type="submit">Sign out</button>
-                </form>
-            </details>
-        </div>
-    </div>
-</header>
 <main class="workspace learning-workspace">
     <header class="learning-heading">
         <div>

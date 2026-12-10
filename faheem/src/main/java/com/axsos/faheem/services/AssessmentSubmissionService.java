@@ -31,7 +31,7 @@ public class AssessmentSubmissionService {
 
     @Transactional(readOnly = true)
     public List<Subject> getAssignedSubjects(Long studentId) {
-        return List.copyOf(students.findWithDashboardDetailsById(studentId)
+        return List.copyOf(students.findWithSubjectsById(studentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found."))
                 .getAssignedSubjects());
     }
