@@ -15,7 +15,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.axsos.faheem.models.Student;
 import com.axsos.faheem.models.Subject;
-import com.axsos.faheem.models.Teacher;
 import com.axsos.faheem.repositories.StudentRepository;
 import com.axsos.faheem.repositories.StudentRepository.DashboardTopic;
 import com.axsos.faheem.services.StudentPrincipal;
@@ -33,7 +32,6 @@ public class StudentDashboardController {
 	public String dashboard(Authentication authentication, Model model) {
 		Student student = studentRepository.findWithDashboardDetailsById(StudentPrincipal.idOf(authentication))
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found"));
-		Teacher teacher = student.getTeacher();
 		List<DashboardTopic> topics = studentRepository.findDashboardTopics(student.getId());
 		var measuredMastery = topics.stream().map(DashboardTopic::getMastery).filter(Objects::nonNull)
 				.mapToInt(Integer::intValue).summaryStatistics();
@@ -44,7 +42,11 @@ public class StudentDashboardController {
 				.toList();
 
 		model.addAttribute("firstName", student.getFirstName());
-		model.addAttribute("teacherName", teacher.getFirstName() + " " + teacher.getLastName());
+		/*
+		 * teacherName is gone on purpose. A student can now have several
+		 * teachers, and the student has no say over who they are, so
+		 * naming one on their dashboard is both wrong and pointless.
+		 */
 		model.addAttribute("subjects", student.getAssignedSubjects().stream()
 				.sorted(Comparator.comparing(Subject::getName, String.CASE_INSENSITIVE_ORDER))
 				.toList());

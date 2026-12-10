@@ -41,8 +41,8 @@ public class StudentService {
 		return studentRepo.findById(id).orElse(null);
 	}
 
-	// every student belonging to one teacher
+	// every student this teacher teaches
 	public List<Student> findByTeacher(Long teacherId) {
-		return studentRepo.findByTeacherId(teacherId);
+		return studentRepo.findByTeachersIdOrderByFirstNameAsc(teacherId);
 	}
 }

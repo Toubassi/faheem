@@ -45,8 +45,8 @@
 				<nav class="hidden items-center gap-6 sm:flex">
 					<a href="/student/dashboard" class="text-[13.5px] text-muted hover:text-ink">Dashboard</a>
 					<a href="/student/subjects" class="text-[13.5px] font-semibold text-brand">My subjects</a>
-					<a href="#" class="text-[13.5px] text-muted hover:text-ink">Practice</a>
-					<a href="#" class="text-[13.5px] text-muted hover:text-ink">My progress</a>
+					<a href="/student/learning-path" class="text-[13.5px] text-muted hover:text-ink">Learning path</a>
+					<a href="/student/assessments" class="text-[13.5px] text-muted hover:text-ink">Assessments</a>
 				</nav>
 			</div>
 			<div class="flex items-center gap-3.5">

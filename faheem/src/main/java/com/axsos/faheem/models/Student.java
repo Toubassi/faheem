@@ -14,7 +14,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
@@ -59,10 +58,24 @@ public class Student {
 	@Column(nullable=false, updatable=false)
 	private LocalDateTime createdAt;
 
-	// the teacher who created this student
-	@ManyToOne(fetch=FetchType.EAGER)
-	@JoinColumn(name="teacher_id", nullable=false)
-	private Teacher teacher;
+	/*
+	 * The teachers this student learns from.
+	 *
+	 * Was @ManyToOne (one teacher per student). It is now many-to-many,
+	 * so a student can be taught by several teachers and a teacher can
+	 * add an existing student to their own class.
+	 *
+	 * Student is the OWNING side - it carries the @JoinTable - which is
+	 * why adding to this list is what actually writes a row. The matching
+	 * list on Teacher is marked mappedBy and only reads.
+	 */
+	@ManyToMany(fetch=FetchType.LAZY)
+	@JoinTable(
+		name="student_teachers",
+		joinColumns=@JoinColumn(name="student_id"),
+		inverseJoinColumns=@JoinColumn(name="teacher_id")
+	)
+	private List<Teacher> teachers = new ArrayList<>();
 
 	// subjects the teacher assigned to this student
 	@ManyToMany(fetch=FetchType.LAZY)
@@ -116,8 +129,18 @@ public class Student {
 	public LocalDateTime getCreatedAt() { return createdAt; }
 	public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
-	public Teacher getTeacher() { return teacher; }
-	public void setTeacher(Teacher teacher) { this.teacher = teacher; }
+	public List<Teacher> getTeachers() { return teachers; }
+	public void setTeachers(List<Teacher> teachers) { this.teachers = teachers; }
+
+	// convenience: is this teacher one of mine?
+	public boolean isTaughtBy(Long teacherId) {
+		for (Teacher teacher : teachers) {
+			if (teacher.getId().equals(teacherId)) {
+				return true;
+			}
+		}
+		return false;
+	}
 
 	public List<Subject> getAssignedSubjects() { return assignedSubjects; }
 	public void setAssignedSubjects(List<Subject> assignedSubjects) { this.assignedSubjects = assignedSubjects; }

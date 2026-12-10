@@ -88,16 +88,16 @@
         <section class="panel">
             <div class="section-heading">
                 <div>
-                    <h2>Student accounts</h2>
-                    <p class="panel-note">Only students assigned to your account are listed.</p>
+                    <h2>My students</h2>
+                    <p class="panel-note">Students you teach.</p>
                 </div>
-                <span class="count"><c:out value="${students.size()}"/> total</span>
+                <span class="count"><c:out value="${myStudents.size()}"/> total</span>
             </div>
             <c:choose>
-                <c:when test="${empty students}">
+                <c:when test="${empty myStudents}">
                     <div class="empty-state">
                         <p>No students yet</p>
-                        <p class="panel-note">Create your first student account using the form.</p>
+                        <p class="panel-note">Create one with the form, or add an existing student below.</p>
                     </div>
                 </c:when>
                 <c:otherwise>
@@ -111,13 +111,61 @@
                             </tr>
                             </thead>
                             <tbody>
-                            <c:forEach var="student" items="${students}">
+                            <c:forEach var="student" items="${myStudents}">
                                 <tr>
                                     <td><c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/></td>
                                     <td><c:out value="${student.username}"/></td>
                                     <td>
                                         <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}'/>"
                                            aria-label="View details for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">View details</a>
+                                    </td>
+                                </tr>
+                            </c:forEach>
+                            </tbody>
+                        </table>
+                    </div>
+                </c:otherwise>
+            </c:choose>
+        </section>
+
+        <section class="panel">
+            <div class="section-heading">
+                <div>
+                    <h2>Other students</h2>
+                    <p class="panel-note">Students you do not teach. Add one to your own list.</p>
+                </div>
+                <span class="count"><c:out value="${otherStudents.size()}"/> total</span>
+            </div>
+            <c:choose>
+                <c:when test="${empty otherStudents}">
+                    <div class="empty-state">
+                        <p>Nobody else</p>
+                        <p class="panel-note">Every student account already has you as a teacher.</p>
+                    </div>
+                </c:when>
+                <c:otherwise>
+                    <div class="table-wrap">
+                        <table class="student-table">
+                            <thead>
+                            <tr>
+                                <th scope="col">Student</th>
+                                <th scope="col">Username</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <c:forEach var="student" items="${otherStudents}">
+                                <tr>
+                                    <td><c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/></td>
+                                    <td><c:out value="${student.username}"/></td>
+                                    <td>
+                                        <%-- POST, not a link: this changes data, and Spring Security
+                                             only accepts a POST carrying the CSRF token. --%>
+                                        <form method="post" action="<c:url value='/teacher/students/${student.id}/teachers'/>">
+                                            <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
+                                            <input type="hidden" name="teacherId" value="<c:out value='${teacherId}'/>">
+                                            <button type="submit" class="button button-outline">Add to my students</button>
+                                        </form>
                                     </td>
                                 </tr>
                             </c:forEach>

@@ -86,6 +86,48 @@
                     <c:otherwise><ul><c:forEach var="subject" items="${student.assignedSubjects}"><li><c:out value="${subject.name}"/></li></c:forEach></ul></c:otherwise>
                 </c:choose>
             </section>
+            <section class="panel" aria-labelledby="teachers-title">
+                <h2 id="teachers-title">Teachers</h2>
+                <p class="panel-note">Who teaches this student. A student can have more than one.</p>
+
+                <c:choose>
+                    <c:when test="${empty studentTeachers}">
+                        <p class="panel-note">Nobody teaches this student yet.</p>
+                    </c:when>
+                    <c:otherwise>
+                        <ul class="data-list">
+                            <c:forEach var="teacher" items="${studentTeachers}">
+                                <li class="subject-topic">
+                                    <strong><c:out value="${teacher.firstName}"/> <c:out value="${teacher.lastName}"/></strong>
+                                    <%-- POST, not a link: it changes data, and Spring Security
+                                         only accepts a POST carrying the CSRF token. --%>
+                                    <form method="post" action="<c:url value='/teacher/students/${student.id}/teachers/${teacher.id}/remove'/>">
+                                        <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
+                                        <button type="submit" class="button button-outline"
+                                                aria-label="Remove <c:out value='${teacher.firstName}'/> <c:out value='${teacher.lastName}'/> from this student">Remove</button>
+                                    </form>
+                                </li>
+                            </c:forEach>
+                        </ul>
+                    </c:otherwise>
+                </c:choose>
+
+                <c:if test="${not empty addableTeachers}">
+                    <h3>Add a teacher</h3>
+                    <form method="post" action="<c:url value='/teacher/students/${student.id}/teachers'/>" class="stack-form">
+                        <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
+                        <div class="field">
+                            <label for="teacherId">Teacher</label>
+                            <select id="teacherId" name="teacherId" required>
+                                <c:forEach var="candidate" items="${addableTeachers}">
+                                    <option value="${candidate.id}"><c:out value="${candidate.firstName}"/> <c:out value="${candidate.lastName}"/></option>
+                                </c:forEach>
+                            </select>
+                        </div>
+                        <button class="button" type="submit">Add teacher</button>
+                    </form>
+                </c:if>
+            </section>
             <section class="panel" aria-labelledby="delete-title">
                 <h2 id="delete-title">Delete account</h2>
                 <p class="panel-note">This permanently removes the account and its learning history.</p>
