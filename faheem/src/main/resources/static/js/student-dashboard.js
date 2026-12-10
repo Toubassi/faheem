@@ -23,6 +23,10 @@
                     cache: "no-store",
                     headers: { Accept: "application/json" }
                 });
+                if (response.redirected && new URL(response.url).pathname.endsWith("/login")) {
+                    location.assign(response.url);
+                    return;
+                }
                 if (!response.ok || response.redirected) throw new Error("Challenge request failed");
                 const current = await response.json();
                 if (date !== current.date) {

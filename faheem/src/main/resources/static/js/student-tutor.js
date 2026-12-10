@@ -48,6 +48,10 @@
                 headers: { Accept: "application/json" },
                 body: data
             });
+            if (response.redirected && new URL(response.url).pathname.endsWith("/login")) {
+                location.assign(response.url);
+                return;
+            }
             if (response.redirected || response.status === 403) {
                 throw new Error("Your session may have expired. Reload and sign in again.");
             }
