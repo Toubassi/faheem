@@ -61,10 +61,6 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 	@Query("select student from Student student where student.id = :id")
 	Optional<Student> findLockedById(@Param("id") Long id);
 
-	@Lock(LockModeType.PESSIMISTIC_WRITE)
-	@Query("SELECT s FROM Student s WHERE s.username = :username")
-	Optional<Student> findByUsernameForUpdate(@Param("username") String username);
-
 	@Query("""
 			select subject.id as subjectId, coalesce(subject.displayName, subject.name) as subjectName, topic.name as name,
 			       topic.id as topicId, topic.description as description, max(progress.masteryPercentage) as mastery

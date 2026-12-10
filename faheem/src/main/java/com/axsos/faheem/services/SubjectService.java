@@ -21,11 +21,6 @@ public class SubjectService {
 		return subjectRepo.findByStudentsIdOrderByNameAsc(studentId);
 	}
 
-	// the subjects one teacher owns
-	public List<Subject> findForTeacher(Long teacherId) {
-		return subjectRepo.findByTeacherIdOrderByNameAsc(teacherId);
-	}
-
 	// null when the id is not a real subject, so the controller can redirect
 	public Subject findById(Long id) {
 		return subjectRepo.findById(id).orElse(null);

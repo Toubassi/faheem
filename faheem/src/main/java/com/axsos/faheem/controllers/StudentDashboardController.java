@@ -2,6 +2,7 @@ package com.axsos.faheem.controllers;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -20,6 +21,8 @@ import com.axsos.faheem.models.Subject;
 import com.axsos.faheem.repositories.StudentRepository;
 import com.axsos.faheem.repositories.TeacherRepository;
 import com.axsos.faheem.repositories.StudentRepository.DashboardTopic;
+import com.axsos.faheem.services.SchoolYearProgress;
+import com.axsos.faheem.services.StudentActivityService;
 import com.axsos.faheem.services.StudentPrincipal;
 import com.axsos.faheem.services.SchoolYearProgress;
 import com.axsos.faheem.services.StudentActivityService;
@@ -68,8 +71,13 @@ public class StudentDashboardController {
 	// Both views use the same real numbers, including coverage across assigned curriculum topics.
 	private String render(Student student, Integer schoolYear, Model model) {
 		List<DashboardTopic> topics = studentRepository.findDashboardTopics(student.getId());
-		var measuredMastery = topics.stream().map(DashboardTopic::getMastery).filter(Objects::nonNull)
-				.mapToInt(Integer::intValue).summaryStatistics();
+
+		var measuredMastery = topics.stream()
+				.map(DashboardTopic::getMastery)
+				.filter(Objects::nonNull)
+				.mapToInt(Integer::intValue)
+				.summaryStatistics();
+
 		List<DashboardTopic> topicsToReview = topics.stream()
 				.filter(topic -> topic.getMastery() != null && topic.getMastery() < 75)
 				.sorted(Comparator.comparingInt(DashboardTopic::getMastery))
@@ -90,6 +98,8 @@ public class StudentDashboardController {
 		model.addAttribute("totalXp", student.getTotalXp());
 		model.addAttribute("level", student.getLevel());
 		model.addAttribute("xpThisLevel", student.getTotalXp() % 100);
+
+		// mastery is accuracy; curriculumProgress is how much has been attempted
 		model.addAttribute("mastery", measuredMastery.getCount() == 0 ? null : Math.round(measuredMastery.getAverage()));
 		model.addAttribute("measuredTopicCount", measuredMastery.getCount());
 		model.addAttribute("curriculumTopicCount", topics.size());

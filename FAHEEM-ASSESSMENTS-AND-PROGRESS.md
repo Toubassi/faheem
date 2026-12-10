@@ -31,6 +31,7 @@
 - Signed-in teachers can use **View dashboard** from a student's details page to see read-only progress, including for students outside their class.
 - `StudentRepository` loads assigned subjects for the dashboard and student details. The details page loads linked teachers through `TeacherRepository` in a separate query because Hibernate cannot fetch both list associations in a single join.
 - On older MySQL databases, `MySqlStorageMigration` copies existing teacher assignments into `student_teachers` and clears the copied legacy foreign keys in a single transaction. The obsolete column accepts null so new students can be created and removed links stay removed across restarts.
+- Teachers open **View dashboard** next to a student or from the student's details page. `StudentDashboardController` checks roster ownership on the server and renders the student's progress in a read-only view.
 
 ## Gemini setup
 
