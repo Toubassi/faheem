@@ -7,6 +7,7 @@ import java.util.Objects;
 
 import jakarta.validation.Valid;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
+import com.axsos.faheem.config.SecurityConfig;
 import com.axsos.faheem.forms.TeacherRegistrationForm;
 import com.axsos.faheem.models.Teacher;
 import com.axsos.faheem.repositories.TeacherRepository;
@@ -31,19 +33,23 @@ public class AuthController {
 	}
 
 	@GetMapping("/")
-	public String home() {
-		return "redirect:/login";
+	public String home(Authentication authentication) {
+		return "redirect:" + SecurityConfig.homePath(authentication);
 	}
 
 	@GetMapping("/login")
-	public String login(Model model) {
+	public String login(Authentication authentication, Model model) {
+		String home = SecurityConfig.homePath(authentication);
+		if (!"/login".equals(home)) return "redirect:" + home;
 		model.addAttribute("currentPage", "login");
 		model.addAttribute("form", new TeacherRegistrationForm());
 		return "auth-book";
 	}
 
 	@GetMapping("/register")
-	public String register(Model model) {
+	public String register(Authentication authentication, Model model) {
+		String home = SecurityConfig.homePath(authentication);
+		if (!"/login".equals(home)) return "redirect:" + home;
 		model.addAttribute("form", new TeacherRegistrationForm());
 		model.addAttribute("currentPage", "register");
 		return "auth-book";

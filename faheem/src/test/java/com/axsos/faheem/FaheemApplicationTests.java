@@ -10,7 +10,10 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -23,19 +26,27 @@ import java.util.Map;
 import java.util.stream.IntStream;
 
 import jakarta.persistence.EntityManager;
+import jakarta.servlet.DispatcherType;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.web.FilterChainProxy;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import com.axsos.faheem.controllers.DashboardController;
@@ -73,6 +84,8 @@ import tools.jackson.databind.ObjectMapper;
 		"spring.jpa.hibernate.ddl-auto=create-drop"
 })
 class FaheemApplicationTests {
+	@Autowired WebApplicationContext webContext;
+	@Autowired FilterChainProxy securityFilters;
 	@Autowired StudentRepository students;
 	@Autowired TopicRepository topics;
 	@Autowired TutorTurnRepository turns;
@@ -92,6 +105,69 @@ class FaheemApplicationTests {
 
 	@Test
 	void contextLoads() {
+	}
+
+	@Test
+	void protectedRequestsWithoutAnAuthenticatedSessionGoToSignIn() throws Exception {
+		var mvc = MockMvcBuilders.webAppContextSetup(webContext).addFilters(securityFilters).build();
+		mvc.perform(get("/teacher/dashboard"))
+				.andExpect(status().isFound()).andExpect(redirectedUrl("/login"));
+		mvc.perform(get("/student/dashboard").session(new MockHttpSession()))
+				.andExpect(status().isFound()).andExpect(redirectedUrl("/login"));
+		mvc.perform(get("/teacher/dashboard").with(request -> {
+			request.setDispatcherType(DispatcherType.FORWARD);
+			return request;
+		})).andExpect(status().isFound()).andExpect(redirectedUrl("/login"));
+		mvc.perform(post("/student/dashboard/daily-challenge").with(request -> {
+			request.setRequestedSessionId("expired-session");
+			request.setRequestedSessionIdValid(false);
+			return request;
+		})).andExpect(status().isFound()).andExpect(redirectedUrl("/login"));
+		mvc.perform(post("/teacher/students")).andExpect(status().isFound()).andExpect(redirectedUrl("/login"));
+		mvc.perform(get("/login")).andExpect(status().isOk());
+		mvc.perform(post("/register")).andExpect(status().isForbidden());
+	}
+
+	@Test
+	void signedInSessionsCanOnlyReachControllersForTheirRole() throws Exception {
+		var mvc = MockMvcBuilders.webAppContextSetup(webContext).addFilters(securityFilters).build();
+		var student = signIn(mvc, "lina", "/student/dashboard");
+		var mappings = webContext.getBean("requestMappingHandlerMapping", RequestMappingHandlerMapping.class);
+		var teacherGets = mappings.getHandlerMethods().keySet().stream()
+				.filter(mapping -> mapping.getMethodsCondition().getMethods().contains(RequestMethod.GET))
+				.flatMap(mapping -> mapping.getPatternValues().stream())
+				.filter(path -> path.startsWith("/teacher/"))
+				.map(path -> path.replaceAll("\\{[^/]+}", "1"))
+				.toList();
+		assertTrue(!teacherGets.isEmpty());
+		for (String path : teacherGets) {
+			mvc.perform(get(path).session(student)).andExpect(status().isForbidden());
+		}
+		mvc.perform(get("/student/dashboard").session(student)).andExpect(status().isOk());
+		mvc.perform(get("/login").session(student)).andExpect(redirectedUrl("/student/dashboard"));
+		mvc.perform(post("/student/dashboard/daily-challenge").session(student)).andExpect(status().isForbidden());
+
+		var teacher = signIn(mvc, "teacher@faheem.test", "/teacher/dashboard");
+		mvc.perform(get("/teacher/dashboard").session(teacher)).andExpect(status().isOk());
+		mvc.perform(get("/").session(teacher)).andExpect(redirectedUrl("/teacher/dashboard"));
+		mvc.perform(get("/student/dashboard").session(teacher)).andExpect(status().isForbidden());
+
+		var request = mvc.perform(get("/student/dashboard").session(student)).andReturn().getRequest();
+		var token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
+		mvc.perform(post("/logout").session(student).param(token.getParameterName(), token.getToken()))
+				.andExpect(redirectedUrl("/login?logout"));
+		assertTrue(student.isInvalid());
+		mvc.perform(get("/student/dashboard")).andExpect(status().isFound()).andExpect(redirectedUrl("/login"));
+	}
+
+	private MockHttpSession signIn(MockMvc mvc, String identifier, String dashboard) throws Exception {
+		var session = new MockHttpSession();
+		var login = mvc.perform(get("/login").session(session)).andReturn().getRequest();
+		var token = (CsrfToken) login.getAttribute(CsrfToken.class.getName());
+		var result = mvc.perform(post("/login").session(session).param(token.getParameterName(), token.getToken())
+				.param("identifier", identifier).param("password", "password123"))
+				.andExpect(status().isFound()).andExpect(redirectedUrl(dashboard)).andReturn();
+		return (MockHttpSession) result.getRequest().getSession(false);
 	}
 
 	@Test

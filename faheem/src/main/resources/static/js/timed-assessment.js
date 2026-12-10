@@ -32,6 +32,11 @@
             const result = await fetch(form.dataset.presence, {
                 method: "POST", body, keepalive: true, credentials: "same-origin"
             });
+            if (result.redirected && new URL(result.url).pathname.endsWith("/login")) {
+                submitted = true;
+                location.assign(result.url);
+                return;
+            }
             if (!result.ok) throw new Error("Presence unavailable");
             const state = await result.json();
             if (state.abandoned) {
