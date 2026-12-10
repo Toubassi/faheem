@@ -21,6 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.axsos.faheem.models.Student;
 import com.axsos.faheem.models.Subject;
 import com.axsos.faheem.repositories.StudentRepository;
+import com.axsos.faheem.repositories.TeacherRepository;
 import com.axsos.faheem.repositories.StudentRepository.DashboardTopic;
 import com.axsos.faheem.services.DailyChallengeService;
 import com.axsos.faheem.services.SchoolYearProgress;
@@ -32,6 +33,7 @@ public class StudentDashboardController {
 
 	private final StudentRepository studentRepository;
 	private final SchoolYearProgress schoolYearProgress;
+	private final TeacherRepository teachers;
 	private final StudentActivityService activity;
 	private final DailyChallengeService challenges;
 
@@ -39,6 +41,7 @@ public class StudentDashboardController {
 			TeacherRepository teachers, StudentActivityService activity, DailyChallengeService challenges) {
 		this.studentRepository = studentRepository;
 		this.schoolYearProgress = schoolYearProgress;
+		this.teachers = teachers;
 		this.activity = activity;
 		this.challenges = challenges;
 	}

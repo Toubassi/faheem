@@ -53,6 +53,14 @@ public class Teacher {
 	@Column(nullable=false, updatable=false)
 	private LocalDateTime createdAt;
 
+	/*
+	 * The theme this teacher picked, stored as the enum's id ("dark").
+	 * Same shape as Student.theme: a plain String, so a theme can be
+	 * renamed or retired without a database migration.
+	 */
+	@Column(length=20, nullable=false)
+	private String theme = "auto";
+
 	@OneToMany(mappedBy="teacher", cascade=CascadeType.ALL)
 	private List<Subject> subjects = new ArrayList<>();
 
@@ -95,6 +103,9 @@ public class Teacher {
 
 	public LocalDateTime getCreatedAt() { return createdAt; }
 	public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+	public String getTheme() { return theme; }
+	public void setTheme(String theme) { this.theme = theme; }
 
 	public List<Subject> getSubjects() { return subjects; }
 	public void setSubjects(List<Subject> subjects) { this.subjects = subjects; }

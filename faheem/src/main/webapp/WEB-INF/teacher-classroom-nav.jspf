@@ -4,9 +4,12 @@
         <div class="dashboard-nav-left">
             <a class="brand" href="<c:url value='/teacher/dashboard'/>" aria-current="${teacherDashboard ? 'page' : 'false'}"><img class="brand-mark" src="<c:url value='/images/faheem-mark.svg'/>" alt=""> Faheem</a>
             <nav class="student-nav" aria-label="Teacher workspace">
-                <a href="<c:url value='/teacher/students'/>">Students</a>
-                <a href="<c:url value='/teacher/subjects'/>">Subjects</a>
-                <a href="<c:url value='/teacher/assessments'/>">Assessments</a>
+                <%-- Each teacher page sets teacherSection, so the current link
+                     gets the brand underline that the CSS already styles. --%>
+                <a href="<c:url value='/teacher/students'/>"<c:if test="${teacherSection eq 'students'}"> aria-current="page"</c:if>>Students</a>
+                <a href="<c:url value='/teacher/subjects'/>"<c:if test="${teacherSection eq 'subjects'}"> aria-current="page"</c:if>>Subjects</a>
+                <a href="<c:url value='/teacher/assessments'/>"<c:if test="${teacherSection eq 'assessments'}"> aria-current="page"</c:if>>Assessments</a>
+                <a href="<c:url value='/teacher/themes'/>"<c:if test="${teacherSection eq 'theme'}"> aria-current="page"</c:if>>Theme</a>
             </nav>
         </div>
         <div class="dashboard-nav-right">

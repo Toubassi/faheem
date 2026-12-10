@@ -11,6 +11,10 @@
     <link rel="icon" type="image/svg+xml" href="<c:url value='/images/faheem-mark.svg'/>">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Poppins:wght@600;700&amp;display=swap">
     <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
+    <%-- the shared navbar is styled by these two; without them the bar on
+         this page would not match the rest of the app --%>
+    <link rel="stylesheet" href="<c:url value='/css/classroom.css'/>">
+    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
     <link rel="stylesheet" href="<c:url value='/css/themes-picker.css'/>">
 </head>
 <body>
@@ -37,7 +41,7 @@
 
         <div class="theme-grid">
             <c:forEach var="theme" items="${themes}">
-                <form method="post" action="<c:url value='/student/themes'/>" class="theme-card-form">
+                <form method="post" action="<c:url value='${themesPath}'/>" class="theme-card-form">
                     <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
                     <input type="hidden" name="theme" value="<c:out value='${theme.id}'/>">
 

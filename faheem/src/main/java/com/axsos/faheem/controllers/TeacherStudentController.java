@@ -4,7 +4,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import jakarta.validation.Valid;
@@ -199,7 +198,7 @@ public class TeacherStudentController {
 		model.addAttribute("canViewProgress", linkedTeacherIds.contains(teacher.getId()));
 		model.addAttribute("studentTeachers", studentTeachers);
 		model.addAttribute("addableTeachers", teacherRepository.findAllByOrderByFirstNameAscLastNameAsc().stream()
-				.filter(candidate -> !taughtBy.contains(candidate.getId()))
+				.filter(candidate -> !linkedTeacherIds.contains(candidate.getId()))
 				.toList());
 		return "teacher-student-details";
 	}
