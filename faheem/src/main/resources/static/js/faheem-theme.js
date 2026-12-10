@@ -1,37 +1,70 @@
-// Faheem theme - the colours and fonts from the design system.
+// Faheem theme bridge for Tailwind.
 //
-// Kept in its own file so every page shares one copy instead of
-// repeating it. Load it right after the Tailwind CDN script:
+// Tailwind no longer holds any colour of its own. Each name below points at
+// a CSS variable declared in themes.css, so a Tailwind page and a page
+// styled with faheem.css read the SAME colours and change together when the
+// theme changes.
 //
+// Load order on every page:
+//   <link rel="stylesheet" href="/css/themes.css">     <- declares the vars
 //   <script src="https://cdn.tailwindcss.com"></script>
-//   <script src="/js/faheem-theme.js"></script>
+//   <script src="/js/faheem-theme.js"></script>        <- this file
 //
-// After that, class names like bg-canvas, text-ink, bg-brand and
-// border-line work on every page.
+// One naming trap, because the two systems were written separately:
+//   Tailwind "muted"  ->  --text   (the body colour)
+//   Tailwind "faint"  ->  --muted  (the lighter label colour)
+// They read backwards. The variables are the source of truth.
 
 tailwind.config = {
 	theme: {
 		extend: {
 			colors: {
-				canvas: '#F4F1FF',   // page background
-				card:   '#FFFFFF',   // content surfaces
-				line:   '#E8E3F5',   // card edges, dividers
-				ink:    '#242044',   // headings and body
-				muted:  '#4A4663',   // secondary text
-				faint:  '#5F5B78',   // small labels
+				canvas: 'var(--canvas)',
+				card:   'var(--paper)',
+				line:   'var(--line)',
+				ink:    'var(--ink)',
+				muted:  'var(--text)',
+				faint:  'var(--muted)',
 				brand: {
-					DEFAULT: '#5B42C3',  // buttons, active nav, links
-					hover:   '#4932A8',
-					soft:    '#8B72E8',
-					pale:    '#C9BCFF'   // fills, track bars
+					DEFAULT: 'var(--brand)',
+					hover:   'var(--brand-hover)',
+					soft:    'var(--brand-soft)',
+					pale:    'var(--brand-lavender)',
+					tint:    'var(--brand-tint)'
 				},
-				good: { DEFAULT: '#20B8A5', text: '#0E7A6E' },  // mastered
-				xp:   { DEFAULT: '#F59E0B', text: '#B45309' },  // XP, badges
-				warn: { DEFAULT: '#E87979', text: '#C0484B' }   // weak topics
+				good: {
+					DEFAULT: 'var(--teal)',
+					text:    'var(--teal-text)',
+					tint:    'var(--teal-tint)',
+					border:  'var(--notice-border)'
+				},
+				xp: {
+					DEFAULT: 'var(--amber)',
+					text:    'var(--amber-text)',
+					tint:    'var(--amber-tint)'
+				},
+				warn: {
+					DEFAULT: 'var(--danger)',
+					text:    'var(--danger-text)',
+					tint:    'var(--danger-tint)',
+					border:  'var(--danger-border)'
+				}
+			},
+			// Shape and type come from the theme too, so a Tailwind page
+			// changes its corners and its font with everything else.
+			// rounded-full is left alone - a pill is a pill in every theme.
+			borderRadius: {
+				DEFAULT: 'var(--radius-sm)',
+				lg:      'var(--radius)',
+				xl:      'var(--radius-lg)',
+				'2xl':   'var(--radius-lg)'
+			},
+			boxShadow: {
+				card: 'var(--shadow-card)'
 			},
 			fontFamily: {
-				sans:    ['Inter', 'system-ui', 'sans-serif'],
-				display: ['Poppins', 'Inter', 'sans-serif'],
+				sans:    'var(--sans)',
+				display: 'var(--display)',
 				arabic:  ['Cairo', 'Inter', 'sans-serif']
 			}
 		}

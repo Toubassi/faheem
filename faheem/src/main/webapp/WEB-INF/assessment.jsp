@@ -1,8 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="${currentTheme}">
 <head>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/themes.css">
+    <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${assessmentTitle}"/> | Faheem</title>
@@ -11,6 +13,7 @@
     <link rel="stylesheet" href="<c:url value='/css/classroom.css'/>">
 </head>
 <body>
+<c:set var="studentSection" value="assessments"/>
 <%@ include file="student-classroom-nav.jspf" %>
 <main class="workspace compact-workspace">
     <header class="workspace-title"><h1><c:out value="${assessmentTitle}"/></h1></header>

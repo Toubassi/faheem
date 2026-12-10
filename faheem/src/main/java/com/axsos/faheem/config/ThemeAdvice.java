@@ -1,0 +1,50 @@
+package com.axsos.faheem.config;
+
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ModelAttribute;
+
+import com.axsos.faheem.models.Theme;
+import com.axsos.faheem.repositories.StudentRepository;
+import com.axsos.faheem.services.StudentPrincipal;
+
+/**
+ * Puts the current theme id into the model of EVERY page.
+ *
+ * OUTSIDE THE BASICS: @ControllerAdvice.
+ *
+ * A normal @Controller serves its own URLs. A @ControllerAdvice applies to
+ * all of them at once, and a @ModelAttribute method inside it runs before
+ * every handler, adding its return value to that page's model. So each JSP
+ * can write <html data-theme="${currentTheme}"> without a single controller
+ * having to remember to set it.
+ *
+ * The alternative was editing 19 controllers and never forgetting one.
+ */
+@ControllerAdvice
+public class ThemeAdvice {
+
+	private final StudentRepository students;
+
+	public ThemeAdvice(StudentRepository students) {
+		this.students = students;
+	}
+
+	@ModelAttribute("currentTheme")
+	public String currentTheme(Authentication authentication) {
+		// nobody signed in (the login page), or a teacher: follow the device
+		if (authentication == null || !(authentication.getPrincipal() instanceof StudentPrincipal)) {
+			return "auto";
+		}
+		/*
+		 * Run the stored id through Theme.fromId rather than using it raw.
+		 * A row can hold a theme that no longer exists - one that was
+		 * renamed or retired - and writing that straight into the page
+		 * would leave data-theme pointing at nothing. fromId falls back
+		 * to AUTO, so the page always gets a theme that is really there.
+		 */
+		return students.findById(StudentPrincipal.idOf(authentication))
+				.map(student -> Theme.fromId(student.getTheme()).getId())
+				.orElse(Theme.AUTO.getId());
+	}
+}

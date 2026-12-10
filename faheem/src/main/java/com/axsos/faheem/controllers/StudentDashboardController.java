@@ -19,56 +19,65 @@ import org.springframework.web.server.ResponseStatusException;
 import com.axsos.faheem.models.Student;
 import com.axsos.faheem.models.Subject;
 import com.axsos.faheem.repositories.StudentRepository;
-import com.axsos.faheem.repositories.TeacherRepository;
 import com.axsos.faheem.repositories.StudentRepository.DashboardTopic;
 import com.axsos.faheem.services.SchoolYearProgress;
 import com.axsos.faheem.services.StudentActivityService;
 import com.axsos.faheem.services.StudentPrincipal;
-import com.axsos.faheem.services.SchoolYearProgress;
-import com.axsos.faheem.services.StudentActivityService;
 
 @Controller
 public class StudentDashboardController {
 
 	private final StudentRepository studentRepository;
 	private final SchoolYearProgress schoolYearProgress;
-	private final TeacherRepository teachers;
 	private final StudentActivityService activity;
 
-	public StudentDashboardController(StudentRepository studentRepository, SchoolYearProgress schoolYearProgress,
-			TeacherRepository teachers, StudentActivityService activity) {
+	public StudentDashboardController(StudentRepository studentRepository,
+	                                  SchoolYearProgress schoolYearProgress,
+	                                  StudentActivityService activity) {
 		this.studentRepository = studentRepository;
 		this.schoolYearProgress = schoolYearProgress;
-		this.teachers = teachers;
 		this.activity = activity;
 	}
 
 	@GetMapping("/student/dashboard")
-	public String dashboard(Authentication authentication, @RequestParam(required = false) Integer schoolYear, Model model) {
-		Student student = studentRepository.findWithSubjectsById(StudentPrincipal.idOf(authentication))
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found"));
+	public String dashboard(Authentication authentication,
+	                        @RequestParam(required = false) Integer schoolYear,
+	                        Model model) {
+		Student student = findStudent(StudentPrincipal.idOf(authentication));
 		model.addAttribute("dashboardPath", "/student/dashboard");
 		return render(student, schoolYear, model);
 	}
 
-	// This teacher-only preview follows the same access rule as student details.
+	/*
+	 * A teacher looking at a student's dashboard, read only.
+	 *
+	 * There is no "is this my student?" check here on purpose: any teacher
+	 * may view any student, the same rule the edit and delete screens use.
+	 * The URL still sits under /teacher/**, so SecurityConfig has already
+	 * proved the caller is a teacher before this method runs.
+	 */
 	@GetMapping("/teacher/students/{id}/dashboard")
-	public String teacherPreview(@PathVariable Long id, Authentication authentication,
-			@RequestParam(required = false) Integer schoolYear, Model model) {
-		teachers.findByEmail(authentication.getName())
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher account not found."));
-		Student student = studentRepository.findWithSubjectsById(id)
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."));
+	public String teacherPreview(@PathVariable Long id,
+	                             @RequestParam(required = false) Integer schoolYear,
+	                             Model model) {
+		Student student = findStudent(id);
 		model.addAttribute("teacherPreview", true);
 		model.addAttribute("dashboardPath", "/teacher/students/" + id + "/dashboard");
 		model.addAttribute("previewStudentId", id);
+		// the shared navbar is filled by StudentNavigationConfig for /student/**
+		// only, so a teacher preview supplies the same three values itself
 		model.addAttribute("navXp", student.getTotalXp());
 		model.addAttribute("navLevel", student.getLevel());
 		model.addAttribute("navStreak", activity.streak(id));
 		return render(student, schoolYear, model);
 	}
 
-	// Both views use the same real numbers, including coverage across assigned curriculum topics.
+	private Student findStudent(Long id) {
+		return studentRepository.findWithDashboardDetailsById(id)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."));
+	}
+
+	// Both views show the same real numbers.
 	private String render(Student student, Integer schoolYear, Model model) {
 		List<DashboardTopic> topics = studentRepository.findDashboardTopics(student.getId());
 
@@ -84,15 +93,13 @@ public class StudentDashboardController {
 				.limit(3)
 				.toList();
 
-		model.addAttribute("firstName", student.getFirstName());
-		/*
-		 * teacherName is gone on purpose. A student can now have several
-		 * teachers, and the student has no say over who they are, so
-		 * naming one on their dashboard is both wrong and pointless.
-		 */
 		var subjects = student.getAssignedSubjects().stream()
 				.sorted(Comparator.comparing(Subject::getName, String.CASE_INSENSITIVE_ORDER))
 				.toList();
+
+		var subjectTopics = topics.stream().collect(Collectors.groupingBy(DashboardTopic::getSubjectId));
+
+		model.addAttribute("firstName", student.getFirstName());
 		model.addAttribute("subjects", subjects);
 		model.addAttribute("schoolChart", schoolYearProgress.chart(student.getId(), subjects, schoolYear));
 		model.addAttribute("totalXp", student.getTotalXp());
@@ -103,13 +110,15 @@ public class StudentDashboardController {
 		model.addAttribute("mastery", measuredMastery.getCount() == 0 ? null : Math.round(measuredMastery.getAverage()));
 		model.addAttribute("measuredTopicCount", measuredMastery.getCount());
 		model.addAttribute("curriculumTopicCount", topics.size());
-		model.addAttribute("curriculumProgress", topics.isEmpty() ? 0 : Math.round(measuredMastery.getCount() * 100.0 / topics.size()));
-		// Keep the progress percentage separate from the accuracy (mastery) percentage.
-		var subjectTopics = topics.stream().collect(Collectors.groupingBy(DashboardTopic::getSubjectId));
+		model.addAttribute("curriculumProgress",
+				topics.isEmpty() ? 0 : Math.round(measuredMastery.getCount() * 100.0 / topics.size()));
+
 		model.addAttribute("subjectTopics", subjectTopics);
 		model.addAttribute("subjectCoverage", subjectTopics.entrySet().stream().collect(Collectors.toMap(
-				java.util.Map.Entry::getKey, entry -> Math.round(entry.getValue().stream()
+				Map.Entry::getKey,
+				entry -> Math.round(entry.getValue().stream()
 						.filter(topic -> topic.getMastery() != null).count() * 100.0 / entry.getValue().size()))));
+
 		model.addAttribute("topicsToReview", topicsToReview);
 		model.addAttribute("focusTopic", topicsToReview.isEmpty() ? null : topicsToReview.getFirst());
 		model.addAttribute("recentQuizzes", studentRepository.findRecentQuizzes(student.getId(), PageRequest.of(0, 3)));

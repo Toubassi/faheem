@@ -59,6 +59,16 @@ public class Student {
 	private LocalDateTime createdAt;
 
 	/*
+	 * The theme this student picked, stored as the enum's id ("forest").
+	 *
+	 * A plain String, not @Enumerated, so a palette can be renamed or
+	 * retired without a database migration - Theme.fromId falls back to
+	 * AUTO for anything it does not recognise.
+	 */
+	@Column(length=20, nullable=false)
+	private String theme = "auto";
+
+	/*
 	 * The teachers this student learns from.
 	 *
 	 * Was @ManyToOne (one teacher per student). It is now many-to-many,
@@ -135,6 +145,9 @@ public class Student {
 
 	public LocalDateTime getCreatedAt() { return createdAt; }
 	public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+	public String getTheme() { return theme; }
+	public void setTheme(String theme) { this.theme = theme; }
 
 	public List<Teacher> getTeachers() { return teachers; }
 	public void setTeachers(List<Teacher> teachers) { this.teachers = teachers; }

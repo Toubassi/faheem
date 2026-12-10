@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import jakarta.validation.Valid;
@@ -170,13 +171,20 @@ public class TeacherStudentController {
 		model.addAttribute("availableSubjects", teacher.getSubjects().stream()
 				.sorted(Comparator.comparing(Subject::getName, String.CASE_INSENSITIVE_ORDER)).toList());
 
-		// Load the teachers separately from the student's subjects.
-		var studentTeachers = teacherRepository.findDistinctByStudentsId(student.getId()).stream()
-				.sorted(Comparator.comparing(Teacher::getFirstName, String.CASE_INSENSITIVE_ORDER)).toList();
-		var linkedTeacherIds = studentTeachers.stream().map(Teacher::getId).collect(Collectors.toSet());
+		/*
+		 * The teachers come from their own query, not from student.getTeachers().
+		 * Two reasons: the student was loaded with its subjects already fetched,
+		 * and a second List in that same fetch is a MultipleBagFetchException;
+		 * and reading a lazy collection out here, after the query has finished,
+		 * would throw LazyInitializationException.
+		 */
+		List<Teacher> studentTeachers =
+				teacherRepository.findByStudentsIdOrderByFirstNameAscLastNameAsc(student.getId());
+		Set<Long> taughtBy = studentTeachers.stream().map(Teacher::getId).collect(Collectors.toSet());
+
 		model.addAttribute("studentTeachers", studentTeachers);
 		model.addAttribute("addableTeachers", teacherRepository.findAllByOrderByFirstNameAscLastNameAsc().stream()
-				.filter(candidate -> !linkedTeacherIds.contains(candidate.getId()))
+				.filter(candidate -> !taughtBy.contains(candidate.getId()))
 				.toList());
 		return "teacher-student-details";
 	}

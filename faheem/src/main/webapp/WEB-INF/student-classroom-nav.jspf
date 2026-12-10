@@ -18,12 +18,13 @@
                         <a href="#school-progress">Progress</a>
                     </c:when>
                     <c:otherwise>
-                        <a href="<c:url value='/student/dashboard'/>">Dashboard</a>
-                        <a href="<c:url value='/student/subjects'/>">Subjects</a>
-                        <a href="<c:url value='/student/learning-path'/>">Learning Path</a>
-                        <a href="<c:url value='/student/assessments'/>">Assessments</a>
-                        <a href="<c:url value='/student/tutor'/>">AI Tutor</a>
+                        <a href="<c:url value='/student/dashboard'/>"<c:if test="${studentSection eq 'dashboard'}"> aria-current="page"</c:if>>Dashboard</a>
+                        <a href="<c:url value='/student/subjects'/>"<c:if test="${studentSection eq 'subjects'}"> aria-current="page"</c:if>>Subjects</a>
+                        <a href="<c:url value='/student/learning-path'/>"<c:if test="${studentSection eq 'path'}"> aria-current="page"</c:if>>Learning Path</a>
+                        <a href="<c:url value='/student/assessments'/>"<c:if test="${studentSection eq 'assessments'}"> aria-current="page"</c:if>>Assessments</a>
+                        <a href="<c:url value='/student/tutor'/>"<c:if test="${studentSection eq 'tutor'}"> aria-current="page"</c:if>>AI Tutor</a>
                         <a href="<c:url value='/student/dashboard'/>#school-progress">My Progress</a>
+                        <a href="<c:url value='/student/themes'/>"<c:if test="${studentSection eq 'theme'}"> aria-current="page"</c:if>>Theme</a>
                     </c:otherwise>
                 </c:choose>
             </nav>

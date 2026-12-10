@@ -1,8 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="${currentTheme}">
 <head>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/themes.css">
+    <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Student details | Faheem</title>
@@ -13,6 +15,7 @@
     <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
 </head>
 <body>
+<c:set var="teacherSection" value="students"/>
 <%@ include file="teacher-classroom-nav.jspf" %>
 <main class="workspace">
     <header class="workspace-title">

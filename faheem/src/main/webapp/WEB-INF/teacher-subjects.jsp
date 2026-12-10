@@ -1,8 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="${currentTheme}">
 <head>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/themes.css">
+    <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Subjects | Faheem</title>
@@ -12,9 +14,10 @@
     <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
 </head>
 <body>
+<c:set var="teacherSection" value="subjects"/>
 <%@ include file="teacher-classroom-nav.jspf" %>
 <main class="workspace">
-    <header class="workspace-title"><h1>Your subjects</h1><p>Add subjects and upload the books used in class.</p></header>
+    <header class="workspace-title"><h1>Your subjects</h1><p>Add subjects, choose topics, and upload the books used in class.</p></header>
     <%@ include file="classroom-messages.jspf" %>
     <div class="teacher-grid">
         <section class="panel">
@@ -37,7 +40,7 @@
                     <input id="book" type="file" name="curriculumFiles" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple required aria-describedby="file-hint">
                     <p class="panel-note" id="file-hint">PDF, JPEG, PNG, or WebP. Up to 10 files and 20 MB total. These files are sent to Gemini when you generate an assessment.</p>
                 </div>
-                <div class="field"><label for="topic-name">First topic (optional)</label><input id="topic-name" name="topicName" maxlength="100" value="<c:out value='${topicName}'/>"></div>
+                <%@ include file="teacher-topic-choices.jspf" %>
                 <button class="button" type="submit">Create subject</button>
             </form>
         </section>

@@ -1,0 +1,85 @@
+/* ===========================================================
+   Faheem themes
+   ===========================================================
+
+   Two looks: Light and Dark. A third option, "Match my device",
+   is not a block here - theme-boot.js resolves it to light or
+   dark before the first paint, so the CSS only sees real themes.
+
+   A page picks one with  <html data-theme="dark">, written by the
+   server from the student's saved choice.
+
+   Everything in the app reads these variables, so a theme change
+   repaints every panel, button, field and badge at once. Shape and
+   type live in :root because both themes share them - only the
+   colours differ.
+
+   color-scheme tells the browser to draw scrollbars, carets and
+   form controls to match, which is what stops Dark from having a
+   bright white scrollbar down the side.
+   =========================================================== */
+
+:root {
+	/* ---- shape, shared by both themes ---- */
+	--radius-sm: .5rem;
+	--radius:    .75rem;
+	--radius-lg: 1rem;
+	--border-w:  1px;
+	--shadow-card: 0 1px 2px var(--shadow);
+
+	/* ---- type, shared by both themes ---- */
+	--display: Poppins, Inter, system-ui, sans-serif;
+	--sans:    Inter, system-ui, sans-serif;
+	--mono:    "JetBrains Mono", ui-monospace, monospace;
+	--display-spacing: 0;
+}
+
+/* ---------- LIGHT - the default ---------- */
+:root,
+[data-theme="light"] {
+	color-scheme: light;
+
+	--canvas: #f4f1ff;  --paper: #ffffff;  --ink: #242044;
+	--text: #4a4663;    --muted: #5f5b78;  --line: #e8e3f5;
+	--shadow: #2420441f;
+
+	--brand: #5b42c3;   --brand-hover: #4932a8;  --brand-soft: #8b72e8;
+	--brand-lavender: #c9bcff;  --brand-tint: #ece7ff;
+
+	--amber: #f59e0b;   --amber-text: #994108;   --amber-tint: #fff4e0;
+	--teal: #20b8a5;    --teal-text: #0e7a6e;    --teal-tint: #e9fbf8;
+	--notice-border: #b4e5dc;
+	--danger: #e87979;  --danger-text: #a93d40;  --danger-tint: #fdeded;
+	--danger-border: #f3c9c9;   --danger-hover: #822d30;
+
+	--progress-weak: #d65b61;   --step-done-bg: #faf9ff;
+}
+
+/* ---------- DARK ---------- */
+[data-theme="dark"] {
+	color-scheme: dark;
+
+	--canvas: #15132a;  --paper: #1e1b38;  --ink: #f2f0ff;
+	--text: #c9c5e6;    --muted: #a8a3c9;  --line: #302a54;
+	--shadow: #00000080;
+
+	--brand: #8b72e8;   --brand-hover: #a08ff0;  --brand-soft: #6f5fc0;
+	--brand-lavender: #4a3b7a;  --brand-tint: #2a2450;
+
+	--amber: #fbbf24;   --amber-text: #fcd34d;   --amber-tint: #3a2d12;
+	--teal: #2dd4bf;    --teal-text: #5eead4;    --teal-tint: #0f3b36;
+	--notice-border: #1d5c54;
+	--danger: #f08a8a;  --danger-text: #fca5a5;  --danger-tint: #3d1f22;
+	--danger-border: #5c2e33;   --danger-hover: #c05a5a;
+
+	--progress-weak: #f08a8a;   --step-done-bg: #241f42;
+}
+
+h1, h2, h3 { letter-spacing: var(--display-spacing); }
+
+/* A theme change should settle, not snap. Colour only - nothing moves. */
+@media not (prefers-reduced-motion: reduce) {
+	body, .panel, .site-header, .theme-card, .button {
+		transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+	}
+}
