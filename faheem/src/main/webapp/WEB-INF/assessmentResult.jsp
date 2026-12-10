@@ -181,7 +181,7 @@
 
 			<c:choose>
 				<c:when test="${attempt.analysisSource == 'GEMINI'}">
-					<p class="mt-1.5 text-[13px] text-muted">Generated with Gemini.</p>
+					<p class="mt-1.5 text-[13px] text-muted">Generated with Faheem AI.</p>
 				</c:when>
 				<c:when test="${attempt.generatedFeedback}">
 					<p class="mt-1.5 text-[13px] text-muted">Previously saved feedback.</p>

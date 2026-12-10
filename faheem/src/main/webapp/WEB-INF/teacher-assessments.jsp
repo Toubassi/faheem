@@ -49,10 +49,10 @@
                 <c:otherwise>
                     <div class="teacher-grid assessment-authoring">
                         <section class="panel">
-                            <h2>Generate with Gemini</h2>
+                            <h2>Generate with Faheem AI</h2>
                             <c:choose>
                                 <c:when test="${not hasCurriculum}"><p><a href="<c:url value='/teacher/subjects/${subject.id}'/>#subject-curriculum">Upload a curriculum</a> to generate questions.</p></c:when>
-                                <c:when test="${not geminiConfigured}"><p class="panel-note">Gemini is unavailable until the server has an API key.</p></c:when>
+                                <c:when test="${not geminiConfigured}"><p class="panel-note">Faheem AI is unavailable until the server has an API key.</p></c:when>
                                 <c:otherwise>
                                     <form class="stack-form" method="post" action="<c:url value='/teacher/assessments/subject/${subject.id}/generate'/>">
                                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
