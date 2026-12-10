@@ -108,6 +108,20 @@ public class DataSeeder implements CommandLineRunner {
 		Topic reading = saveTopic(english, "Reading", "Finding the point of a passage.",     Difficulty.INTERMEDIATE);
 		Topic writing = saveTopic(english, "Writing", "Building a paragraph that holds up.", Difficulty.ADVANCED);
 
+		// ---- a second teacher, so the many-to-many is visible ----
+
+		Teacher sara = new Teacher();
+		sara.setFirstName("Sara");
+		sara.setLastName("Khalil");
+		sara.setEmail("sara@faheem.test");
+		sara.setPassword(passwordEncoder.encode("password123"));
+		teacherRepo.save(sara);
+
+		Subject chemistry = saveSubject(sara, "Chemistry",
+			"Atoms, reactions and what holds matter together.", "\u2697\uFE0F");
+		Topic atoms  = saveTopic(chemistry, "Atoms",     "What everything is built from.",      Difficulty.BEGINNER);
+		Topic bonds  = saveTopic(chemistry, "Bonding",   "Why atoms stick to each other.",      Difficulty.INTERMEDIATE);
+
 		// ---- the student, assigned all three subjects ----
 
 		Student student = new Student();
@@ -116,7 +130,8 @@ public class DataSeeder implements CommandLineRunner {
 		student.setUsername("lina");
 		student.setPassword(passwordEncoder.encode("password123"));
 		student.setTotalXp(240);
-		student.setTeacher(teacher);
+		// Student owns the many-to-many, so this is what writes student_teachers
+		student.setTeachers(new ArrayList<>(List.of(teacher)));
 
 		/*
 		 * Student is the owning side of the many-to-many (it carries the
@@ -151,7 +166,28 @@ public class DataSeeder implements CommandLineRunner {
 		saveProgress(student, reading, 90, 10);
 		saveProgress(student, writing, 85, 9);
 
-		System.out.println("[DataSeeder] test data created: teacher@faheem.test / lina, password123");
+		// ---- a second student, taught by Sara only ----
+		// So when Bashar signs in, Lina is under "My students" and Omar is
+		// under "Other students" - which is what makes the two lists and
+		// the "add a teacher" flow testable.
+
+		Student omar = new Student();
+		omar.setFirstName("Omar");
+		omar.setLastName("Haddad");
+		omar.setUsername("omar");
+		omar.setPassword(passwordEncoder.encode("password123"));
+		omar.setTotalXp(80);
+		omar.setTeachers(new ArrayList<>(List.of(sara)));
+		omar.setAssignedSubjects(new ArrayList<>(List.of(chemistry)));
+		studentRepo.save(omar);
+
+		saveProgress(omar, atoms, 70, 6);
+		saveProgress(omar, bonds, 35, 2);
+
+		System.out.println("[DataSeeder] test data created.");
+		System.out.println("[DataSeeder]   teachers: teacher@faheem.test, sara@faheem.test");
+		System.out.println("[DataSeeder]   students: lina, omar");
+		System.out.println("[DataSeeder]   password for all of them: password123");
 	}
 
 	// ---- small helpers, so run() stays readable ----

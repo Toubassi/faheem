@@ -1,5 +1,6 @@
 package com.axsos.faheem.repositories;
 
+import java.util.List;
 import java.util.Optional;
 
 import jakarta.persistence.LockModeType;
@@ -25,4 +26,7 @@ public interface TeacherRepository extends CrudRepository<Teacher, Long> {
 	Optional<Teacher> findLockedById(Long id);
 
 	boolean existsByEmail(String email);
+
+	// every teacher, A-Z - for the "add a teacher" picker
+	List<Teacher> findAllByOrderByFirstNameAscLastNameAsc();
 }
