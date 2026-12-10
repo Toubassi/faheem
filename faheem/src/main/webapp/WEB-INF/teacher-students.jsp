@@ -42,7 +42,7 @@
 
     <div class="teacher-grid">
         <section class="panel">
-            <h2>Add a student</h2>
+            <h2 id="add-student">Add a student</h2>
             <p class="panel-note">Student accounts are created by teachers only.</p>
             <form method="post" action="${pageContext.request.contextPath}/teacher/students" class="stack-form">
                 <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
@@ -75,7 +75,7 @@
         <section class="panel">
             <div class="section-heading">
                 <div>
-                    <h2>My students</h2>
+                    <h2 id="my-students">My students</h2>
                     <p class="panel-note">Students you teach.</p>
                 </div>
                 <span class="count"><c:out value="${myStudents.size()}"/> total</span>
@@ -103,10 +103,13 @@
                                     <td><c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/></td>
                                     <td><c:out value="${student.username}"/></td>
                                     <td>
-                                        <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}'/>"
-                                           aria-label="View details for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">View details</a>
-                                        <%-- The preview route verifies that the teacher owns this student. --%>
-                                        <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/dashboard'/>">View dashboard</a>
+                                        <div class="form-actions roster-actions">
+                                            <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}'/>"
+                                               aria-label="View details for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">View details</a>
+                                            <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/dashboard'/>"
+                                               aria-label="View progress for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">View progress</a>
+                                            <%@ include file="teacher-roster-actions.jspf" %>
+                                        </div>
                                     </td>
                                 </tr>
                             </c:forEach>
@@ -150,9 +153,8 @@
                                     <td>
                                         <%-- POST, not a link: this changes data, and Spring Security
                                              only accepts a POST carrying the CSRF token. --%>
-                                        <form method="post" action="<c:url value='/teacher/students/${student.id}/teachers'/>">
+                                        <form method="post" action="<c:url value='/teacher/students/${student.id}/roster'/>">
                                             <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
-                                            <input type="hidden" name="teacherId" value="<c:out value='${teacherId}'/>">
                                             <button type="submit" class="button button-outline">Add to my students</button>
                                         </form>
                                     </td>

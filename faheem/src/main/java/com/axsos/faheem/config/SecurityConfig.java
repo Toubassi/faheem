@@ -26,7 +26,7 @@ public class SecurityConfig {
 		return (request, response, authentication) -> {
 			boolean isTeacher = authentication.getAuthorities().stream()
 					.anyMatch(authority -> authority.getAuthority().equals("ROLE_TEACHER"));
-			String destination = isTeacher ? "/teacher/students" : "/student/dashboard";
+			String destination = isTeacher ? "/teacher/dashboard" : "/student/dashboard";
 			response.sendRedirect(request.getContextPath() + destination);
 		};
 	}

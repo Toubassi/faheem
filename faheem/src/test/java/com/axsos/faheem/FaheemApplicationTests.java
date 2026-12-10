@@ -1,17 +1,26 @@
 package com.axsos.faheem;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.IntStream;
 
 import jakarta.persistence.EntityManager;
 
@@ -19,20 +28,33 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
+import com.axsos.faheem.controllers.DashboardController;
 import com.axsos.faheem.controllers.StudentDashboardController;
+import com.axsos.faheem.controllers.TeacherAssessmentController;
 import com.axsos.faheem.controllers.TeacherStudentController;
 import com.axsos.faheem.controllers.TutorController;
+import com.axsos.faheem.models.Assessment;
+import com.axsos.faheem.models.CurriculumFile;
 import com.axsos.faheem.models.Difficulty;
+import com.axsos.faheem.models.PracticeActivity;
+import com.axsos.faheem.models.QuizAttempt;
+import com.axsos.faheem.models.Student;
 import com.axsos.faheem.models.Teacher;
 import com.axsos.faheem.models.TutorTurn;
+import com.axsos.faheem.repositories.AssessmentRepository;
 import com.axsos.faheem.repositories.CurriculumFileRepository;
 import com.axsos.faheem.repositories.StudentRepository;
+import com.axsos.faheem.repositories.StudentRepository.TeacherDashboardStudent;
 import com.axsos.faheem.repositories.TeacherRepository;
 import com.axsos.faheem.repositories.TopicRepository;
 import com.axsos.faheem.repositories.TutorTurnRepository;
@@ -40,6 +62,9 @@ import com.axsos.faheem.services.TutorService;
 import com.axsos.faheem.services.CurriculumService;
 import com.axsos.faheem.services.GeminiClient;
 import com.axsos.faheem.services.StudentPrincipal;
+import com.axsos.faheem.services.TeacherAssessmentService.DraftQuestion;
+
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(properties = {
 		"spring.datasource.url=jdbc:h2:mem:faheem_test;MODE=MySQL;DB_CLOSE_DELAY=-1",
@@ -58,12 +83,236 @@ class FaheemApplicationTests {
 	@Autowired CurriculumFileRepository curriculumFiles;
 	@Autowired EntityManager entities;
 	@Autowired StudentDashboardController dashboards;
+	@Autowired DashboardController teacherDashboard;
+	@Autowired TeacherAssessmentController teacherAssessments;
+	@Autowired AssessmentRepository assessments;
 	@Autowired TeacherStudentController teacherStudents;
 	@Autowired TutorController tutorController;
 	@MockitoBean GeminiClient gemini;
 
 	@Test
 	void contextLoads() {
+	}
+
+	@Test
+	@Transactional
+	void generatesUnpublishedAiDraftWithTenQuestionForm() throws Exception {
+		var student = students.findByUsername("lina").orElseThrow();
+		var subject = student.getAssignedSubjects().getFirst();
+		var topic = topics.findBySubjectIdOrderByIdAsc(subject.getId()).getFirst();
+		var teacher = subject.getTeacher();
+		curriculumFiles.save(new CurriculumFile(subject, "application/pdf", "%PDF- FAHEEM TEST".getBytes(US_ASCII)));
+		var questions = IntStream.rangeClosed(1, 10).mapToObj(number -> Map.of(
+				"question", "What is " + number + " plus one?", "a", "A choice", "b", "Another choice",
+				"c", "Third choice", "d", "Fourth choice", "correct", "A", "explanation", "Test explanation"))
+				.toList();
+		var generated = new ObjectMapper().writeValueAsString(Map.of("summary", "Test curriculum", "questions", questions));
+		when(gemini.respondJson(anyString(), argThat(contents -> contents.getFirst().parts().stream().anyMatch(
+				part -> String.valueOf(part.get("text")).contains("Number of questions: 10"))), eq(6000)))
+				.thenReturn(generated);
+
+		var mvc = MockMvcBuilders.standaloneSetup(teacherAssessments).build();
+		var request = post("/teacher/assessments/subject/{subjectId}/generate", subject.getId())
+				.principal(() -> teacher.getEmail()).param("topicId", topic.getId().toString())
+				.param("title", "Generated question-count test").param("difficulty", "BEGINNER")
+				.param("count", "10");
+		var result = mvc.perform(request).andReturn();
+		assertEquals(302, result.getResponse().getStatus(), () -> String.valueOf(result.getResolvedException()));
+		String location = result.getResponse().getRedirectedUrl();
+		assertTrue(location.matches("/teacher/assessments/\\d+"), location);
+		Long draftId = Long.valueOf(location.substring(location.lastIndexOf('/') + 1));
+		var draft = assessments.findByIdAndSubjectTeacherId(draftId, teacher.getId()).orElseThrow();
+		assertTrue(draft.isAiGenerated() && !draft.isPublished());
+		assertEquals(10, draft.getQuestions().size());
+	}
+
+	@Test
+	@Transactional
+	void manualAssessmentStartsWithOneQuestionAndRetainsItIfPublishedEarly() {
+		var student = students.findByUsername("lina").orElseThrow();
+		var subject = student.getAssignedSubjects().getFirst();
+		var topic = topics.findBySubjectIdOrderByIdAsc(subject.getId()).getFirst();
+		var auth = UsernamePasswordAuthenticationToken.unauthenticated(subject.getTeacher().getEmail(), null);
+		var initial = new ExtendedModelMap();
+		assertEquals("teacher-assessments", teacherAssessments.forms(subject.getId(), auth, initial));
+		assertEquals(1, ((List<?>) initial.get("manualRows")).size());
+		assertEquals(10, initial.get("questionLimit"));
+
+		var posted = new MockHttpServletRequest();
+		posted.setParameter("question", "Which number is prime?");
+		posted.setParameter("a", "2");
+		posted.setParameter("b", "4");
+		posted.setParameter("c", "6");
+		posted.setParameter("d", "8");
+		posted.setParameter("correct", "A");
+		var returned = new ExtendedModelMap();
+		assertEquals("teacher-assessments", teacherAssessments.manual(subject.getId(), auth, topic.getId(),
+				"Assessment draft", Difficulty.BEGINNER, posted, returned, new RedirectAttributesModelMap()));
+		assertEquals(List.of(new DraftQuestion("Which number is prime?", "2", "4", "6", "8", "A", "")),
+				returned.get("manualRows"));
+		assertTrue(returned.containsAttribute("error"));
+	}
+
+	@Test
+	@Transactional
+	void topStudentUsesRosterXpThenCompletedPracticeAndAssessments() {
+		var lina = students.findByUsername("lina").orElseThrow();
+		var teacher = lina.getTeachers().getFirst();
+		lina.setTotalXp(300);
+		students.findByUsername("omar").orElseThrow().setTotalXp(1000);
+
+		var challenger = new Student();
+		challenger.setFirstName("Active");
+		challenger.setLastName("Student");
+		challenger.setUsername("active-student");
+		challenger.setPassword("unused-test-password");
+		challenger.setTotalXp(300);
+		challenger.getTeachers().add(teacher);
+		students.save(challenger);
+
+		var completed = LocalDateTime.of(2025, 11, 15, 10, 30);
+		entities.persist(new PracticeActivity(lina, completed));
+		entities.persist(new PracticeActivity(challenger, completed));
+		var attempt = new QuizAttempt();
+		attempt.setStudent(challenger);
+		attempt.setSubject(lina.getAssignedSubjects().getFirst());
+		attempt.setCompletedAt(completed);
+		entities.persist(attempt);
+		var auth = UsernamePasswordAuthenticationToken.unauthenticated(teacher.getEmail(), null);
+
+		var tied = new ExtendedModelMap();
+		teacherDashboard.teacherDashboard(auth, "lina", null, tied);
+		var top = (StudentRepository.TopRosterStudent) tied.get("topStudent");
+		assertEquals(challenger.getId(), top.getId());
+		assertEquals(300, top.getTotalXp());
+		assertEquals(2L, top.getActivityCount());
+
+		lina.setTotalXp(301);
+		var higherXp = new ExtendedModelMap();
+		teacherDashboard.teacherDashboard(auth, "", null, higherXp);
+		assertEquals(lina.getId(), ((StudentRepository.TopRosterStudent) higherXp.get("topStudent")).getId());
+	}
+
+	@Test
+	@Transactional
+	void teacherDashboardShowsOwnedDraftsAndSearchesRosterWithLatestResults() {
+		var lina = students.findByUsername("lina").orElseThrow();
+		var omar = students.findByUsername("omar").orElseThrow();
+		var subject = lina.getAssignedSubjects().getFirst();
+		var otherSubject = lina.getAssignedSubjects().get(1);
+		var draft = assessments.save(new Assessment(subject, "Review me", true, null, List.of()));
+		var published = new Assessment(subject, "Already published", false, null, List.of());
+		published.publish();
+		assessments.save(published);
+		assessments.save(new Assessment(omar.getAssignedSubjects().getFirst(), "Other teacher's draft",
+				true, null, List.of()));
+
+		var completed = LocalDateTime.of(2025, 11, 15, 10, 30);
+		for (int score : List.of(65, 87, 93)) {
+			var attempt = new QuizAttempt();
+			attempt.setStudent(lina);
+			attempt.setSubject(score == 93 ? otherSubject : subject);
+			attempt.setScore(score);
+			attempt.setCompletedAt(completed);
+			entities.persist(attempt);
+		}
+
+		var auth = UsernamePasswordAuthenticationToken.unauthenticated(subject.getTeacher().getEmail(), null);
+		var filtered = new ExtendedModelMap();
+		assertEquals("teacherDashboard", teacherDashboard.teacherDashboard(auth, "  LINA ODEH  ", subject.getId(), filtered));
+		assertEquals("Bashar Nowar", filtered.get("teacherDisplayName"));
+		assertEquals(List.of(draft), filtered.get("drafts"));
+		assertEquals(subject.getId(), filtered.get("selectedSubject"));
+		var selectedRows = (List<?>) filtered.get("roster");
+		assertEquals(1, selectedRows.size());
+		var selected = (TeacherDashboardStudent) selectedRows.getFirst();
+		assertEquals(lina.getId(), selected.getId());
+		assertEquals(87, selected.getScore());
+		assertEquals(completed, selected.getCompletedAt());
+
+		var unfiltered = new ExtendedModelMap();
+		teacherDashboard.teacherDashboard(auth, "lina", null, unfiltered);
+		assertEquals(93, ((TeacherDashboardStudent) ((List<?>) unfiltered.get("roster")).getFirst()).getScore());
+
+		var unrelated = new ExtendedModelMap();
+		teacherDashboard.teacherDashboard(auth, "omar", null, unrelated);
+		assertEquals(List.of(), unrelated.get("roster"));
+	}
+
+	@Test
+	@Transactional
+	void teacherCannotOpenProgressForStudentOutsideRoster() {
+		var omar = students.findByUsername("omar").orElseThrow();
+		var auth = UsernamePasswordAuthenticationToken.unauthenticated("teacher@faheem.test", null);
+		var exception = assertThrows(ResponseStatusException.class,
+				() -> dashboards.teacherPreview(omar.getId(), auth, null, new ExtendedModelMap()));
+		assertEquals(404, exception.getStatusCode().value());
+		var accountDetails = new ExtendedModelMap();
+		assertEquals("teacher-student-details", teacherStudents.details(omar.getId(), auth, accountDetails));
+		assertEquals(false, accountDetails.get("canViewProgress"));
+	}
+
+	@Test
+	@Transactional
+	void addingAndRemovingAStudentReturnsToTheRosterAndPreservesTheirOtherTeacher() {
+		var student = students.findByUsername("omar").orElseThrow();
+		var studentId = student.getId();
+		var originalTeacherId = student.getTeachers().getFirst().getId();
+		var subjectId = student.getAssignedSubjects().getFirst().getId();
+		var auth = UsernamePasswordAuthenticationToken.unauthenticated("teacher@faheem.test", null);
+		var addRedirect = new RedirectAttributesModelMap();
+		assertEquals("redirect:/teacher/students#my-students",
+				teacherStudents.addToRoster(studentId, auth, addRedirect));
+		assertEquals("Student added to My students.", addRedirect.getFlashAttributes().get("status"));
+		entities.flush();
+		entities.clear();
+		assertEquals("student-dashboard", dashboards.teacherPreview(studentId, auth, null, new ExtendedModelMap()));
+
+		var removeRedirect = new RedirectAttributesModelMap();
+		assertEquals("redirect:/teacher/dashboard#my-students",
+				teacherStudents.removeFromRoster(studentId, auth, true, "omar", subjectId, removeRedirect));
+		assertEquals("omar", removeRedirect.get("search"));
+		assertEquals(subjectId.toString(), removeRedirect.get("subjectId"));
+		entities.flush();
+		entities.clear();
+		assertThrows(ResponseStatusException.class,
+				() -> dashboards.teacherPreview(studentId, auth, null, new ExtendedModelMap()));
+		var reloaded = students.findByUsername("omar").orElseThrow();
+		assertEquals(List.of(originalTeacherId), reloaded.getTeachers().stream().map(Teacher::getId).toList());
+		assertEquals(subjectId, reloaded.getAssignedSubjects().getFirst().getId());
+	}
+
+	@Test
+	@Transactional
+	void dailyChallengeGradesOnceAndRejectsYesterdayAfterMidnight() {
+		int correctAnswers = 0;
+		for (int choice = 0; choice < 4; choice++) {
+			var student = new Student();
+			student.setFirstName("Daily");
+			student.setLastName("Challenger");
+			student.setUsername("challenge-" + choice);
+			student.setPassword("unused-test-password");
+			students.save(student);
+			var auth = UsernamePasswordAuthenticationToken.unauthenticated(new StudentPrincipal(student), null);
+			var today = dashboards.dailyChallenge(auth);
+			assertEquals(today.prompt(), dashboards.dailyChallenge(auth).prompt());
+			assertEquals(4, today.choices().size());
+			assertTrue(today.refreshAfterMs() > 0);
+			String yesterday = LocalDate.parse(today.date()).minusDays(1).toString();
+			assertNull(dashboards.answerDailyChallenge(auth, yesterday, choice).correct());
+
+			var result = dashboards.answerDailyChallenge(auth, today.date(), choice);
+			if (result.correct()) correctAnswers++;
+			assertEquals(result.correct() ? 10 : 0, result.totalXp());
+			var repeated = dashboards.answerDailyChallenge(auth, today.date(), (choice + 1) % 4);
+			assertEquals(result.correct(), repeated.correct());
+			assertEquals(result.totalXp(), repeated.totalXp());
+			entities.flush();
+			entities.clear();
+			assertEquals(result.totalXp(), dashboards.dailyChallenge(auth).totalXp());
+			assertEquals(result.correct(), dashboards.dailyChallenge(auth).correct());
+		}
+		assertEquals(1, correctAnswers);
 	}
 
 	@Test
@@ -113,6 +362,7 @@ class FaheemApplicationTests {
 
 		var details = new ExtendedModelMap();
 		assertEquals("teacher-student-details", teacherStudents.details(student.getId(), teacherAuth, details));
+		assertEquals(true, details.get("canViewProgress"));
 		assertEquals(2, ((List<?>) details.get("studentTeachers")).size());
 	}
 

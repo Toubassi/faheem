@@ -9,6 +9,8 @@ import com.axsos.faheem.models.Assessment;
 
 public interface AssessmentRepository extends CrudRepository<Assessment, Long> {
     List<Assessment> findBySubjectIdOrderByIdDesc(Long subjectId);
+    @EntityGraph(attributePaths = "subject")
+    List<Assessment> findBySubjectTeacherIdAndPublishedFalseOrderByIdDesc(Long teacherId);
     List<Assessment> findDistinctBySubjectStudentsIdAndPublishedTrueOrderByIdDesc(Long studentId);
     @EntityGraph(attributePaths = {"questions", "subject"})
     Optional<Assessment> findByIdAndSubjectTeacherId(Long id, Long teacherId);

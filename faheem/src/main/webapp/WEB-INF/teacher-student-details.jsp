@@ -19,7 +19,9 @@
         <a href="<c:url value='/teacher/students'/>">← All students</a>
         <h1><c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/></h1>
         <p>Student details</p>
-        <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/dashboard'/>">View dashboard</a>
+        <c:if test="${canViewProgress}">
+            <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/dashboard'/>">View progress</a>
+        </c:if>
     </header>
     <c:if test="${not empty status}"><div class="notice" role="status"><c:out value="${status}"/></div></c:if>
     <c:if test="${not empty errors}">

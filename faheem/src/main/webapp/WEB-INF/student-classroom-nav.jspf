@@ -2,7 +2,7 @@
 <header class="site-header student-header dashboard-header">
     <div class="site-bar">
         <div class="dashboard-nav-left">
-            <c:url var="navHome" value="${teacherPreview ? '/teacher/students' : '/student/dashboard'}"/>
+            <c:url var="navHome" value="${teacherPreview ? '/teacher/dashboard' : '/student/dashboard'}"/>
             <a class="brand" href="<c:out value='${navHome}'/>" aria-label="Faheem dashboard">
                 <img class="brand-mark" src="<c:url value='/images/faheem-mark.svg'/>" alt="">
                 <span class="brand-wordmark">

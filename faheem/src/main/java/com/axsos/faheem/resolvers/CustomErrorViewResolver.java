@@ -86,7 +86,7 @@ public class CustomErrorViewResolver implements ErrorViewResolver {
 	private String homeUrlForCurrentUser() {
 		for (GrantedAuthority authority : currentAuthorities()) {
 			if (authority.getAuthority().equals("ROLE_TEACHER")) {
-				return "/teacher/students";
+				return "/teacher/dashboard";
 			}
 			if (authority.getAuthority().equals("ROLE_STUDENT")) {
 				return "/student/dashboard";

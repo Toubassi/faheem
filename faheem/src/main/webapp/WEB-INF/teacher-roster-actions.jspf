@@ -1,0 +1,11 @@
+<form method="post" action="<c:url value='/teacher/students/${student.id}/roster/remove'/>">
+    <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
+    <c:if test="${teacherDashboard}">
+        <input type="hidden" name="fromDashboard" value="true">
+        <input type="hidden" name="search" value="<c:out value='${search}'/>">
+        <input type="hidden" name="subjectId" value="<c:out value='${selectedSubject}'/>">
+    </c:if>
+    <button type="submit" class="button button-outline" aria-label="Remove from my students: <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Remove from my students</button>
+</form>
+<a class="button button-danger-outline" href="<c:url value='/teacher/students/${student.id}/delete'/>"
+   aria-label="Delete student: <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Delete student</a>

@@ -2,7 +2,6 @@ package com.axsos.faheem.controllers;
 
 import java.security.Principal;
 import java.util.List;
-import java.util.Collections;
 import java.util.stream.IntStream;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -65,11 +64,13 @@ public class TeacherAssessmentController {
         Long teacherId = teacherId(principal);
         String[] stems = request.getParameterValues("question");
         int size = stems == null ? 0 : stems.length;
-        List<DraftQuestion> rows = IntStream.range(0, Math.min(size, 10)).mapToObj(i ->
+        List<DraftQuestion> rows = IntStream.range(0, Math.min(size, AssessmentSitting.QUESTION_COUNT)).mapToObj(i ->
                 new DraftQuestion(stems[i], value(request, "a", i), value(request, "b", i), value(request, "c", i),
                         value(request, "d", i), value(request, "correct", i), value(request, "explanation", i))).toList();
         try {
-            if (size > 10) throw new IllegalArgumentException("Add at most 10 questions.");
+            if (size > AssessmentSitting.QUESTION_COUNT) {
+                throw new IllegalArgumentException("Add at most " + AssessmentSitting.QUESTION_COUNT + " questions.");
+            }
             var result = tests.manual(teacherId, subjectId, topicId, title, difficulty, rows);
             redirect.addFlashAttribute("status", "Manual assessment published.");
             return "redirect:/teacher/assessments/" + result.getId();
@@ -124,10 +125,9 @@ public class TeacherAssessmentController {
         model.addAttribute("hasCurriculum", files.countBySubjectId(subjectId) > 0);
         model.addAttribute("geminiConfigured", gemini.configured());
         model.addAttribute("difficulties", Difficulty.values());
+        model.addAttribute("questionLimit", AssessmentSitting.QUESTION_COUNT);
         if (!model.containsAttribute("manualRows") || ((List<?>) model.getAttribute("manualRows")).isEmpty()) {
-            // Start with all ten fields visible so the required length is clear.
-            model.addAttribute("manualRows", Collections.nCopies(AssessmentSitting.QUESTION_COUNT,
-                    new DraftQuestion("", "", "", "", "", "A", "")));
+            model.addAttribute("manualRows", List.of(new DraftQuestion("", "", "", "", "", "A", "")));
         }
         return "teacher-assessments";
     }
