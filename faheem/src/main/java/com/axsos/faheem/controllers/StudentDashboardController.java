@@ -17,7 +17,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.axsos.faheem.models.Student;
 import com.axsos.faheem.models.Subject;
-import com.axsos.faheem.models.Teacher;
 import com.axsos.faheem.repositories.StudentRepository;
 import com.axsos.faheem.repositories.TeacherRepository;
 import com.axsos.faheem.repositories.StudentRepository.DashboardTopic;
@@ -81,6 +80,12 @@ public class StudentDashboardController {
 		model.addAttribute("firstName", student.getFirstName());
 		model.addAttribute("teacherName", teacher.getFirstName() + " " + teacher.getLastName());
 		var subjects = student.getAssignedSubjects().stream()
+		/*
+		 * teacherName is gone on purpose. A student can now have several
+		 * teachers, and the student has no say over who they are, so
+		 * naming one on their dashboard is both wrong and pointless.
+		 */
+		model.addAttribute("subjects", student.getAssignedSubjects().stream()
 				.sorted(Comparator.comparing(Subject::getName, String.CASE_INSENSITIVE_ORDER))
 				.toList();
 		model.addAttribute("subjects", subjects);

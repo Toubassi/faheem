@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -54,7 +55,7 @@ public class TeacherStudentController {
 	public String students(Authentication authentication, Model model) {
 		Teacher teacher = currentTeacher(authentication);
 		model.addAttribute("form", new StudentCreationForm());
-		model.addAttribute("students", studentRepository.findByTeacherId(teacher.getId()));
+		addBothLists(model, teacher);
 		model.addAttribute("teacherName", teacher.getFirstName());
 		return "teacher-students";
 	}
@@ -72,7 +73,7 @@ public class TeacherStudentController {
 		if (!errors.isEmpty()) {
 			Teacher teacher = currentTeacher(authentication);
 			model.addAttribute("errors", errors);
-			model.addAttribute("students", studentRepository.findByTeacherId(teacher.getId()));
+			addBothLists(model, teacher);
 			model.addAttribute("teacherName", teacher.getFirstName());
 			return "teacher-students";
 		}
@@ -82,7 +83,8 @@ public class TeacherStudentController {
 		student.setLastName(form.getLastName().trim());
 		student.setUsername(form.getUsername().trim());
 		student.setPassword(passwordEncoder.encode(form.getPassword()));
-		student.setTeacher(currentTeacher(authentication));
+		// Student owns the join table, so adding here is what creates the link
+		student.getTeachers().add(currentTeacher(authentication));
 		studentRepository.save(student);
 
 		return "redirect:/teacher/students?created";
@@ -91,7 +93,7 @@ public class TeacherStudentController {
 	@GetMapping("/{id}")
 	public String details(@PathVariable Long id, Authentication authentication, Model model) {
 		Teacher teacher = teacherWithSubjects(authentication);
-		Student student = ownedStudent(id, teacher.getId());
+		Student student = findStudent(id);
 		StudentEditForm form = new StudentEditForm();
 		form.setFirstName(student.getFirstName());
 		form.setLastName(student.getLastName());
@@ -105,7 +107,7 @@ public class TeacherStudentController {
 	public String update(@PathVariable Long id, @Valid @ModelAttribute("form") StudentEditForm form,
 			BindingResult bindingResult, Authentication authentication, Model model, RedirectAttributes redirect) {
 		Teacher teacher = teacherWithSubjects(authentication);
-		Student student = ownedStudent(id, teacher.getId());
+		Student student = findStudent(id);
 		List<String> errors = new ArrayList<>();
 		bindingResult.getAllErrors().forEach(error -> errors.add(error.getDefaultMessage()));
 		if (form.getPassword() != null && (form.getPassword().isBlank()
@@ -130,15 +132,35 @@ public class TeacherStudentController {
 
 	@GetMapping("/{id}/delete")
 	public String confirmDelete(@PathVariable Long id, Authentication authentication, Model model) {
-		model.addAttribute("student", ownedStudent(id, currentTeacher(authentication).getId()));
+		model.addAttribute("student", findStudent(id));
 		return "teacher-student-delete";
 	}
 
 	@PostMapping("/{id}/delete")
 	public String delete(@PathVariable Long id, Authentication authentication, RedirectAttributes redirect) {
-		studentService.delete(id, currentTeacher(authentication).getId());
+		studentService.delete(id);
 		redirect.addFlashAttribute("status", "Student account deleted.");
 		return "redirect:/teacher/students";
+	}
+
+	// ---- a student's teachers -------------------------------------
+
+	@PostMapping("/{id}/teachers")
+	public String addTeacher(@PathVariable Long id,
+			@RequestParam("teacherId") Long teacherId,
+			RedirectAttributes redirect) {
+		studentService.addTeacher(id, teacherId);
+		redirect.addFlashAttribute("status", "Teacher added to this student.");
+		return "redirect:/teacher/students/" + id;
+	}
+
+	@PostMapping("/{id}/teachers/{teacherId}/remove")
+	public String removeTeacher(@PathVariable Long id,
+			@PathVariable Long teacherId,
+			RedirectAttributes redirect) {
+		studentService.removeTeacher(id, teacherId);
+		redirect.addFlashAttribute("status", "Teacher removed from this student.");
+		return "redirect:/teacher/students/" + id;
 	}
 
 	private String showDetails(Student student, Teacher teacher, Model model, List<String> errors) {
@@ -146,12 +168,31 @@ public class TeacherStudentController {
 		model.addAttribute("errors", errors);
 		model.addAttribute("availableSubjects", teacher.getSubjects().stream()
 				.sorted(Comparator.comparing(Subject::getName, String.CASE_INSENSITIVE_ORDER)).toList());
+
+		// for the teachers section: who teaches this student, and who could
+		model.addAttribute("studentTeachers", student.getTeachers().stream()
+				.sorted(Comparator.comparing(Teacher::getFirstName, String.CASE_INSENSITIVE_ORDER)).toList());
+		model.addAttribute("addableTeachers", teacherRepository.findAllByOrderByFirstNameAscLastNameAsc().stream()
+				.filter(candidate -> !student.isTaughtBy(candidate.getId()))
+				.toList());
 		return "teacher-student-details";
 	}
 
-	private Student ownedStudent(Long id, Long teacherId) {
-		return studentRepository.findByIdAndTeacherId(id, teacherId)
+	/*
+	 * NOTE: by design, any teacher may open any student. This used to be
+	 * ownedStudent(), which refused students belonging to someone else.
+	 */
+	private Student findStudent(Long id) {
+		return studentRepository.findWithSubjectsAndTeachersById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."));
+	}
+
+	/** Splits every student into "mine" and "everyone else". */
+	private void addBothLists(Model model, Teacher teacher) {
+		model.addAttribute("myStudents", studentRepository.findByTeachersIdOrderByFirstNameAsc(teacher.getId()));
+		model.addAttribute("otherStudents", studentRepository.findNotTaughtBy(teacher.getId()));
+		// the page needs my own id for the "Add to my students" button
+		model.addAttribute("teacherId", teacher.getId());
 	}
 
 	private Teacher teacherWithSubjects(Authentication authentication) {
