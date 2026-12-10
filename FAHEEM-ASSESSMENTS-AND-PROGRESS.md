@@ -30,6 +30,14 @@
 - `StudentNavigationConfig` loads the current XP, level, and streak after the controller finishes rendering the page model, so grading results are reflected immediately.
 - Teachers open **View dashboard** next to a student or from the student's details page. `StudentDashboardController` checks roster ownership on the server and renders the student's progress in a read-only view.
 
+## Local MySQL setup
+
+1. In IntelliJ, open **Run → Edit Configurations → FaheemApplication → Environment variables**.
+2. Set `SPRING_DATASOURCE_PASSWORD` to your local MySQL password. The project defaults to the `root` account and the `faheem` database. If you use a different MySQL account, also set `SPRING_DATASOURCE_USERNAME`.
+3. Apply the settings and run Faheem again. MySQL error 1045 means the server rejected the account credentials.
+
+`FaheemApplication` locates `src/main/webapp` from the compiled classes for local runs. This lets Tomcat find the JSPs when IntelliJ starts Faheem from the repository root.
+
 ## Gemini setup
 
 1. Create a key in [Google AI Studio](https://aistudio.google.com/app/api-keys).
