@@ -1,6 +1,7 @@
 package com.axsos.faheem.controllers;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,6 +12,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.axsos.faheem.repositories.StudentRepository;
 import com.axsos.faheem.repositories.SubjectRepository;
 import com.axsos.faheem.repositories.TopicRepository;
+import com.axsos.faheem.services.AiText;
 import com.axsos.faheem.services.StudentPrincipal;
 import com.axsos.faheem.services.TutorService;
 
@@ -47,7 +49,8 @@ public class TutorController {
             var topic = availableTopics.stream().filter(item -> item.getId().equals(topicId)).findFirst()
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Topic not found."));
             model.addAttribute("topic", topic);
-            model.addAttribute("history", tutor.history(studentId, topicId));
+            model.addAttribute("history", tutor.history(studentId, topicId).stream()
+                    .map(turn -> new ChatMessage(turn.getPrompt(), AiText.readable(turn.getReply()), null)).toList());
         }
         return "student-tutor";
     }
@@ -71,4 +74,20 @@ public class TutorController {
         redirect.addAttribute("topicId", topicId);
         return "redirect:/student/tutor";
     }
+
+    @PostMapping("/message")
+    @ResponseBody
+    public ResponseEntity<ChatMessage> sendMessage(Authentication authentication, @RequestParam Long topicId,
+            @RequestParam String message) {
+        try {
+            var turn = tutor.ask(StudentPrincipal.idOf(authentication), topicId, message);
+            return ResponseEntity.ok(new ChatMessage(turn.getPrompt(), turn.getReply(), null));
+        } catch (IllegalArgumentException exception) {
+            return ResponseEntity.badRequest().body(new ChatMessage(null, null, exception.getMessage()));
+        } catch (ResponseStatusException exception) {
+            return ResponseEntity.status(exception.getStatusCode()).body(new ChatMessage(null, null, exception.getReason()));
+        }
+    }
+
+    public record ChatMessage(String prompt, String reply, String error) {}
 }

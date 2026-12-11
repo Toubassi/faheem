@@ -40,7 +40,7 @@ public class GeminiClient {
     }
 
     public String respond(String instructions, List<Content> contents, int maxTokens) {
-        return request(instructions, contents, maxTokens, "text/plain");
+        return AiText.readable(request(instructions + "\n" + AiText.FORMAT, contents, maxTokens, "text/plain"));
     }
 
     public String respondJson(String instructions, List<Content> contents, int maxTokens) {

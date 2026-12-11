@@ -1,6 +1,7 @@
 package com.axsos.faheem.controllers;
 
 import java.security.Principal;
+import java.util.Comparator;
 import java.util.Locale;
 
 import org.springframework.data.domain.PageRequest;
@@ -13,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.axsos.faheem.repositories.AssessmentRepository;
 import com.axsos.faheem.repositories.StudentRepository;
+import com.axsos.faheem.repositories.StudentRepository.TeacherDashboardStudent;
 import com.axsos.faheem.repositories.SubjectRepository;
 import com.axsos.faheem.repositories.TeacherRepository;
 
@@ -33,7 +35,8 @@ public class DashboardController {
 
 	@GetMapping("/teacher/dashboard")
 	public String teacherDashboard(Principal principal, @RequestParam(defaultValue = "") String search,
-			@RequestParam(required = false) Long subjectId, Model model) {
+			@RequestParam(required = false) Long subjectId, @RequestParam(defaultValue = "true") boolean leastFirst,
+			Model model) {
 		var teacher = teachers.findByEmail(principal.getName())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher account not found."));
 		var teacherSubjects = subjects.findByTeacherIdOrderByNameAsc(teacher.getId());
@@ -51,8 +54,11 @@ public class DashboardController {
 		model.addAttribute("subjects", teacherSubjects);
 		model.addAttribute("selectedSubject", selectedSubject);
 		model.addAttribute("search", term);
-		model.addAttribute("roster", students.findTeacherDashboardRoster(teacher.getId(),
-				term.toLowerCase(Locale.ROOT), selectedSubject));
+		var roster = students.findTeacherDashboardRoster(teacher.getId(), term.toLowerCase(Locale.ROOT), selectedSubject);
+		model.addAttribute("leastFirst", leastFirst);
+		model.addAttribute("roster", leastFirst ? roster.stream()
+				.sorted(Comparator.comparingInt(TeacherDashboardStudent::getTotalXp)
+						.thenComparingLong(TeacherDashboardStudent::getActivityCount)).toList() : roster);
 		return "teacherDashboard";
 	}
 }

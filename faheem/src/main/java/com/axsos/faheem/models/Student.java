@@ -3,10 +3,14 @@ package com.axsos.faheem.models;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -58,6 +62,11 @@ public class Student {
 
 	private LocalDate dailyChallengeDate;
 	private Boolean dailyChallengeCorrect;
+
+	@ElementCollection
+	@CollectionTable(name = "student_challenge_days", joinColumns = @JoinColumn(name = "student_id"))
+	@Column(name = "active_date", nullable = false)
+	private Set<LocalDate> challengeDays = new HashSet<>();
 
 	@Column(nullable=false, updatable=false)
 	private LocalDateTime createdAt;
@@ -152,6 +161,8 @@ public class Student {
 	}
 
 	public void recordDailyChallenge(LocalDate date, boolean correct) {
+		if (dailyChallengeDate != null) challengeDays.add(dailyChallengeDate);
+		challengeDays.add(date);
 		dailyChallengeDate = date;
 		dailyChallengeCorrect = correct;
 	}

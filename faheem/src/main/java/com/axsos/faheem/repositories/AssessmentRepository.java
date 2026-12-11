@@ -20,7 +20,7 @@ public interface AssessmentRepository extends CrudRepository<Assessment, Long> {
     Optional<Assessment> findByIdAndSubjectTeacherId(Long id, Long teacherId);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select assessment from Assessment assessment where assessment.id = :id and assessment.subject.teacher.id = :teacherId")
-    Optional<Assessment> findOwnedForPublish(Long id, Long teacherId);
+    Optional<Assessment> findOwnedDraftForUpdate(Long id, Long teacherId);
     @EntityGraph(attributePaths = {"questions.topic", "subject"})
     Optional<Assessment> findDistinctByIdAndSubjectStudentsIdAndPublishedTrue(Long id, Long studentId);
 }

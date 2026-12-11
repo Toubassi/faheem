@@ -4,6 +4,7 @@
         <input type="hidden" name="fromDashboard" value="true">
         <input type="hidden" name="search" value="<c:out value='${search}'/>">
         <input type="hidden" name="subjectId" value="<c:out value='${selectedSubject}'/>">
+        <input type="hidden" name="leastFirst" value="${leastFirst}">
     </c:if>
     <button type="submit" class="button button-outline" aria-label="Remove from my students: <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Remove from my students</button>
 </form>

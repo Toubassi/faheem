@@ -43,24 +43,11 @@
         </nav>
     </c:if>
     <c:choose>
-        <c:when test="${empty selectedSubject}">
-            <div class="panel empty-state">
-                <h2>No subjects assigned yet</h2>
-                <p>Your learning path will be available when your teacher assigns you a subject.</p>
-            </div>
-        </c:when>
-        <c:when test="${canCreate}">
-            <div class="panel empty-state">
-                <h2>Start your <c:out value="${selectedSubject.name}"/> learning path</h2>
-                <p>Get an ordered list of topics to review based on the subject and your progress so far.</p>
-                <form method="post" action="<c:url value='/student/learning-path/${selectedSubject.id}'/>">
-                    <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
-                    <button class="button" type="submit">Create learning path</button>
-                </form>
-            </div>
-        </c:when>
         <c:when test="${empty steps}">
-            <div class="panel empty-state"><h2>No topics available yet</h2><p>Your teacher can add topics to this subject.</p></div>
+            <div class="panel empty-state">
+                <h2>No learning path assigned yet</h2>
+                <p>Your teacher can assign a learning path for your subject.</p>
+            </div>
         </c:when>
         <c:otherwise>
             <ol class="learning-steps">
@@ -71,7 +58,6 @@
                         <section class="panel step-card">
                             <div class="step-heading">
                                 <h2><c:out value="${step.topic.name}"/></h2>
-                                <span class="level-badge step-difficulty"><c:out value="${step.difficulty}"/></span>
                                 <c:if test="${isNext}"><span class="level-badge">Up next</span></c:if>
                                 <c:if test="${step.completed}"><span class="score-badge score-strong">Completed</span></c:if>
                             </div>

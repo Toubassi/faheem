@@ -119,6 +119,15 @@
                 </details>
             </section>
         </div>
+        <section class="panel" id="add-topic">
+            <h2>Add a topic to <c:out value="${subject.name}"/></h2>
+            <form class="stack-form" method="post" action="<c:url value='/teacher/subjects/${subject.id}/topics'/>">
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                <div class="field"><label for="topic-name">Topic name</label><input id="topic-name" name="topicName" required maxlength="100"></div>
+                <div class="field"><label for="description">Topic description (optional)</label><textarea id="description" name="description" maxlength="500" rows="3"></textarea></div>
+                <button class="button" type="submit">Add topic</button>
+            </form>
+        </section>
     </div>
 </main>
 </body>

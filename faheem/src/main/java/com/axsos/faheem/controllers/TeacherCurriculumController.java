@@ -12,7 +12,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.axsos.faheem.models.Difficulty;
 import com.axsos.faheem.repositories.CurriculumFileRepository;
 import com.axsos.faheem.repositories.SubjectRepository;
 import com.axsos.faheem.repositories.TeacherRepository;
@@ -39,21 +38,17 @@ public class TeacherCurriculumController {
 
     @GetMapping
     public String subjects(Principal principal, Model model) {
-        Long teacher = teacherId(principal);
-        model.addAttribute("subjects", subjects.findByTeacherIdOrderByNameAsc(teacher));
-        model.addAttribute("availableSubjects", subjects.findAvailableForTeacher(teacher));
+        model.addAttribute("subjects", subjects.findByTeacherIdOrderByNameAsc(teacherId(principal)));
         return "teacher-subjects";
     }
 
     @PostMapping
     public String create(Principal principal, @RequestParam String name, @RequestParam(defaultValue = "") String description,
-            @RequestParam(required = false) List<MultipartFile> curriculumFiles,
-            RedirectAttributes redirect) {
+            @RequestParam List<MultipartFile> curriculumFiles, RedirectAttributes redirect) {
         try {
-            var subject = curriculum.create(teacherId(principal), name, description,
-                    curriculumFiles == null ? List.of() : curriculumFiles);
-            redirect.addFlashAttribute("status", "Subject created. Add your first topic below.");
-            return "redirect:/teacher/subjects/" + subject.getId() + "#subject-topics";
+            var subject = curriculum.create(teacherId(principal), name, description, curriculumFiles);
+            redirect.addFlashAttribute("status", "Subject created.");
+            return "redirect:/teacher/subjects/" + subject.getId() + "#add-topic";
         } catch (IllegalArgumentException exception) {
             redirect.addFlashAttribute("error", exception.getMessage());
             redirect.addFlashAttribute("subjectName", name);
@@ -71,11 +66,10 @@ public class TeacherCurriculumController {
     }
 
     @PostMapping("/{id}/topics")
-    public String addTopic(@PathVariable Long id, Principal principal,
-            @RequestParam(defaultValue = "") String topicName, @RequestParam(defaultValue = "") String description,
-            @RequestParam(defaultValue = "BEGINNER") Difficulty difficulty, RedirectAttributes redirect) {
+    public String addTopics(@PathVariable Long id, Principal principal,
+            @RequestParam(defaultValue = "") String topicName, @RequestParam(defaultValue = "") String description, RedirectAttributes redirect) {
         try {
-            curriculum.addTopic(teacherId(principal), id, topicName, description, difficulty);
+            curriculum.addTopic(teacherId(principal), id, topicName, description);
             redirect.addFlashAttribute("status", "Topic added.");
         } catch (IllegalArgumentException exception) {
             redirect.addFlashAttribute("error", exception.getMessage());
@@ -156,8 +150,7 @@ public class TeacherCurriculumController {
     }
 
     @PostMapping("/{id}/curriculum")
-    public String upload(@PathVariable Long id, Principal principal, @RequestParam List<MultipartFile> curriculumFiles,
-            RedirectAttributes redirect) {
+    public String upload(@PathVariable Long id, Principal principal, @RequestParam List<MultipartFile> curriculumFiles, RedirectAttributes redirect) {
         try {
             curriculum.upload(teacherId(principal), id, curriculumFiles);
             redirect.addFlashAttribute("status", "Curriculum uploaded.");

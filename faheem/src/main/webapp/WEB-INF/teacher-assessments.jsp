@@ -60,11 +60,6 @@
                                         <div class="field"><label>Topic<select name="topicId" required>
                                             <c:forEach var="topic" items="${topics}"><option value="${topic.id}"<c:if test="${topic.id eq selectedTopicId}"> selected</c:if>><c:out value="${topic.name}"/></option></c:forEach>
                                         </select></label></div>
-                                        <div class="field"><label>Difficulty<select name="difficulty">
-                                            <c:forEach var="level" items="${difficulties}"><option><c:out value="${level}"/></option></c:forEach>
-                                        </select></label></div>
-                                        <%-- Each timed sitting contains ten questions. --%>
-                                        <input type="hidden" name="count" value="10">
                                         <p class="panel-note">Generates ten questions with one minute per question.</p>
                                         <button class="button" type="submit">Generate draft</button>
                                     </form>
@@ -79,9 +74,6 @@
                                 <div class="field"><label>Assessment title<input name="title" maxlength="100" required value="<c:out value='${manualTitle}'/>"></label></div>
                                 <div class="field"><label>Topic<select name="topicId" required>
                                     <c:forEach var="topic" items="${topics}"><option value="${topic.id}"<c:if test="${topic.id eq (empty manualTopicId ? selectedTopicId : manualTopicId)}"> selected</c:if>><c:out value="${topic.name}"/></option></c:forEach>
-                                </select></label></div>
-                                <div class="field"><label>Difficulty<select name="difficulty">
-                                    <c:forEach var="level" items="${difficulties}"><option<c:if test="${level eq manualDifficulty}"> selected</c:if>><c:out value="${level}"/></option></c:forEach>
                                 </select></label></div>
                                 <div id="manual-questions">
                                     <c:forEach var="row" items="${manualRows}" varStatus="step">

@@ -5,7 +5,7 @@ package com.axsos.faheem.models;
  * there are no levels or unlocks.
  *
  * This is an enum rather than a database table for the same reason
- * Difficulty is: the list only changes when a developer adds a palette to
+ * a fixed enum is: the list only changes when a developer adds a palette to
  * themes.css, never while the app is running. Theme.values() gives the
  * picker page every option with no query at all.
  *

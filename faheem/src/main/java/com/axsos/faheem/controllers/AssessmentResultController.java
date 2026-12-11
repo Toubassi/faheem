@@ -17,6 +17,7 @@ import com.axsos.faheem.dto.TopicPerformance;
 import com.axsos.faheem.models.QuizAttempt;
 import com.axsos.faheem.models.StudentAnswer;
 import com.axsos.faheem.services.AssessmentResultService;
+import com.axsos.faheem.services.AiText;
 
 @Controller
 public class AssessmentResultController {
@@ -47,7 +48,7 @@ public class AssessmentResultController {
         model.addAttribute("attempt", attempt);
         model.addAttribute("answers", answers);
         model.addAttribute("performances", performances);
-        model.addAttribute("aiAssessment", feedback);
+        model.addAttribute("aiAssessment", AiText.readable(feedback));
 
         return "assessmentResult";
     }
@@ -71,7 +72,6 @@ public class AssessmentResultController {
         List<TopicPerformance> performances =
                 assessmentResultService.getTopicPerformance(answers);
 
-        return assessmentResultService.generateAiAssessment(
-                attempt, performances);
+        return AiText.readable(assessmentResultService.generateAiAssessment(attempt, performances));
     }
 }

@@ -22,6 +22,7 @@
             <a class="button" href="<c:url value='/teacher/assessments'/>">Create assessment</a>
             <a class="button button-outline" href="<c:url value='/teacher/students'/>#add-student">Add student</a>
             <a class="button button-outline" href="<c:url value='/teacher/subjects'/>#create-subject">Add subject</a>
+            <a class="button button-outline" href="<c:url value='/teacher/dashboard'/>?leastFirst=true#my-students">See student ranks</a>
         </div>
     </header>
 
@@ -87,11 +88,19 @@
                     </c:forEach>
                 </select>
             </div>
-            <button class="button" type="submit">Search</button>
-            <c:if test="${not empty search or not empty selectedSubject}">
+            <div class="field">
+                <label for="roster-order">Order</label>
+                <select id="roster-order" name="leastFirst">
+                    <option value="false">Name</option>
+                    <option value="true" ${leastFirst ? 'selected' : ''}>Lowest XP first</option>
+                </select>
+            </div>
+            <button class="button" type="submit">Apply</button>
+            <c:if test="${not empty search or not empty selectedSubject or not leastFirst}">
                 <a href="<c:url value='/teacher/dashboard'/>#my-students">Clear filters</a>
             </c:if>
         </form>
+        <c:if test="${leastFirst and not empty roster}"><p class="panel-note">Rank 1 is the lowest XP among the students shown. Completed activities break ties.</p></c:if>
 
         <c:choose>
             <c:when test="${empty roster}">
@@ -100,14 +109,18 @@
             <c:otherwise>
                 <div class="table-wrap">
                     <table class="student-table" aria-labelledby="roster-heading">
-                        <thead><tr><th scope="col">Student</th><th scope="col">Latest assessment</th><th scope="col">Actions</th></tr></thead>
+                        <thead><tr><c:if test="${leastFirst}"><th scope="col">Rank</th></c:if><th scope="col">Student</th><c:if test="${leastFirst}"><th scope="col">XP and activity</th></c:if><th scope="col">Latest assessment</th><th scope="col">Actions</th></tr></thead>
                         <tbody>
-                            <c:forEach var="student" items="${roster}">
+                            <c:forEach var="student" items="${roster}" varStatus="rank">
                                 <tr>
+                                    <c:if test="${leastFirst}"><td><c:out value="${rank.count}"/></td></c:if>
                                     <td>
                                         <strong><c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/></strong>
                                         <div class="panel-note"><c:out value="${student.username}"/></div>
                                     </td>
+                                    <c:if test="${leastFirst}"><td><c:out value="${student.totalXp}"/> XP
+                                        <div class="panel-note"><c:out value="${student.activityCount}"/> completed activities</div>
+                                    </td></c:if>
                                     <td>
                                         <c:choose>
                                             <c:when test="${empty student.completedAt}"><span class="panel-note">No assessment yet</span></c:when>
@@ -120,6 +133,7 @@
                                     <td>
                                         <div class="form-actions roster-actions">
                                             <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/dashboard'/>" aria-label="View progress for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">View progress</a>
+                                            <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/learning-path'/>">Learning path</a>
                                             <%@ include file="teacher-roster-actions.jspf" %>
                                         </div>
                                     </td>

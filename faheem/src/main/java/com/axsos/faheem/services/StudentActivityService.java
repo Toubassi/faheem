@@ -1,5 +1,6 @@
 package com.axsos.faheem.services;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -22,18 +23,20 @@ public class StudentActivityService {
     private final StudentProgressRepository progress;
     private final PracticeActivityRepository practice;
     private final QuizAttemptRepository exams;
+    private final Clock clock;
 
     public StudentActivityService(StudentRepository students, StudentProgressRepository progress,
-            PracticeActivityRepository practice, QuizAttemptRepository exams) {
+            PracticeActivityRepository practice, QuizAttemptRepository exams, Clock clock) {
         this.students = students;
         this.progress = progress;
         this.practice = practice;
         this.exams = exams;
+        this.clock = clock;
     }
 
     // Lock the student so concurrent exams and practice cannot overwrite XP or topic statistics.
     @Transactional
-    public int completePractice(Long studentId, Topic topic, boolean correct, boolean topicAligned) {
+    public int completePractice(Long studentId, Topic topic, boolean correct) {
         var student = students.findLockedById(studentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found."));
         if (student.getAssignedSubjects().stream().noneMatch(subject -> subject.getId().equals(topic.getSubject().getId()))) {
@@ -41,17 +44,15 @@ public class StudentActivityService {
         }
         int xp = correct ? 5 : 0;
         student.setTotalXp(student.getTotalXp() + xp);
-        practice.save(new PracticeActivity(student, LocalDateTime.now()));
-        if (topicAligned) {
-            var record = progress.findByStudentIdAndTopicId(studentId, topic.getId()).orElseGet(StudentProgress::new);
-            record.setStudent(student);
-            record.setTopic(topic);
-            int count = record.getCompletedActivities();
-            record.setMasteryPercentage((int) Math.round((record.getMasteryPercentage() * (double) count
-                    + (correct ? 100 : 0)) / (count + 1)));
-            record.setCompletedActivities(count + 1);
-            progress.save(record);
-        }
+        practice.save(new PracticeActivity(student, LocalDateTime.now(clock)));
+        var record = progress.findByStudentIdAndTopicId(studentId, topic.getId()).orElseGet(StudentProgress::new);
+        record.setStudent(student);
+        record.setTopic(topic);
+        int count = record.getCompletedActivities();
+        record.setMasteryPercentage((int) Math.round((record.getMasteryPercentage() * (double) count
+                + (correct ? 100 : 0)) / (count + 1)));
+        record.setCompletedActivities(count + 1);
+        progress.save(record);
         return xp;
     }
 
@@ -60,7 +61,8 @@ public class StudentActivityService {
     public int streak(Long studentId) {
         var dates = new HashSet<>(practice.activeDates(studentId));
         dates.addAll(exams.activeDates(studentId));
-        LocalDate date = LocalDate.now();
+        dates.addAll(students.challengeDates(studentId));
+        LocalDate date = LocalDate.now(clock);
         if (!dates.contains(date)) date = date.minusDays(1);
         int streak = 0;
         while (dates.contains(date)) {

@@ -1,5 +1,6 @@
 package com.axsos.faheem.services;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,13 +21,15 @@ public class AssessmentSubmissionService {
     private final QuizAttemptRepository attempts;
     private final StudentRepository students;
     private final StudentProgressRepository progress;
+    private final Clock clock;
 
     public AssessmentSubmissionService(QuestionRepository questions, QuizAttemptRepository attempts,
-            StudentRepository students, StudentProgressRepository progress) {
+            StudentRepository students, StudentProgressRepository progress, Clock clock) {
         this.questions = questions;
         this.attempts = attempts;
         this.students = students;
         this.progress = progress;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
@@ -84,7 +87,7 @@ public class AssessmentSubmissionService {
         attempt.setTotalQuestions(answers.size());
         attempt.setCorrectAnswers(correct);
         attempt.setXpEarned(xp);
-        attempt.setCompletedAt(LocalDateTime.now());
+        attempt.setCompletedAt(LocalDateTime.now(clock));
         attempt.setAnswers(answers);
         student.setTotalXp(student.getTotalXp() + xp);
 

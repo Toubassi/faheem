@@ -36,3 +36,6 @@ build/
 *.bak
 *.bak[0-9]
 *.orig
+
+# Local Spring Boot datasource credentials
+/config/application.properties

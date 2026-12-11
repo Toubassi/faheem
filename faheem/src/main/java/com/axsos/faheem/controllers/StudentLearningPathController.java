@@ -35,19 +35,10 @@ public class StudentLearningPathController {
 		model.addAttribute("subjects", overview.subjects());
 		model.addAttribute("selectedSubject", overview.subject());
 		model.addAttribute("path", overview.path());
-		model.addAttribute("canCreate", overview.canCreate());
 		model.addAttribute("steps", steps);
 		model.addAttribute("completedSteps", steps.stream().filter(LearningPathItem::isCompleted).count());
 		model.addAttribute("nextStep", steps.stream().filter(step -> !step.isCompleted()).findFirst().orElse(null));
 		return "student-learning-path";
-	}
-
-	@PostMapping("/{subjectId}")
-	public String create(@PathVariable Long subjectId, Authentication authentication, RedirectAttributes redirect) {
-		if (learningPaths.create(StudentPrincipal.idOf(authentication), subjectId)) {
-			redirect.addFlashAttribute("status", "Your learning path is ready.");
-		}
-		return backToPath(subjectId, redirect);
 	}
 
 	@PostMapping("/{subjectId}/steps/{itemId}")

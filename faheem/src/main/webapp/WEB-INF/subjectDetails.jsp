@@ -93,7 +93,7 @@
 					   class="block rounded-lg bg-brand px-4 py-3 text-center text-[13.5px] font-semibold text-white hover:bg-brand-hover">
 						Take diagnostic quiz
 					</a>
-					<a href="/student/practice/subject/${subject.id}"
+					<a href="<c:url value='/student/practice/subject/${subject.id}'/>"
 					   class="block rounded-lg border border-brand px-4 py-3 text-center text-[13.5px] font-semibold text-brand hover:bg-brand-tint">
 						Practice
 					</a>
@@ -110,7 +110,7 @@
 				</p>
 				<div class="mt-3 flex flex-wrap gap-2">
 					<c:forEach var="weak" items="${weakTopics}">
-						<a href="/student/practice/topic/${weak.id}"
+						<a href="<c:url value='/student/practice/topic/${weak.id}'/>"
 						   class="rounded-full border border-warn-border bg-card px-3 py-1.5 text-[12.5px] font-semibold text-warn-text hover:border-warn">
 							<c:out value="${weak.name}"/> &middot; ${masteryByTopic[weak.id] == null ? 0 : masteryByTopic[weak.id]}%
 						</a>
@@ -154,9 +154,7 @@
 								<div class="min-w-0 flex-1">
 									<div class="flex items-center gap-2.5">
 									<span class="text-[14.5px] font-semibold"><c:out value="${topic.name}"/></span>
-										<span class="rounded-full bg-canvas px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-faint">
-											${topic.difficulty}
-										</span>
+
 									</div>
 									<c:if test="${not empty topic.description}">
 									<p class="mt-1 text-[12.5px] text-muted"><c:out value="${topic.description}"/></p>
@@ -173,7 +171,7 @@
 									</div>
 								</div>
 
-								<a href="/student/practice/topic/${topic.id}"
+								<a href="<c:url value='/student/practice/topic/${topic.id}'/>"
 								   class="shrink-0 rounded-lg border border-line px-4 py-2 text-center text-[13px] font-semibold text-brand hover:border-brand hover:bg-brand-tint">
 									Practice
 								</a>

@@ -1,9 +1,11 @@
 package com.axsos.faheem.services;
 
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
@@ -18,11 +20,10 @@ import com.axsos.faheem.models.Subject;
 import com.axsos.faheem.models.Topic;
 import com.axsos.faheem.repositories.LearningPathRepository;
 import com.axsos.faheem.repositories.StudentRepository;
-import com.axsos.faheem.repositories.StudentRepository.DashboardTopic;
 
 @Service
 public class StudentLearningPathService {
-	private static final int REVIEW_MASTERY = 75;
+	private static final String TEACHER = "TEACHER";
 	private final StudentRepository students;
 	private final LearningPathRepository paths;
 
@@ -35,65 +36,77 @@ public class StudentLearningPathService {
 	public Overview overview(Long studentId, Long subjectId) {
 		Student student = students.findWithDashboardDetailsById(studentId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."));
+		var assignedIds = paths.assignedSubjectIds(studentId, TEACHER);
 		List<Subject> subjects = student.getAssignedSubjects().stream()
+				.filter(subject -> assignedIds.contains(subject.getId()))
 				.sorted(Comparator.comparing(Subject::getName, String.CASE_INSENSITIVE_ORDER)).toList();
 		Subject subject = subjectId == null ? subjects.stream().findFirst().orElse(null) : assignedSubject(student, subjectId);
 		if (subject == null) {
-			return new Overview(student, subjects, null, null, false);
+			return new Overview(student, subjects, null, null);
 		}
-		LearningPath path = paths.findFirstByStudentIdAndSubjectIdOrderByCreatedAtDescIdDesc(studentId, subject.getId())
-				.orElse(null);
-		boolean canCreate = (path == null || path.getItems().isEmpty()) && !subject.getTopics().isEmpty();
-		return new Overview(student, subjects, subject, path, canCreate);
+		return new Overview(student, subjects, subject, assignedPath(studentId, subject.getId()).orElse(null));
+	}
+
+	@Transactional(readOnly = true)
+	public Assignment assignment(Long teacherId, Long studentId, Long subjectId) {
+		Student student = students.findWithSubjectsByIdAndTeachersId(studentId, teacherId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student is not on your roster."));
+		var subjects = student.getAssignedSubjects().stream()
+				.filter(subject -> subject.getTeacher().getId().equals(teacherId))
+				.sorted(Comparator.comparing(Subject::getName, String.CASE_INSENSITIVE_ORDER)).toList();
+		Subject selected = subjectId == null ? subjects.stream().findFirst().orElse(null)
+				: subjects.stream().filter(subject -> subject.getId().equals(subjectId)).findFirst()
+						.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject is not assigned."));
+		var topics = selected == null ? List.<Topic>of()
+				: selected.getTopics().stream().sorted(Comparator.comparing(Topic::getName)).toList();
+		var current = selected == null ? null : assignedPath(studentId, selected.getId()).orElse(null);
+		var order = new HashMap<Long, Integer>();
+		if (current != null) current.getItems().forEach(item -> order.put(item.getTopic().getId(), item.getOrderNumber()));
+		return new Assignment(student, subjects, selected, topics, order);
 	}
 
 	@Transactional
-	public boolean create(Long studentId, Long subjectId) {
+	public void assign(Long teacherId, Long studentId, Long subjectId, List<Long> topicIds) {
 		Student student = lockStudent(studentId);
-		Subject subject = assignedSubject(student, subjectId);
-		var existingPath = paths.findFirstByStudentIdAndSubjectIdOrderByCreatedAtDescIdDesc(studentId, subjectId);
-		if (existingPath.filter(path -> !path.getItems().isEmpty()).isPresent() || subject.getTopics().isEmpty()) {
-			return false;
+		if (student.getTeachers().stream().noneMatch(teacher -> teacher.getId().equals(teacherId))) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Student is not on your roster.");
 		}
-		Map<Long, Integer> mastery = students.findDashboardTopics(studentId).stream()
-				.filter(topic -> subjectId.equals(topic.getSubjectId()) && topic.getMastery() != null)
-				.collect(Collectors.toMap(DashboardTopic::getTopicId, DashboardTopic::getMastery));
-		List<Topic> topics = subject.getTopics().stream()
-				.sorted(Comparator.comparingInt((Topic topic) -> mastery.getOrDefault(topic.getId(), REVIEW_MASTERY))
-						.thenComparing(Topic::getDifficulty)
-						.thenComparing(Topic::getName, String.CASE_INSENSITIVE_ORDER)
-						.thenComparing(Topic::getId))
-				.toList();
-
-		LearningPath path = existingPath.orElseGet(LearningPath::new);
+		Subject subject = assignedSubject(student, subjectId);
+		if (!subject.getTeacher().getId().equals(teacherId)) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject is not assigned.");
+		}
+		var available = subject.getTopics().stream().collect(Collectors.toMap(Topic::getId, topic -> topic));
+		if (topicIds.isEmpty() || topicIds.stream().distinct().count() != topicIds.size()
+				|| !available.keySet().containsAll(topicIds)) {
+			throw new IllegalArgumentException("Select at least one topic from this subject and give each a different position.");
+		}
+		LearningPath path = assignedPath(studentId, subjectId).orElseGet(LearningPath::new);
 		path.setStudent(student);
 		path.setSubject(subject);
-		path.setAnalysisSource("FALLBACK");
-		path.setAiSummary(mastery.isEmpty()
-				? "Start with the introductory topics, then work through the more advanced ones."
-				: "Topics with lower recorded mastery come first so you can focus your review.");
-		for (int index = 0; index < topics.size(); index++) {
-			Topic topic = topics.get(index);
-			LearningPathItem step = new LearningPathItem();
-			step.setLearningPath(path);
-			step.setTopic(topic);
-			step.setDifficulty(topic.getDifficulty());
-			step.setOrderNumber(index + 1);
-			Integer score = mastery.get(topic.getId());
-			if (score != null) {
-				step.setRecommendation("Recorded mastery: " + score + "%. Review the topic and check what you remember.");
+		path.setAnalysisSource(TEACHER);
+		path.setAiSummary("Follow the topics in the order your teacher assigned.");
+		var existing = path.getItems().stream().collect(Collectors.toMap(
+				item -> item.getTopic().getId(), item -> item));
+		path.getItems().removeIf(item -> !topicIds.contains(item.getTopic().getId()));
+		for (int index = 0; index < topicIds.size(); index++) {
+			Long topicId = topicIds.get(index);
+			var step = existing.get(topicId);
+			if (step == null) {
+				step = new LearningPathItem();
+				path.getItems().add(step);
 			}
-			path.getItems().add(step);
+			step.setLearningPath(path);
+			step.setTopic(available.get(topicId));
+			step.setOrderNumber(index + 1);
 		}
 		paths.save(path);
-		return true;
 	}
 
 	@Transactional
 	public void setCompleted(Long studentId, Long subjectId, Long itemId, boolean completed) {
 		Student student = lockStudent(studentId);
 		assignedSubject(student, subjectId);
-		var path = paths.findFirstByStudentIdAndSubjectIdOrderByCreatedAtDescIdDesc(studentId, subjectId)
+		var path = assignedPath(studentId, subjectId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Learning path not found."));
 		path.getItems().stream().filter(step -> Objects.equals(step.getId(), itemId)).findFirst()
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Learning path step not found."))
@@ -110,5 +123,12 @@ public class StudentLearningPathService {
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject not found."));
 	}
 
-	public record Overview(Student student, List<Subject> subjects, Subject subject, LearningPath path, boolean canCreate) {}
+	private Optional<LearningPath> assignedPath(Long studentId, Long subjectId) {
+		return paths.findFirstByStudentIdAndSubjectIdAndAnalysisSourceOrderByCreatedAtDescIdDesc(studentId, subjectId, TEACHER);
+	}
+
+	public record Overview(Student student, List<Subject> subjects, Subject subject, LearningPath path) {}
+
+	public record Assignment(Student student, List<Subject> subjects, Subject subject,
+			List<Topic> topics, Map<Long, Integer> order) {}
 }

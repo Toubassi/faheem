@@ -7,7 +7,6 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import com.axsos.faheem.models.Difficulty;
 import com.axsos.faheem.models.Student;
 import com.axsos.faheem.models.StudentProgress;
 import com.axsos.faheem.models.Subject;
@@ -88,25 +87,25 @@ public class DataSeeder implements CommandLineRunner {
 
 		Subject maths = saveSubject(teacher, "Mathematics",
 			"Numbers, algebra and the shapes behind them.", "📐");
-		Topic fractions  = saveTopic(maths, "Fractions",     "Parts of a whole, and how to compare them.",  Difficulty.BEGINNER);
-		Topic decimals   = saveTopic(maths, "Decimals",      "Place value and rounding.",                   Difficulty.BEGINNER);
-		Topic equations  = saveTopic(maths, "Equations",     "Finding the unknown, one step at a time.",    Difficulty.INTERMEDIATE);
-		saveTopic(maths, "Word problems", "Turning a sentence into a calculation.", Difficulty.ADVANCED);
-		Topic geometry   = saveTopic(maths, "Geometry basics", "Angles, triangles and area.",               Difficulty.INTERMEDIATE);
-		Topic ratios     = saveTopic(maths, "Ratios",        "Comparing quantities and scaling them.",      Difficulty.INTERMEDIATE);
+		Topic fractions  = saveTopic(maths, "Fractions",     "Parts of a whole, and how to compare them.");
+		Topic decimals   = saveTopic(maths, "Decimals",      "Place value and rounding.");
+		Topic equations  = saveTopic(maths, "Equations",     "Finding the unknown, one step at a time.");
+		saveTopic(maths, "Word problems", "Turning a sentence into a calculation.");
+		Topic geometry   = saveTopic(maths, "Geometry basics", "Angles, triangles and area.");
+		Topic ratios     = saveTopic(maths, "Ratios",        "Comparing quantities and scaling them.");
 
 		Subject physics = saveSubject(teacher, "Physics",
 			"How things move, push and carry energy.", "🧪");
-		Topic forces = saveTopic(physics, "Forces", "Push, pull and what balances out.",      Difficulty.BEGINNER);
-		Topic motion = saveTopic(physics, "Motion", "Speed, distance and time together.",     Difficulty.BEGINNER);
-		Topic energy = saveTopic(physics, "Energy", "Where it comes from and where it goes.", Difficulty.INTERMEDIATE);
-		Topic waves  = saveTopic(physics, "Waves",  "Sound, light and what they share.",      Difficulty.ADVANCED);
+		Topic forces = saveTopic(physics, "Forces", "Push, pull and what balances out.");
+		Topic motion = saveTopic(physics, "Motion", "Speed, distance and time together.");
+		Topic energy = saveTopic(physics, "Energy", "Where it comes from and where it goes.");
+		Topic waves  = saveTopic(physics, "Waves",  "Sound, light and what they share.");
 
 		Subject english = saveSubject(teacher, "English",
 			"Reading closely and writing clearly.", "📚");
-		Topic grammar = saveTopic(english, "Grammar", "Sentence structure and punctuation.", Difficulty.BEGINNER);
-		Topic reading = saveTopic(english, "Reading", "Finding the point of a passage.",     Difficulty.INTERMEDIATE);
-		Topic writing = saveTopic(english, "Writing", "Building a paragraph that holds up.", Difficulty.ADVANCED);
+		Topic grammar = saveTopic(english, "Grammar", "Sentence structure and punctuation.");
+		Topic reading = saveTopic(english, "Reading", "Finding the point of a passage.");
+		Topic writing = saveTopic(english, "Writing", "Building a paragraph that holds up.");
 
 		// ---- a second teacher, so the many-to-many is visible ----
 
@@ -119,8 +118,8 @@ public class DataSeeder implements CommandLineRunner {
 
 		Subject chemistry = saveSubject(sara, "Chemistry",
 			"Atoms, reactions and what holds matter together.", "\u2697\uFE0F");
-		Topic atoms  = saveTopic(chemistry, "Atoms",     "What everything is built from.",      Difficulty.BEGINNER);
-		Topic bonds  = saveTopic(chemistry, "Bonding",   "Why atoms stick to each other.",      Difficulty.INTERMEDIATE);
+		Topic atoms  = saveTopic(chemistry, "Atoms",     "What everything is built from.");
+		Topic bonds  = saveTopic(chemistry, "Bonding",   "Why atoms stick to each other.");
 
 		// ---- the student, assigned all three subjects ----
 
@@ -201,11 +200,10 @@ public class DataSeeder implements CommandLineRunner {
 		return subjectRepo.save(subject);
 	}
 
-	private Topic saveTopic(Subject subject, String name, String description, Difficulty difficulty) {
+	private Topic saveTopic(Subject subject, String name, String description) {
 		Topic topic = new Topic();
 		topic.setName(name);
 		topic.setDescription(description);
-		topic.setDifficulty(difficulty);
 		topic.setSubject(subject);
 		return topicRepo.save(topic);
 	}
