@@ -7,6 +7,7 @@ import java.util.stream.IntStream;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.http.HttpStatus;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -20,6 +21,7 @@ import com.axsos.faheem.repositories.TopicRepository;
 import com.axsos.faheem.services.CurriculumService;
 import com.axsos.faheem.services.GeminiClient;
 import com.axsos.faheem.services.TeacherAssessmentService;
+import com.axsos.faheem.services.TeacherAssessmentService.AnswerChoices;
 import com.axsos.faheem.services.TeacherAssessmentService.DraftQuestion;
 import com.axsos.faheem.services.AssessmentSitting;
 
@@ -53,8 +55,15 @@ public class TeacherAssessmentController {
     }
 
     @GetMapping("/subject/{subjectId}")
-    public String forms(@PathVariable Long subjectId, Principal principal, Model model) {
-        return show(subjectId, teacherId(principal), model);
+    public String forms(@PathVariable Long subjectId, @RequestParam(required = false) Long topicId,
+            Principal principal, Model model) {
+        String view = show(subjectId, teacherId(principal), model);
+        if (topicId != null) {
+            topics.findByIdAndSubjectId(topicId, subjectId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Topic not found."));
+            model.addAttribute("selectedTopicId", topicId);
+        }
+        return view;
     }
 
     @PostMapping("/subject/{subjectId}/manual")
@@ -108,8 +117,23 @@ public class TeacherAssessmentController {
     }
 
     @PostMapping("/{id}/publish")
-    public String publish(@PathVariable Long id, Principal principal, RedirectAttributes redirect) {
-        tests.publish(teacherId(principal), id);
+    public String publish(@PathVariable Long id, Principal principal, @RequestParam(defaultValue = "false") boolean confirmed,
+            HttpServletRequest request, Model model, RedirectAttributes redirect) {
+        Long teacherId = teacherId(principal);
+        String[] choices = request.getParameterValues("a");
+        int count = choices == null ? 0 : choices.length;
+        var answers = IntStream.range(0, count).mapToObj(index ->
+                new AnswerChoices(choices[index], value(request, "b", index), value(request, "c", index),
+                        value(request, "d", index), value(request, "correct", index), value(request, "explanation", index)))
+                .toList();
+        try {
+            tests.publish(teacherId, id, confirmed, answers);
+        } catch (IllegalArgumentException exception) {
+            model.addAttribute("assessment", tests.ownedAssessment(teacherId, id));
+            model.addAttribute("error", exception.getMessage());
+            model.addAttribute("submittedAnswers", answers);
+            return "teacher-assessment-review";
+        }
         redirect.addFlashAttribute("status", "Assessment published.");
         return "redirect:/teacher/assessments/" + id;
     }

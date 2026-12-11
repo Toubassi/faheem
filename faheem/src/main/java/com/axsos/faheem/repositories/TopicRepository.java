@@ -1,6 +1,7 @@
 package com.axsos.faheem.repositories;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
@@ -23,4 +24,6 @@ public interface TopicRepository extends CrudRepository<Topic, Long> {
 	long countBySubjectId(Long subjectId);
 
 	boolean existsBySubjectIdAndNameIgnoreCase(Long subjectId, String name);
+	boolean existsBySubjectIdAndNameIgnoreCaseAndIdNot(Long subjectId, String name, Long id);
+	Optional<Topic> findByIdAndSubjectId(Long id, Long subjectId);
 }

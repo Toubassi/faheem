@@ -2,8 +2,8 @@ package com.axsos.faheem.controllers;
 
 import java.security.Principal;
 import java.util.List;
-import java.util.Set;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -39,24 +39,25 @@ public class TeacherCurriculumController {
 
     @GetMapping
     public String subjects(Principal principal, Model model) {
-        model.addAttribute("subjects", subjects.findByTeacherIdOrderByNameAsc(teacherId(principal)));
-        model.addAttribute("catalog", CurriculumService.TOPIC_CATALOG);
+        Long teacher = teacherId(principal);
+        model.addAttribute("subjects", subjects.findByTeacherIdOrderByNameAsc(teacher));
+        model.addAttribute("availableSubjects", subjects.findAvailableForTeacher(teacher));
         return "teacher-subjects";
     }
 
     @PostMapping
     public String create(Principal principal, @RequestParam String name, @RequestParam(defaultValue = "") String description,
-            @RequestParam(required = false) Set<String> selected, @RequestParam List<MultipartFile> curriculumFiles,
+            @RequestParam(required = false) List<MultipartFile> curriculumFiles,
             RedirectAttributes redirect) {
         try {
-            var subject = curriculum.create(teacherId(principal), name, description, choices(selected), curriculumFiles);
-            redirect.addFlashAttribute("status", "Subject created.");
-            return "redirect:/teacher/subjects/" + subject.getId();
+            var subject = curriculum.create(teacherId(principal), name, description,
+                    curriculumFiles == null ? List.of() : curriculumFiles);
+            redirect.addFlashAttribute("status", "Subject created. Add your first topic below.");
+            return "redirect:/teacher/subjects/" + subject.getId() + "#subject-topics";
         } catch (IllegalArgumentException exception) {
             redirect.addFlashAttribute("error", exception.getMessage());
             redirect.addFlashAttribute("subjectName", name);
             redirect.addFlashAttribute("description", description);
-            redirect.addFlashAttribute("selected", choices(selected));
             return "redirect:/teacher/subjects";
         }
     }
@@ -65,20 +66,91 @@ public class TeacherCurriculumController {
     public String subject(@PathVariable Long id, Principal principal, Model model) {
         model.addAttribute("subject", curriculum.ownedSubject(teacherId(principal), id));
         model.addAttribute("topics", topics.findBySubjectIdOrderByIdAsc(id));
-        model.addAttribute("catalog", CurriculumService.TOPIC_CATALOG);
         model.addAttribute("fileCount", files.countBySubjectId(id));
         return "teacher-subject";
     }
 
     @PostMapping("/{id}/topics")
-    public String addTopics(@PathVariable Long id, Principal principal, @RequestParam(required = false) Set<String> selected,
+    public String addTopic(@PathVariable Long id, Principal principal,
             @RequestParam(defaultValue = "") String topicName, @RequestParam(defaultValue = "") String description,
             @RequestParam(defaultValue = "BEGINNER") Difficulty difficulty, RedirectAttributes redirect) {
         try {
-            curriculum.addTopics(teacherId(principal), id, choices(selected), topicName, description, difficulty);
-            redirect.addFlashAttribute("status", "Topics saved.");
+            curriculum.addTopic(teacherId(principal), id, topicName, description, difficulty);
+            redirect.addFlashAttribute("status", "Topic added.");
         } catch (IllegalArgumentException exception) {
             redirect.addFlashAttribute("error", exception.getMessage());
+            redirect.addFlashAttribute("topicName", topicName);
+            redirect.addFlashAttribute("topicDescription", description);
+            redirect.addFlashAttribute("topicDifficulty", difficulty.name());
+        }
+        return "redirect:/teacher/subjects/" + id + "#subject-topics";
+    }
+
+    @PostMapping("/reuse")
+    public String reuse(Principal principal, @RequestParam Long sourceId, RedirectAttributes redirect) {
+        try {
+            var subject = curriculum.reuse(teacherId(principal), sourceId);
+            redirect.addFlashAttribute("status", "Subject added to your subjects.");
+            return "redirect:/teacher/subjects/" + subject.getId() + "#subject-topics";
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("error", exception.getMessage());
+            return "redirect:/teacher/subjects";
+        }
+    }
+
+    @PostMapping("/{id}/topics/{topicId}/edit")
+    public String editTopic(@PathVariable Long id, @PathVariable Long topicId, Principal principal,
+            @RequestParam String topicName, @RequestParam(defaultValue = "") String description,
+            @RequestParam Difficulty difficulty, RedirectAttributes redirect) {
+        try {
+            curriculum.editTopic(teacherId(principal), id, topicId, topicName, description, difficulty);
+            redirect.addFlashAttribute("status", "Topic updated.");
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("error", exception.getMessage());
+            redirect.addFlashAttribute("editingTopicId", topicId);
+            redirect.addFlashAttribute("editTopicName", topicName);
+            redirect.addFlashAttribute("editTopicDescription", description);
+            redirect.addFlashAttribute("editTopicDifficulty", difficulty);
+        }
+        return "redirect:/teacher/subjects/" + id + "#subject-topics";
+    }
+
+    @PostMapping("/{id}/topics/{topicId}/delete")
+    public String deleteTopic(@PathVariable Long id, @PathVariable Long topicId, Principal principal,
+            RedirectAttributes redirect) {
+        try {
+            curriculum.deleteTopic(teacherId(principal), id, topicId);
+            redirect.addFlashAttribute("status", "Topic deleted.");
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("error", exception.getMessage());
+        } catch (DataIntegrityViolationException exception) {
+            redirect.addFlashAttribute("error", "This topic is linked to student work and cannot be deleted.");
+        }
+        return "redirect:/teacher/subjects/" + id + "#subject-topics";
+    }
+
+    @PostMapping("/{id}/edit")
+    public String edit(@PathVariable Long id, Principal principal, @RequestParam String name,
+            @RequestParam(defaultValue = "") String description, RedirectAttributes redirect) {
+        try {
+            curriculum.edit(teacherId(principal), id, name, description);
+            redirect.addFlashAttribute("status", "Subject updated.");
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("error", exception.getMessage());
+        }
+        return "redirect:/teacher/subjects/" + id;
+    }
+
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable Long id, Principal principal, RedirectAttributes redirect) {
+        try {
+            curriculum.delete(teacherId(principal), id);
+            redirect.addFlashAttribute("status", "Subject deleted.");
+            return "redirect:/teacher/subjects";
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("error", exception.getMessage());
+        } catch (DataIntegrityViolationException exception) {
+            redirect.addFlashAttribute("error", "This subject is still linked to student work and cannot be deleted.");
         }
         return "redirect:/teacher/subjects/" + id;
     }
@@ -98,10 +170,6 @@ public class TeacherCurriculumController {
     private Long teacherId(Principal principal) {
         return teachers.findByEmail(principal.getName()).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher not found.")).getId();
-    }
-
-    private Set<String> choices(Set<String> selected) {
-        return selected == null ? Set.of() : selected;
     }
 
     @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)

@@ -25,8 +25,65 @@
             <a class="button button-outline" href="<c:url value='/teacher/assessments/subject/${subject.id}'/>">Assessments for <c:out value="${subject.name}"/></a>
         </div>
     </header>
-    <%@ include file="classroom-messages.jspf" %>
     <div class="teacher-grid">
+        <div class="details-sidebar">
+            <section class="panel" id="subject-topics" aria-labelledby="add-topic-heading">
+                <h2 id="add-topic-heading">Add a topic to <c:out value="${subject.name}"/></h2>
+                <%@ include file="classroom-messages.jspf" %>
+                <form class="stack-form" method="post" action="<c:url value='/teacher/subjects/${subject.id}/topics'/>">
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                    <div class="field"><label for="topic-name">Topic name</label><input id="topic-name" name="topicName" required maxlength="100" value="<c:out value='${topicName}'/>"></div>
+                    <details <c:if test="${not empty topicName}">open</c:if>>
+                        <summary>Description and difficulty (optional)</summary>
+                        <div class="field"><label for="topic-description">Description</label><textarea id="topic-description" name="description" maxlength="500" rows="3"><c:out value="${topicDescription}"/></textarea></div>
+                        <div class="field"><label for="difficulty">Difficulty</label><select id="difficulty" name="difficulty">
+                            <option value="BEGINNER">Beginner</option>
+                            <option value="INTERMEDIATE" ${topicDifficulty eq 'INTERMEDIATE' ? 'selected' : ''}>Intermediate</option>
+                            <option value="ADVANCED" ${topicDifficulty eq 'ADVANCED' ? 'selected' : ''}>Advanced</option>
+                        </select></div>
+                    </details>
+                    <div><button class="button" type="submit">Add topic</button></div>
+                </form>
+            </section>
+            <section class="panel" aria-labelledby="existing-topics-heading">
+                <h2 id="existing-topics-heading">Topics in <c:out value="${subject.name}"/></h2>
+                <ul class="classroom-list"><c:forEach var="topic" items="${topics}"><li>
+                    <strong><c:out value="${topic.name}"/></strong>
+                    <span class="panel-note"><c:out value="${topic.difficulty}"/></span>
+                    <c:if test="${not empty topic.description}"><p class="panel-note"><c:out value="${topic.description}"/></p></c:if>
+                    <c:set var="editing" value="${editingTopicId eq topic.id}"/>
+                    <div class="topic-row-actions">
+                        <c:url var="topicAssessmentUrl" value="/teacher/assessments/subject/${subject.id}">
+                            <c:param name="topicId" value="${topic.id}"/>
+                        </c:url>
+                        <a class="button button-outline" href="<c:out value='${topicAssessmentUrl}'/>#assessment-authoring">Create assessment</a>
+                        <details ${editing ? 'open' : ''}>
+                            <summary>Edit topic</summary>
+                            <form class="stack-form" method="post" action="<c:url value='/teacher/subjects/${subject.id}/topics/${topic.id}/edit'/>">
+                                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                                <div class="field"><label>Topic name<input name="topicName" required maxlength="100" value="<c:out value='${editing ? editTopicName : topic.name}'/>"></label></div>
+                                <div class="field"><label>Description<textarea name="description" maxlength="500" rows="2"><c:out value="${editing ? editTopicDescription : topic.description}"/></textarea></label></div>
+                                <div class="field"><label>Difficulty<select name="difficulty">
+                                    <c:forTokens var="level" items="BEGINNER,INTERMEDIATE,ADVANCED" delims=",">
+                                        <option value="${level}" ${(editing ? editTopicDifficulty : topic.difficulty) eq level ? 'selected' : ''}><c:out value="${level}"/></option>
+                                    </c:forTokens>
+                                </select></label></div>
+                                <div><button class="button" type="submit">Save topic</button></div>
+                            </form>
+                        </details>
+                        <details>
+                            <summary>Delete topic</summary>
+                            <form class="stack-form" method="post" action="<c:url value='/teacher/subjects/${subject.id}/topics/${topic.id}/delete'/>">
+                                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                                <p class="panel-note">Permanently delete <c:out value="${topic.name}"/>? Topics with questions or student work are protected.</p>
+                                <div><button class="button button-danger-outline" type="submit">Confirm deletion</button></div>
+                            </form>
+                        </details>
+                    </div>
+                </li></c:forEach></ul>
+                <c:if test="${empty topics}"><p class="panel-note">Add your first topic above.</p></c:if>
+            </section>
+        </div>
         <div class="details-sidebar">
             <section class="panel" id="subject-curriculum" aria-labelledby="curriculum-heading">
                 <h2 id="curriculum-heading">Curriculum for <c:out value="${subject.name}"/></h2>
@@ -44,26 +101,24 @@
                     </c:otherwise>
                 </c:choose>
             </section>
-            <section class="panel" aria-labelledby="existing-topics-heading">
-                <h2 id="existing-topics-heading">Topics in <c:out value="${subject.name}"/></h2>
-                <ul class="classroom-list"><c:forEach var="topic" items="${topics}"><li>
-                    <strong><c:out value="${topic.name}"/></strong>
-                    <c:if test="${not empty topic.description}"><p class="panel-note"><c:out value="${topic.description}"/></p></c:if>
-                </li></c:forEach></ul>
-                <c:if test="${empty topics}"><p class="panel-note">Add topics to create a learning path or assessment.</p></c:if>
+            <section class="panel" aria-labelledby="edit-subject-heading">
+                <h2 id="edit-subject-heading">Edit subject</h2>
+                <form class="stack-form" method="post" action="<c:url value='/teacher/subjects/${subject.id}/edit'/>">
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                    <div class="field"><label for="subject-name">Name</label><input id="subject-name" name="name" required maxlength="80" value="<c:out value='${subject.name}'/>"></div>
+                    <div class="field"><label for="subject-description">Description</label><textarea id="subject-description" name="description" maxlength="500" rows="3"><c:out value="${subject.description}"/></textarea></div>
+                    <div><button class="button button-outline" type="submit">Save changes</button></div>
+                </form>
+                <details>
+                    <summary>Delete subject</summary>
+                    <p class="panel-note">Permanently delete this subject, its topics, and curriculum. Subjects linked to student work or assessments must be kept.</p>
+                    <form method="post" action="<c:url value='/teacher/subjects/${subject.id}/delete'/>">
+                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                        <button class="button button-danger-outline" type="submit">Confirm deletion</button>
+                    </form>
+                </details>
             </section>
         </div>
-        <section class="panel">
-            <h2>Add topics</h2>
-            <form class="stack-form" method="post" action="<c:url value='/teacher/subjects/${subject.id}/topics'/>">
-                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
-                <%@ include file="teacher-topic-choices.jspf" %>
-                <div class="field"><label for="topic-name">Or add a custom topic</label><input id="topic-name" name="topicName" maxlength="100"></div>
-                <div class="field"><label for="description">Custom topic description</label><textarea id="description" name="description" maxlength="500" rows="3"></textarea></div>
-                <div class="field"><label for="difficulty">Custom topic difficulty</label><select id="difficulty" name="difficulty"><option>BEGINNER</option><option>INTERMEDIATE</option><option>ADVANCED</option></select></div>
-                <button class="button" type="submit">Save topics</button>
-            </form>
-        </section>
     </div>
 </main>
 </body>

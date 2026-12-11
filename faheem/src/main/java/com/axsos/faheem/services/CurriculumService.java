@@ -5,7 +5,6 @@ import static java.nio.charset.StandardCharsets.US_ASCII;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,6 +16,7 @@ import com.axsos.faheem.models.CurriculumFile;
 import com.axsos.faheem.models.Difficulty;
 import com.axsos.faheem.models.Subject;
 import com.axsos.faheem.models.Topic;
+import com.axsos.faheem.repositories.AssessmentRepository;
 import com.axsos.faheem.repositories.CurriculumFileRepository;
 import com.axsos.faheem.repositories.SubjectRepository;
 import com.axsos.faheem.repositories.TeacherRepository;
@@ -24,58 +24,88 @@ import com.axsos.faheem.repositories.TopicRepository;
 
 @Service
 public class CurriculumService {
-    public static final List<String> TOPIC_CATALOG = List.of("Number sense", "Fractions and ratios", "Algebra",
-            "Geometry", "Probability and statistics", "Cells and organisms", "Ecology", "Forces and motion",
-            "Electricity", "Atoms and reactions", "Reading comprehension", "Grammar and writing",
-            "World history", "Geography", "Algorithms and programming");
     private static final long MAX_BYTES = 20L * 1024 * 1024;
     private static final int MAX_FILES = 10;
     private final SubjectRepository subjects;
     private final TeacherRepository teachers;
     private final TopicRepository topics;
     private final CurriculumFileRepository files;
+    private final AssessmentRepository assessments;
 
     public CurriculumService(SubjectRepository subjects, TeacherRepository teachers, TopicRepository topics,
-            CurriculumFileRepository files) {
+            CurriculumFileRepository files, AssessmentRepository assessments) {
         this.subjects = subjects;
         this.teachers = teachers;
         this.topics = topics;
         this.files = files;
+        this.assessments = assessments;
     }
 
     @Transactional
-    public Subject create(Long teacherId, String name, String description, Set<String> selected, List<MultipartFile> uploads) {
-        name = required(name, 80, "Subject name");
-        description = optional(description, 500, "Description");
-        checkCatalog(selected);
-        var teacher = teachers.findLockedById(teacherId).orElseThrow();
-        String subjectName = name;
-        if (subjects.findByTeacherIdOrderByNameAsc(teacherId).stream()
-                .anyMatch(subject -> subject.getName().equalsIgnoreCase(subjectName))) {
-            throw new IllegalArgumentException("You already have a subject with that name.");
-        }
-        Subject subject = new Subject();
-        subject.useTeacherScopedName(name);
-        subject.setDescription(description);
-        subject.setTeacher(teacher);
-        subjects.save(subject);
-        saveUploads(subject, uploads);
-        saveCatalogTopics(subject, selected);
+    public Subject create(Long teacherId, String name, String description, List<MultipartFile> uploads) {
+        Subject subject = newSubject(teacherId, name, description);
+        if (uploads.stream().anyMatch(file -> !file.isEmpty())) saveUploads(subject, uploads);
         return subject;
     }
 
     @Transactional
-    public void addTopics(Long teacherId, Long subjectId, Set<String> selected, String customName, String description,
+    public Subject reuse(Long teacherId, Long sourceId) {
+        Subject source = subjects.findById(sourceId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject not found."));
+        Subject subject = newSubject(teacherId, source.getName(), "");
+        for (Topic topic : topics.findBySubjectIdOrderByIdAsc(sourceId)) {
+            saveTopic(subject, topic.getName(), "", topic.getDifficulty());
+        }
+        return subject;
+    }
+
+    private Subject newSubject(Long teacherId, String name, String description) {
+        var teacher = teachers.findLockedById(teacherId).orElseThrow();
+        Subject subject = new Subject();
+        subject.useTeacherScopedName(availableName(teacherId, null, name));
+        subject.setDescription(optional(description, 500, "Description"));
+        subject.setTeacher(teacher);
+        return subjects.save(subject);
+    }
+
+    @Transactional
+    public void edit(Long teacherId, Long subjectId, String name, String description) {
+        teachers.findLockedById(teacherId).orElseThrow();
+        Subject subject = ownedSubject(teacherId, subjectId);
+        subject.setDisplayName(availableName(teacherId, subjectId, name));
+        subject.setDescription(optional(description, 500, "Description"));
+    }
+
+    private String availableName(Long teacherId, Long subjectId, String name) {
+        String cleaned = required(name, 80, "Subject name");
+        if (subjects.findByTeacherIdOrderByNameAsc(teacherId).stream().anyMatch(subject ->
+                !subject.getId().equals(subjectId) && subject.getName().equalsIgnoreCase(cleaned))) {
+            throw new IllegalArgumentException("You already have a subject with that name.");
+        }
+        return cleaned;
+    }
+
+    @Transactional
+    public void delete(Long teacherId, Long subjectId) {
+        teachers.findLockedById(teacherId).orElseThrow();
+        Subject subject = ownedSubject(teacherId, subjectId);
+        if (!subject.getStudents().isEmpty() || assessments.existsBySubjectId(subjectId)) {
+            throw new IllegalArgumentException("Subjects with student assignments or assessments cannot be deleted.");
+        }
+        files.deleteAll(files.findBySubjectIdOrderByIdAsc(subjectId));
+        subjects.delete(subject);
+    }
+
+    @Transactional
+    public void addTopic(Long teacherId, Long subjectId, String topicName, String description,
             Difficulty difficulty) {
         teachers.findLockedById(teacherId).orElseThrow();
         Subject subject = ownedSubject(teacherId, subjectId);
-        checkCatalog(selected);
-        saveCatalogTopics(subject, selected);
-        if (!customName.isBlank()) {
-            saveTopic(subject, required(customName, 100, "Topic name"),
-                    optional(description, 500, "Description"), difficulty);
+        String name = required(topicName, 100, "Topic name");
+        if (topics.existsBySubjectIdAndNameIgnoreCase(subjectId, name)) {
+            throw new IllegalArgumentException("This subject already has a topic with that name.");
         }
-        if (selected.isEmpty() && customName.isBlank()) throw new IllegalArgumentException("Choose or enter a topic.");
+        saveTopic(subject, name, optional(description, 500, "Description"), difficulty);
     }
 
     @Transactional
@@ -93,6 +123,38 @@ public class CurriculumService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject not found."));
     }
 
+    @Transactional
+    public void editTopic(Long teacherId, Long subjectId, Long topicId, String name, String description,
+            Difficulty difficulty) {
+        teachers.findLockedById(teacherId).orElseThrow();
+        ownedSubject(teacherId, subjectId);
+        Topic topic = topicInSubject(subjectId, topicId);
+        String cleaned = required(name, 100, "Topic name");
+        if (topics.existsBySubjectIdAndNameIgnoreCaseAndIdNot(subjectId, cleaned, topicId)) {
+            throw new IllegalArgumentException("This subject already has a topic with that name.");
+        }
+        topic.setName(cleaned);
+        topic.setDescription(optional(description, 500, "Description"));
+        topic.setDifficulty(difficulty);
+    }
+
+    @Transactional
+    public void deleteTopic(Long teacherId, Long subjectId, Long topicId) {
+        teachers.findLockedById(teacherId).orElseThrow();
+        Subject subject = ownedSubject(teacherId, subjectId);
+        Topic topic = topicInSubject(subjectId, topicId);
+        if (!topic.getQuestions().isEmpty()) {
+            throw new IllegalArgumentException("Topics with questions cannot be deleted.");
+        }
+        subject.getTopics().remove(topic);
+        topics.delete(topic);
+    }
+
+    private Topic topicInSubject(Long subjectId, Long topicId) {
+        return topics.findByIdAndSubjectId(topicId, subjectId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Topic not found."));
+    }
+
     public static String required(String value, int max, String label) {
         String cleaned = optional(value, max, label);
         if (cleaned.isEmpty()) throw new IllegalArgumentException(label + " is required.");
@@ -105,23 +167,14 @@ public class CurriculumService {
         return cleaned;
     }
 
-    private void saveCatalogTopics(Subject subject, Set<String> selected) {
-        TOPIC_CATALOG.stream().filter(selected::contains)
-                .forEach(name -> saveTopic(subject, name, "", Difficulty.BEGINNER));
-    }
-
     private void saveTopic(Subject subject, String name, String description, Difficulty difficulty) {
-        if (topics.existsBySubjectIdAndNameIgnoreCase(subject.getId(), name)) return;
         Topic topic = new Topic();
         topic.setSubject(subject);
         topic.setName(name);
         topic.setDescription(description);
         topic.setDifficulty(difficulty);
+        subject.getTopics().add(topic);
         topics.save(topic);
-    }
-
-    private void checkCatalog(Set<String> selected) {
-        if (!TOPIC_CATALOG.containsAll(selected)) throw new IllegalArgumentException("Choose topics from the catalog.");
     }
 
     private void saveUploads(Subject subject, List<MultipartFile> uploads) {
