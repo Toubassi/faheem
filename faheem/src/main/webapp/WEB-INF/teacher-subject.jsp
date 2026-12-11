@@ -34,13 +34,8 @@
                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                     <div class="field"><label for="topic-name">Topic name</label><input id="topic-name" name="topicName" required maxlength="100" value="<c:out value='${topicName}'/>"></div>
                     <details <c:if test="${not empty topicName}">open</c:if>>
-                        <summary>Description and difficulty (optional)</summary>
+                        <summary>Description (optional)</summary>
                         <div class="field"><label for="topic-description">Description</label><textarea id="topic-description" name="description" maxlength="500" rows="3"><c:out value="${topicDescription}"/></textarea></div>
-                        <div class="field"><label for="difficulty">Difficulty</label><select id="difficulty" name="difficulty">
-                            <option value="BEGINNER">Beginner</option>
-                            <option value="INTERMEDIATE" ${topicDifficulty eq 'INTERMEDIATE' ? 'selected' : ''}>Intermediate</option>
-                            <option value="ADVANCED" ${topicDifficulty eq 'ADVANCED' ? 'selected' : ''}>Advanced</option>
-                        </select></div>
                     </details>
                     <div><button class="button" type="submit">Add topic</button></div>
                 </form>
@@ -49,7 +44,6 @@
                 <h2 id="existing-topics-heading">Topics in <c:out value="${subject.name}"/></h2>
                 <ul class="classroom-list"><c:forEach var="topic" items="${topics}"><li>
                     <strong><c:out value="${topic.name}"/></strong>
-                    <span class="panel-note"><c:out value="${topic.difficulty}"/></span>
                     <c:if test="${not empty topic.description}"><p class="panel-note"><c:out value="${topic.description}"/></p></c:if>
                     <c:set var="editing" value="${editingTopicId eq topic.id}"/>
                     <div class="topic-row-actions">
@@ -63,11 +57,6 @@
                                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                                 <div class="field"><label>Topic name<input name="topicName" required maxlength="100" value="<c:out value='${editing ? editTopicName : topic.name}'/>"></label></div>
                                 <div class="field"><label>Description<textarea name="description" maxlength="500" rows="2"><c:out value="${editing ? editTopicDescription : topic.description}"/></textarea></label></div>
-                                <div class="field"><label>Difficulty<select name="difficulty">
-                                    <c:forTokens var="level" items="BEGINNER,INTERMEDIATE,ADVANCED" delims=",">
-                                        <option value="${level}" ${(editing ? editTopicDifficulty : topic.difficulty) eq level ? 'selected' : ''}><c:out value="${level}"/></option>
-                                    </c:forTokens>
-                                </select></label></div>
                                 <div><button class="button" type="submit">Save topic</button></div>
                             </form>
                         </details>

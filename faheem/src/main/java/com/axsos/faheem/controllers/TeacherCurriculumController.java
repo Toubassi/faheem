@@ -75,7 +75,6 @@ public class TeacherCurriculumController {
             redirect.addFlashAttribute("error", exception.getMessage());
             redirect.addFlashAttribute("topicName", topicName);
             redirect.addFlashAttribute("topicDescription", description);
-            redirect.addFlashAttribute("topicDifficulty", difficulty.name());
         }
         return "redirect:/teacher/subjects/" + id + "#subject-topics";
     }
@@ -95,16 +94,15 @@ public class TeacherCurriculumController {
     @PostMapping("/{id}/topics/{topicId}/edit")
     public String editTopic(@PathVariable Long id, @PathVariable Long topicId, Principal principal,
             @RequestParam String topicName, @RequestParam(defaultValue = "") String description,
-            @RequestParam Difficulty difficulty, RedirectAttributes redirect) {
+            RedirectAttributes redirect) {
         try {
-            curriculum.editTopic(teacherId(principal), id, topicId, topicName, description, difficulty);
+            curriculum.editTopic(teacherId(principal), id, topicId, topicName, description);
             redirect.addFlashAttribute("status", "Topic updated.");
         } catch (IllegalArgumentException exception) {
             redirect.addFlashAttribute("error", exception.getMessage());
             redirect.addFlashAttribute("editingTopicId", topicId);
             redirect.addFlashAttribute("editTopicName", topicName);
             redirect.addFlashAttribute("editTopicDescription", description);
-            redirect.addFlashAttribute("editTopicDifficulty", difficulty);
         }
         return "redirect:/teacher/subjects/" + id + "#subject-topics";
     }

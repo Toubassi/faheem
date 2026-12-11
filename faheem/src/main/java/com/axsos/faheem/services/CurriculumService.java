@@ -95,8 +95,7 @@ public class CurriculumService {
     }
 
     @Transactional
-    public void editTopic(Long teacherId, Long subjectId, Long topicId, String name, String description,
-            Difficulty difficulty) {
+    public void editTopic(Long teacherId, Long subjectId, Long topicId, String name, String description) {
         teachers.findLockedById(teacherId).orElseThrow();
         ownedSubject(teacherId, subjectId);
         Topic topic = topicInSubject(subjectId, topicId);
@@ -106,7 +105,6 @@ public class CurriculumService {
         }
         topic.setName(cleaned);
         topic.setDescription(optional(description, 500, "Description"));
-        topic.setDifficulty(difficulty);
     }
 
     @Transactional
