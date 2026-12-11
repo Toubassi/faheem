@@ -7,6 +7,7 @@ import java.util.stream.IntStream;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.http.HttpStatus;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,6 +20,7 @@ import com.axsos.faheem.repositories.TopicRepository;
 import com.axsos.faheem.services.CurriculumService;
 import com.axsos.faheem.services.GeminiClient;
 import com.axsos.faheem.services.TeacherAssessmentService;
+import com.axsos.faheem.services.TeacherAssessmentService.AnswerChoices;
 import com.axsos.faheem.services.TeacherAssessmentService.DraftQuestion;
 import com.axsos.faheem.services.AssessmentSitting;
 
@@ -52,8 +54,15 @@ public class TeacherAssessmentController {
     }
 
     @GetMapping("/subject/{subjectId}")
-    public String forms(@PathVariable Long subjectId, Principal principal, Model model) {
-        return show(subjectId, teacherId(principal), model);
+    public String forms(@PathVariable Long subjectId, @RequestParam(required = false) Long topicId,
+            Principal principal, Model model) {
+        String view = show(subjectId, teacherId(principal), model);
+        if (topicId != null) {
+            topics.findByIdAndSubjectId(topicId, subjectId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Topic not found."));
+            model.addAttribute("selectedTopicId", topicId);
+        }
+        return view;
     }
 
     @PostMapping("/subject/{subjectId}/manual")

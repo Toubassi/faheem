@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.axsos.faheem.models.CurriculumFile;
 import com.axsos.faheem.models.Subject;
 import com.axsos.faheem.models.Topic;
+import com.axsos.faheem.repositories.AssessmentRepository;
 import com.axsos.faheem.repositories.CurriculumFileRepository;
 import com.axsos.faheem.repositories.SubjectRepository;
 import com.axsos.faheem.repositories.TeacherRepository;
@@ -28,13 +29,15 @@ public class CurriculumService {
     private final TeacherRepository teachers;
     private final TopicRepository topics;
     private final CurriculumFileRepository files;
+    private final AssessmentRepository assessments;
 
     public CurriculumService(SubjectRepository subjects, TeacherRepository teachers, TopicRepository topics,
-            CurriculumFileRepository files) {
+            CurriculumFileRepository files, AssessmentRepository assessments) {
         this.subjects = subjects;
         this.teachers = teachers;
         this.topics = topics;
         this.files = files;
+        this.assessments = assessments;
     }
 
     @Transactional
@@ -47,9 +50,14 @@ public class CurriculumService {
                 .anyMatch(subject -> subject.getName().equalsIgnoreCase(subjectName))) {
             throw new IllegalArgumentException("You already have a subject with that name.");
         }
+        return subject;
+    }
+
+    private Subject newSubject(Long teacherId, String name, String description) {
+        var teacher = teachers.findLockedById(teacherId).orElseThrow();
         Subject subject = new Subject();
-        subject.useTeacherScopedName(name);
-        subject.setDescription(description);
+        subject.useTeacherScopedName(availableName(teacherId, null, name));
+        subject.setDescription(optional(description, 500, "Description"));
         subject.setTeacher(teacher);
         subjects.save(subject);
         saveUploads(subject, uploads);
@@ -84,6 +92,38 @@ public class CurriculumService {
     public Subject ownedSubject(Long teacherId, Long subjectId) {
         return subjects.findByIdAndTeacherId(subjectId, teacherId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject not found."));
+    }
+
+    @Transactional
+    public void editTopic(Long teacherId, Long subjectId, Long topicId, String name, String description,
+            Difficulty difficulty) {
+        teachers.findLockedById(teacherId).orElseThrow();
+        ownedSubject(teacherId, subjectId);
+        Topic topic = topicInSubject(subjectId, topicId);
+        String cleaned = required(name, 100, "Topic name");
+        if (topics.existsBySubjectIdAndNameIgnoreCaseAndIdNot(subjectId, cleaned, topicId)) {
+            throw new IllegalArgumentException("This subject already has a topic with that name.");
+        }
+        topic.setName(cleaned);
+        topic.setDescription(optional(description, 500, "Description"));
+        topic.setDifficulty(difficulty);
+    }
+
+    @Transactional
+    public void deleteTopic(Long teacherId, Long subjectId, Long topicId) {
+        teachers.findLockedById(teacherId).orElseThrow();
+        Subject subject = ownedSubject(teacherId, subjectId);
+        Topic topic = topicInSubject(subjectId, topicId);
+        if (!topic.getQuestions().isEmpty()) {
+            throw new IllegalArgumentException("Topics with questions cannot be deleted.");
+        }
+        subject.getTopics().remove(topic);
+        topics.delete(topic);
+    }
+
+    private Topic topicInSubject(Long subjectId, Long topicId) {
+        return topics.findByIdAndSubjectId(topicId, subjectId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Topic not found."));
     }
 
     public static String required(String value, int max, String label) {

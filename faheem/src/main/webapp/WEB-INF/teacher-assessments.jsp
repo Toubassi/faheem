@@ -47,18 +47,18 @@
                     <div class="notice">Add at least one topic before creating a test. <a href="<c:url value='/teacher/subjects/${subject.id}'/>#subject-topics">Manage topics</a></div>
                 </c:when>
                 <c:otherwise>
-                    <div class="teacher-grid assessment-authoring">
+                    <div class="teacher-grid assessment-authoring" id="assessment-authoring">
                         <section class="panel">
-                            <h2>Generate with Gemini</h2>
+                            <h2>Generate with Faheem AI</h2>
                             <c:choose>
                                 <c:when test="${not hasCurriculum}"><p><a href="<c:url value='/teacher/subjects/${subject.id}'/>#subject-curriculum">Upload a curriculum</a> to generate questions.</p></c:when>
-                                <c:when test="${not geminiConfigured}"><p class="panel-note">Gemini is unavailable until the server has an API key.</p></c:when>
+                                <c:when test="${not geminiConfigured}"><p class="panel-note">Faheem AI is unavailable until the server has an API key.</p></c:when>
                                 <c:otherwise>
                                     <form class="stack-form" method="post" action="<c:url value='/teacher/assessments/subject/${subject.id}/generate'/>">
                                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                                         <div class="field"><label>Assessment title<input name="title" maxlength="100" required></label></div>
                                         <div class="field"><label>Topic<select name="topicId" required>
-                                            <c:forEach var="topic" items="${topics}"><option value="${topic.id}"><c:out value="${topic.name}"/></option></c:forEach>
+                                            <c:forEach var="topic" items="${topics}"><option value="${topic.id}"<c:if test="${topic.id eq selectedTopicId}"> selected</c:if>><c:out value="${topic.name}"/></option></c:forEach>
                                         </select></label></div>
                                         <p class="panel-note">Generates ten questions with one minute per question.</p>
                                         <button class="button" type="submit">Generate draft</button>
@@ -73,7 +73,7 @@
                                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                                 <div class="field"><label>Assessment title<input name="title" maxlength="100" required value="<c:out value='${manualTitle}'/>"></label></div>
                                 <div class="field"><label>Topic<select name="topicId" required>
-                                    <c:forEach var="topic" items="${topics}"><option value="${topic.id}"<c:if test="${topic.id eq manualTopicId}"> selected</c:if>><c:out value="${topic.name}"/></option></c:forEach>
+                                    <c:forEach var="topic" items="${topics}"><option value="${topic.id}"<c:if test="${topic.id eq (empty manualTopicId ? selectedTopicId : manualTopicId)}"> selected</c:if>><c:out value="${topic.name}"/></option></c:forEach>
                                 </select></label></div>
                                 <div id="manual-questions">
                                     <c:forEach var="row" items="${manualRows}" varStatus="step">

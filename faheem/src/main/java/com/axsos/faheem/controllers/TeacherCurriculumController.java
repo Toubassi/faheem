@@ -3,6 +3,7 @@ package com.axsos.faheem.controllers;
 import java.security.Principal;
 import java.util.List;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -72,6 +73,78 @@ public class TeacherCurriculumController {
             redirect.addFlashAttribute("status", "Topic added.");
         } catch (IllegalArgumentException exception) {
             redirect.addFlashAttribute("error", exception.getMessage());
+            redirect.addFlashAttribute("topicName", topicName);
+            redirect.addFlashAttribute("topicDescription", description);
+            redirect.addFlashAttribute("topicDifficulty", difficulty.name());
+        }
+        return "redirect:/teacher/subjects/" + id + "#subject-topics";
+    }
+
+    @PostMapping("/reuse")
+    public String reuse(Principal principal, @RequestParam Long sourceId, RedirectAttributes redirect) {
+        try {
+            var subject = curriculum.reuse(teacherId(principal), sourceId);
+            redirect.addFlashAttribute("status", "Subject added to your subjects.");
+            return "redirect:/teacher/subjects/" + subject.getId() + "#subject-topics";
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("error", exception.getMessage());
+            return "redirect:/teacher/subjects";
+        }
+    }
+
+    @PostMapping("/{id}/topics/{topicId}/edit")
+    public String editTopic(@PathVariable Long id, @PathVariable Long topicId, Principal principal,
+            @RequestParam String topicName, @RequestParam(defaultValue = "") String description,
+            @RequestParam Difficulty difficulty, RedirectAttributes redirect) {
+        try {
+            curriculum.editTopic(teacherId(principal), id, topicId, topicName, description, difficulty);
+            redirect.addFlashAttribute("status", "Topic updated.");
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("error", exception.getMessage());
+            redirect.addFlashAttribute("editingTopicId", topicId);
+            redirect.addFlashAttribute("editTopicName", topicName);
+            redirect.addFlashAttribute("editTopicDescription", description);
+            redirect.addFlashAttribute("editTopicDifficulty", difficulty);
+        }
+        return "redirect:/teacher/subjects/" + id + "#subject-topics";
+    }
+
+    @PostMapping("/{id}/topics/{topicId}/delete")
+    public String deleteTopic(@PathVariable Long id, @PathVariable Long topicId, Principal principal,
+            RedirectAttributes redirect) {
+        try {
+            curriculum.deleteTopic(teacherId(principal), id, topicId);
+            redirect.addFlashAttribute("status", "Topic deleted.");
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("error", exception.getMessage());
+        } catch (DataIntegrityViolationException exception) {
+            redirect.addFlashAttribute("error", "This topic is linked to student work and cannot be deleted.");
+        }
+        return "redirect:/teacher/subjects/" + id + "#subject-topics";
+    }
+
+    @PostMapping("/{id}/edit")
+    public String edit(@PathVariable Long id, Principal principal, @RequestParam String name,
+            @RequestParam(defaultValue = "") String description, RedirectAttributes redirect) {
+        try {
+            curriculum.edit(teacherId(principal), id, name, description);
+            redirect.addFlashAttribute("status", "Subject updated.");
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("error", exception.getMessage());
+        }
+        return "redirect:/teacher/subjects/" + id;
+    }
+
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable Long id, Principal principal, RedirectAttributes redirect) {
+        try {
+            curriculum.delete(teacherId(principal), id);
+            redirect.addFlashAttribute("status", "Subject deleted.");
+            return "redirect:/teacher/subjects";
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("error", exception.getMessage());
+        } catch (DataIntegrityViolationException exception) {
+            redirect.addFlashAttribute("error", "This subject is still linked to student work and cannot be deleted.");
         }
         return "redirect:/teacher/subjects/" + id;
     }

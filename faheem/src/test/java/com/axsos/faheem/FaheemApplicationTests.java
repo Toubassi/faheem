@@ -127,6 +127,51 @@ class FaheemApplicationTests {
 	}
 
 	@Test
+	@Transactional
+	void teacherCanManageTopicsAndReuseAnotherTeachersSubjectIndependently() {
+		var owner = teachers.findByEmail("teacher@faheem.test").orElseThrow();
+		var other = students.findByUsername("omar").orElseThrow().getTeachers().getFirst();
+		var upload = new MockMultipartFile("curriculumFiles", "book.pdf", "application/pdf", "%PDF- test".getBytes(US_ASCII));
+		var subject = curriculum.create(owner.getId(), "Sample subject", "Private description", List.of(upload));
+		Long id = subject.getId();
+		assertTrue(topics.findBySubjectIdOrderByIdAsc(id).isEmpty());
+		curriculum.addTopic(owner.getId(), id, "First topic", "Private notes", Difficulty.BEGINNER);
+		assertThrows(IllegalArgumentException.class,
+				() -> curriculum.addTopic(owner.getId(), id, "first topic", "", Difficulty.BEGINNER));
+		assertThrows(ResponseStatusException.class, () -> curriculum.edit(other.getId(), id, "Forbidden", ""));
+		assertThrows(ResponseStatusException.class, () -> curriculum.delete(other.getId(), id));
+
+		var copy = curriculum.reuse(other.getId(), id);
+		assertEquals("Sample subject", copy.getName());
+		assertEquals("First topic", topics.findBySubjectIdOrderByIdAsc(copy.getId()).getFirst().getName());
+		Long copiedTopicId = topics.findBySubjectIdOrderByIdAsc(copy.getId()).getFirst().getId();
+		assertThrows(ResponseStatusException.class,
+				() -> curriculum.deleteTopic(owner.getId(), id, copiedTopicId));
+		curriculum.editTopic(other.getId(), copy.getId(), copiedTopicId, "Edited topic", "", Difficulty.INTERMEDIATE);
+		assertEquals("Edited topic", topics.findById(copiedTopicId).orElseThrow().getName());
+		curriculum.addTopic(other.getId(), copy.getId(), "Temporary topic", "", Difficulty.BEGINNER);
+		Long temporaryId = topics.findBySubjectIdOrderByIdAsc(copy.getId()).getLast().getId();
+		curriculum.deleteTopic(other.getId(), copy.getId(), temporaryId);
+		assertTrue(topics.findById(temporaryId).isEmpty());
+		assertEquals("", topics.findBySubjectIdOrderByIdAsc(copy.getId()).getFirst().getDescription());
+		assertEquals(0L, curriculumFiles.countBySubjectId(copy.getId()));
+		assertThrows(IllegalArgumentException.class, () -> curriculum.reuse(other.getId(), id));
+		curriculum.edit(other.getId(), copy.getId(), "New name", "New description");
+		assertEquals("New name", curriculum.ownedSubject(other.getId(), copy.getId()).getName());
+		assertEquals("Sample subject", curriculum.ownedSubject(owner.getId(), id).getName());
+
+		var student = students.findByUsername("lina").orElseThrow();
+		assertThrows(IllegalArgumentException.class,
+				() -> curriculum.delete(owner.getId(), student.getAssignedSubjects().getFirst().getId()));
+		curriculum.delete(owner.getId(), id);
+		entities.flush();
+		entities.clear();
+		assertThrows(ResponseStatusException.class, () -> curriculum.ownedSubject(owner.getId(), id));
+		assertEquals(0L, curriculumFiles.countBySubjectId(id));
+		assertEquals(1, topics.findBySubjectIdOrderByIdAsc(copy.getId()).size());
+	}
+
+	@Test
 	void protectedRequestsWithoutAnAuthenticatedSessionGoToSignIn() throws Exception {
 		var mvc = MockMvcBuilders.webAppContextSetup(webContext).addFilters(securityFilters).build();
 		mvc.perform(get("/teacher/dashboard"))
@@ -300,7 +345,8 @@ class FaheemApplicationTests {
 		var topic = topics.findBySubjectIdOrderByIdAsc(subject.getId()).getFirst();
 		var auth = UsernamePasswordAuthenticationToken.unauthenticated(subject.getTeacher().getEmail(), null);
 		var initial = new ExtendedModelMap();
-		assertEquals("teacher-assessments", teacherAssessments.forms(subject.getId(), auth, initial));
+		assertEquals("teacher-assessments", teacherAssessments.forms(subject.getId(), topic.getId(), auth, initial));
+		assertEquals(topic.getId(), initial.get("selectedTopicId"));
 		assertEquals(1, ((List<?>) initial.get("manualRows")).size());
 		assertEquals(10, initial.get("questionLimit"));
 

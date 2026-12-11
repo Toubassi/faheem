@@ -171,5 +171,16 @@ public class TeacherAssessmentService {
         question.setExplanation(row.explanation());
     }
 
+    private void applyAnswers(Question question, AnswerChoices answers) {
+        question.setOptionA(answers.a());
+        question.setOptionB(answers.b());
+        question.setOptionC(answers.c());
+        question.setOptionD(answers.d());
+        question.setCorrectAnswer(answers.correct());
+        question.setExplanation(answers.explanation());
+    }
+
+    public record AnswerChoices(String a, String b, String c, String d, String correct, String explanation) {}
+
     public record DraftQuestion(String question, String a, String b, String c, String d, String correct, String explanation) {}
 }

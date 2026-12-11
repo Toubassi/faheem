@@ -11,6 +11,7 @@ import com.axsos.faheem.models.Assessment;
 import jakarta.persistence.LockModeType;
 
 public interface AssessmentRepository extends CrudRepository<Assessment, Long> {
+    boolean existsBySubjectId(Long subjectId);
     List<Assessment> findBySubjectIdOrderByIdDesc(Long subjectId);
     @EntityGraph(attributePaths = "subject")
     List<Assessment> findBySubjectTeacherIdAndPublishedFalseOrderByIdDesc(Long teacherId);

@@ -31,6 +31,15 @@ public interface SubjectRepository extends CrudRepository<Subject, Long> {
 	@Query("select subject from Subject subject where subject.teacher.id = :teacherId order by lower(coalesce(subject.displayName, subject.name)), subject.id")
 	List<Subject> findByTeacherIdOrderByNameAsc(Long teacherId);
 
+	@Query("""
+			select subject from Subject subject
+			where subject.teacher.id <> :teacherId
+			  and not exists (select 1 from Subject own where own.teacher.id = :teacherId
+			      and lower(coalesce(own.displayName, own.name)) = lower(coalesce(subject.displayName, subject.name)))
+			order by lower(coalesce(subject.displayName, subject.name)), subject.id
+			""")
+	List<Subject> findAvailableForTeacher(Long teacherId);
+
 	Optional<Subject> findByIdAndTeacherId(Long id, Long teacherId);
 	Optional<Subject> findDistinctByIdAndStudentsId(Long id, Long studentId);
 }
