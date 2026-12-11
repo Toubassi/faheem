@@ -156,12 +156,14 @@ public class TeacherStudentController {
 	@PostMapping("/{id}/roster/remove")
 	public String removeFromRoster(@PathVariable Long id, Authentication authentication,
 			@RequestParam(defaultValue = "false") boolean fromDashboard, @RequestParam(required = false) String search,
-			@RequestParam(required = false) Long subjectId, RedirectAttributes redirect) {
+			@RequestParam(required = false) Long subjectId, @RequestParam(defaultValue = "false") boolean leastFirst,
+			RedirectAttributes redirect) {
 		studentService.removeTeacher(id, currentTeacher(authentication).getId());
 		redirect.addFlashAttribute("status", "Student removed from My students.");
 		if (fromDashboard) {
 			if (search != null && !search.isBlank()) redirect.addAttribute("search", search);
 			if (subjectId != null) redirect.addAttribute("subjectId", subjectId);
+			redirect.addAttribute("leastFirst", leastFirst);
 			return "redirect:/teacher/dashboard#my-students";
 		}
 		return "redirect:/teacher/students#my-students";

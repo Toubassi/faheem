@@ -8,9 +8,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -24,7 +22,7 @@ import tools.jackson.databind.JsonNode;
 @Service
 public class OpenTriviaService {
     private final RestClient client;
-    private final Map<Integer, ArrayDeque<PracticeQuestion>> batches = new HashMap<>();
+    private final ArrayDeque<TriviaQuestion> batch = new ArrayDeque<>();
     private Instant nextRequest = Instant.EPOCH;
 
     public OpenTriviaService(@Value("${faheem.opentdb.base-url}") String baseUrl) {
@@ -33,20 +31,19 @@ public class OpenTriviaService {
         client = RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
     }
 
-    public synchronized Optional<PracticeQuestion> next(int category) {
-        var batch = batches.computeIfAbsent(category, ignored -> new ArrayDeque<>());
+    public synchronized Optional<TriviaQuestion> next() {
         if (batch.isEmpty() && !Instant.now().isBefore(nextRequest)) {
             nextRequest = Instant.now().plusSeconds(5);
-            fetch(category, batch);
+            fetch();
         }
         return Optional.ofNullable(batch.pollFirst());
     }
 
-    private void fetch(int category, ArrayDeque<PracticeQuestion> batch) {
+    private void fetch() {
         JsonNode data;
         try {
             data = client.get().uri(uri -> uri.path("/api.php").queryParam("amount", 10)
-                    .queryParam("category", category).queryParam("type", "multiple")
+                    .queryParam("type", "multiple")
                     .queryParam("encode", "base64").build()).retrieve().body(JsonNode.class);
         } catch (RestClientException exception) {
             return;
@@ -54,14 +51,16 @@ public class OpenTriviaService {
         if (data == null || data.path("response_code").asInt(-1) != 0) return;
         for (JsonNode row : data.path("results")) {
             try {
-                String correct = decoded(row, "correct_answer");
+                String prompt = decoded(row, "question").strip();
+                String correct = decoded(row, "correct_answer").strip();
                 List<String> choices = new ArrayList<>();
-                for (JsonNode choice : row.path("incorrect_answers")) choices.add(decode(choice.asText()));
+                for (JsonNode choice : row.path("incorrect_answers")) choices.add(decode(choice.asText()).strip());
                 choices.add(correct);
-                if (choices.size() != 4 || choices.stream().distinct().count() != 4) continue;
+                if (prompt.isEmpty() || prompt.length() > 2000 || choices.size() != 4
+                        || choices.stream().anyMatch(choice -> choice.isEmpty() || choice.length() > 1000)
+                        || choices.stream().distinct().count() != 4) continue;
                 Collections.shuffle(choices);
-                batch.add(new PracticeQuestion(decoded(row, "question"), choices, choices.indexOf(correct),
-                        decoded(row, "category"), null));
+                batch.add(new TriviaQuestion(prompt, List.copyOf(choices), choices.indexOf(correct)));
             } catch (IllegalArgumentException exception) {
                 // Skip an individual malformed question without losing the rest of the batch.
             }
@@ -76,11 +75,5 @@ public class OpenTriviaService {
         return new String(Base64.getDecoder().decode(value), StandardCharsets.UTF_8);
     }
 
-    // An unverified trivia category earns XP but does not change a specific topic's mastery.
-    public record PracticeQuestion(String text, List<String> choices, int correctIndex, String category,
-            String explanation, boolean topicAligned) implements java.io.Serializable {
-        public PracticeQuestion(String text, List<String> choices, int correctIndex, String category, String explanation) {
-            this(text, choices, correctIndex, category, explanation, category == null);
-        }
-    }
+    public record TriviaQuestion(String prompt, List<String> choices, int correctIndex) {}
 }

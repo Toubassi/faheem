@@ -1,6 +1,7 @@
 package com.axsos.faheem.repositories;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -79,7 +80,10 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 	@Query("""
 			select student.id as id, student.firstName as firstName, student.lastName as lastName,
 			       student.username as username, attempt.score as score, attempt.completedAt as completedAt,
-			       coalesce(resultSubject.displayName, resultSubject.name) as subjectName
+			       coalesce(resultSubject.displayName, resultSubject.name) as subjectName,
+			       student.totalXp as totalXp,
+			       (select count(practice) from PracticeActivity practice where practice.student = student)
+			       + (select count(exam) from QuizAttempt exam where exam.student = student) as activityCount
 			from Student student
 			join student.teachers teacher
 			left join QuizAttempt attempt on attempt.student = student
@@ -115,6 +119,13 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select student from Student student where student.id = :id")
 	Optional<Student> findLockedById(@Param("id") Long id);
+
+	@Query("""
+			select day from Student student join student.challengeDays day where student.id = :studentId
+			union select student.dailyChallengeDate from Student student
+			where student.id = :studentId and student.dailyChallengeDate is not null
+			""")
+	List<LocalDate> challengeDates(Long studentId);
 
 	@Query("""
 			select subject.id as subjectId, coalesce(subject.displayName, subject.name) as subjectName, topic.name as name,
@@ -161,6 +172,8 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 		Integer getScore();
 		LocalDateTime getCompletedAt();
 		String getSubjectName();
+		int getTotalXp();
+		long getActivityCount();
 	}
 
 	interface TopRosterStudent {

@@ -47,7 +47,6 @@
                     <input id="book" type="file" name="curriculumFiles" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple required aria-describedby="file-hint">
                     <p class="panel-note" id="file-hint">Upload the book or page images for this subject. PDF, JPEG, PNG, or WebP. Up to 10 files and 20 MB total. Faheem sends these files to Gemini when you generate an assessment.</p>
                 </div>
-                <%@ include file="teacher-topic-choices.jspf" %>
                 <button class="button" type="submit">Create subject</button>
             </form>
         </section>

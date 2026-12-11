@@ -22,13 +22,12 @@
 .subject-directory h3 { font-size: 1rem; }
 .subject-directory li:last-child { padding-bottom: 0; }
 .subject-header-actions { margin-top: .85rem; }
-.dashboard-roster-search { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 13rem) auto; align-items: end; gap: .65rem; margin-top: .85rem; }
+.dashboard-roster-search { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 13rem)) auto; align-items: end; gap: .65rem; margin-top: .85rem; }
 .dashboard-roster-search .field { min-width: 0; }
 .dashboard-roster-search > a { grid-column: 1 / -1; justify-self: start; }
 .roster-actions { align-items: center; }
 .student-table .roster-actions .button { min-height: 2.25rem; padding: .3rem .55rem; font-size: .8rem; }
 #my-students, #add-student, #create-subject, #subject-topics, #subject-curriculum { scroll-margin-top: 6rem; }
-.catalog { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
 .field select, .field textarea { width: 100%; min-height: 2.75rem; padding: .45rem .8rem; border: var(--border-w) solid var(--line); border-radius: var(--radius-sm); background: var(--paper); color: var(--ink); font: inherit; }
 .field textarea { resize: vertical; }
 .field :is(select, textarea):focus { border-color: var(--brand); }

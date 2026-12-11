@@ -53,6 +53,7 @@
                 const xpThisLevel = current.totalXp % 100;
                 document.querySelector(".student-account .xp-badge").textContent = `${current.totalXp} XP`;
                 document.querySelector(".student-account .level-badge").textContent = `Level ${current.level}`;
+                document.querySelector(".student-account .streak-badge").textContent = `${current.streak}-day streak`;
                 document.querySelector('label[for="level-progress"]').textContent = `Progress to level ${current.level + 1}`;
                 document.querySelector("#xp-this-level").textContent = `${xpThisLevel} / 100 XP`;
                 progress.value = xpThisLevel;

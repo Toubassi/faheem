@@ -13,12 +13,30 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 
 import com.axsos.faheem.services.GeminiClient;
+import com.axsos.faheem.services.AiText;
 import com.sun.net.httpserver.HttpServer;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 class GeminiClientTest {
+    @Test
+    void displaysWorkedExamplesWithoutMarkdownOrLatexDelimiters() {
+        assertEquals("""
+                Step 1: Identify what you know.
+                • Frequency (f) = 500 Hz
+                • Wavelength (λ) = 0.68 m
+                • v = 500 × 0.68
+                """.strip(), AiText.readable("""
+                **Step 1: Identify what you know.**
+                *   Frequency ($f$) = 500 Hz
+                *   Wavelength ($\\lambda$) = 0.68 m
+                *   $v = 500 \\times 0.68$
+                """));
+        assertEquals("Costs $5 or $10. Formula: (a + b)/(c).", AiText.readable(
+                "Costs $5 or $10. Formula: $\\frac{a + b}{c}$."));
+    }
+
     @Test
     void retriesOnceAfterGeminiReturns503() throws Exception {
         var requests = new AtomicInteger();

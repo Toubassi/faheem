@@ -53,15 +53,13 @@
                 <c:if test="${empty topics}"><p class="panel-note">Add topics to create a learning path or assessment.</p></c:if>
             </section>
         </div>
-        <section class="panel">
-            <h2>Add topics</h2>
+        <section class="panel" id="add-topic">
+            <h2>Add a topic to <c:out value="${subject.name}"/></h2>
             <form class="stack-form" method="post" action="<c:url value='/teacher/subjects/${subject.id}/topics'/>">
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
-                <%@ include file="teacher-topic-choices.jspf" %>
-                <div class="field"><label for="topic-name">Or add a custom topic</label><input id="topic-name" name="topicName" maxlength="100"></div>
-                <div class="field"><label for="description">Custom topic description</label><textarea id="description" name="description" maxlength="500" rows="3"></textarea></div>
-                <div class="field"><label for="difficulty">Custom topic difficulty</label><select id="difficulty" name="difficulty"><option>BEGINNER</option><option>INTERMEDIATE</option><option>ADVANCED</option></select></div>
-                <button class="button" type="submit">Save topics</button>
+                <div class="field"><label for="topic-name">Topic name</label><input id="topic-name" name="topicName" required maxlength="100"></div>
+                <div class="field"><label for="description">Topic description (optional)</label><textarea id="description" name="description" maxlength="500" rows="3"></textarea></div>
+                <button class="button" type="submit">Add topic</button>
             </form>
         </section>
     </div>

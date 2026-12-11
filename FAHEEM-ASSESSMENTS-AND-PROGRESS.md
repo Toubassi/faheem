@@ -3,16 +3,15 @@
 ## Curriculum practice
 
 - `CurriculumMaterials` reads the selected subject's PDF and image uploads and encodes them as native Gemini inline data. Both `LearningPathService` and `TeacherAssessmentService` use it.
-- `LearningPathService` looks up the Open Trivia DB category using only the subject name. Mathematics uses category 19. Topic names cannot switch a subject to another category.
-- When a teacher has uploaded a curriculum, Gemini checks the candidate trivia question and its answer against the file and selected topic. It can reuse a supported candidate, write a practice question from the file, or report that the file lacks relevant material. The app checks that a generated question includes four distinct choices and a valid answer.
-- Older subjects without an uploaded file can still use subject-category trivia or their existing topic-specific question bank. Published assessments and unpublished drafts are kept out of the practice question bank.
-- `PracticeController` retains each correct answer in the server session, then consumes the question token on submission so duplicate requests cannot award points twice.
+- `LearningPathService` generates up to ten distinct questions from the selected topic's uploaded curriculum. If a subject has no uploads, it uses the topic's practice bank or teacher-authored topic notes. The app checks for four distinct choices and one valid answer. A source with limited material may return a shorter set.
+- `PracticeController` stores the current set and its answer keys in the student's session. Each answer advances the token, so submitting twice cannot award points twice. Checking an answer and opening the next question replace the practice panel via AJAX. A completed set requires an explicit restart.
 
 ## Timed assessments
 
-- `TeacherAssessmentController`, `TeacherAssessmentService`, and the teacher authoring page require ten distinct prompts for a new assessment. The existing publishing step still controls when AI drafts become available to students.
+- `TeacherAssessmentController` and `TeacherAssessmentService` require ten distinct prompts for a new assessment. Teachers can correct the prompt, choices, answer key, and explanation on each AI draft. **Save draft** keeps it private. Publishing requires explicit confirmation and saves the edits with the publication status.
 - `AssessmentController` checks the student's subject assignment, then chooses ten distinct questions. It starts with the selected published assessment and fills older, shorter assessments from the same subject's published bank. The assessment page receives one question at a time.
 - `AssessmentSitting` records each question's deadline and the current answer index on the server. Each question has 60 seconds. Reloading preserves the current question and deadline. An expired question counts as unanswered, even if a late request includes an answer.
+- After the student opens a sitting, `timed-assessment.js` submits answers as JSON and updates the current question, expired warning, or final score in place. The response contains the visible question only. The detailed results link opens the saved result page.
 - `timed-assessment.js` shows the countdown and reports pointer exit, loss of window focus, tab changes, and 30 seconds of inactivity. Pointer movement, keyboard input, and touch count as activity. The server grants a 10-second warning. Returning in time clears the warning and leaves the question deadline in place. If the warning expires, the attempt ends without a score or XP.
 - A retry leaves out the prompts from the abandoned attempt. Publish two sets of ten distinct questions to guarantee an immediate fresh retry for a subject.
 - `AssessmentSubmissionService` grades the completed sitting, saves the score and topic progress, and awards XP in one transaction. The submission token protects against duplicate grading.
@@ -20,8 +19,9 @@
 ## XP, levels, streaks, and progress
 
 - Assessments and practice give 5 XP per correct answer. The student's level increases each time the total crosses a 100 XP boundary.
-- `StudentActivityService` records practice activity and combines its dates with completed assessment dates. A streak counts consecutive local calendar days with activity. A streak ending yesterday is still displayed until today passes.
-- Assessment and curriculum-aligned practice scores contribute to a topic's mastery average. General category trivia can award XP and count toward the streak. It contributes to topic mastery only when checked against that topic's uploaded material.
+- `StudentActivityService` combines distinct dates from completed practice, assessments, and daily challenge answers. The streak uses the classroom time zone and remains active through the day after the last activity.
+- Assessment and practice scores contribute to topic mastery. The daily challenge awards 10 XP for a correct first answer and has its own activity dates.
+- `DailyChallengeService` persists one Open Trivia DB question per classroom date. The dashboard requests the new question at midnight and retries when the provider is unavailable. A student row lock protects the answer and XP from duplicate submissions.
 - The dashboard shows curriculum progress as the percentage of assigned topics with a recorded result. Mastery measures accuracy. School-year charts show monthly averages of completed assessment scores by subject.
 
 ## Navigation and teacher access
@@ -29,6 +29,9 @@
 - Existing JSP files stay in `faheem/src/main/webapp/WEB-INF`. Student pages use `student-classroom-nav.jspf` and teacher pages use `teacher-classroom-nav.jspf`. The left side holds the logo and page links. Sign out and the available student metrics appear on the right.
 - `StudentNavigationConfig` loads the current XP, level, and streak after the controller finishes rendering the page model, so grading results are reflected immediately.
 - Teachers open **View dashboard** next to a student or from the student's details page. `StudentDashboardController` checks roster ownership on the server and renders the student's progress in a read-only view.
+- **My students** shows ranks from lowest XP first by default. Completed practice and assessments break ties. A teacher can switch the order to **Name**.
+- The **Learning path** action lets a teacher number topics for a roster student in a subject the teacher owns and the student is assigned. Students see their teacher-assigned paths and can mark their own steps complete. Older self-created paths stay stored.
+- Teachers enter their own topic names after creating a subject. The creation form opens the topic editor for that subject.
 
 ## Gemini setup
 
@@ -37,13 +40,19 @@
 3. Apply the changes, stop the current Faheem run, and start it again. Open the AI Tutor and send a short message to check the connection.
 
 - `GeminiClient` sends tutor chat, curriculum practice, assessment generation, and feedback to Google's native API using the fixed `gemini-3.5-flash-lite` model.
-- Tutor requests include the selected subject and topic and recent conversation turns. Assessment and curriculum practice requests ask Gemini for JSON, which the services validate before use.
-- `TutorTurn` stores full replies in a `LONGTEXT` column. At startup, `MySqlStorageMigration` widens existing MySQL reply columns in place while preserving chat history.
+- Tutor requests include the selected subject and topic and recent conversation turns. The AJAX reply appears with the student's message in the chat history. Assessment and curriculum practice requests ask Gemini for JSON, which the services validate before use.
+- `AiText` asks for readable plain text and converts common Markdown and LaTeX syntax in tutor replies, feedback, and generated assessment or practice text. For example, `v = f × λ` displays as ordinary text.
+- `TutorTurn` stores replies in a `LONGTEXT` column.
 - When Gemini returns HTTP 503, `GeminiClient` makes one retry after a short delay. If Google sends a `Retry-After` header or the retry also fails, the tutor keeps the draft and displays the availability message. [Gemini troubleshooting guide](https://aistudio.google.com/docs/troubleshooting#retry-strategy)
 - Previously generated questions and feedback remain readable. Newly generated records use the Gemini source label.
 - If Faheem reports a quota or rate limit, check the Gemini project in [Google AI Studio](https://aistudio.google.com/rate-limit).
 
 ## Requirements that still depend on setup
 
-- Subjects need an uploaded PDF or image set for curriculum-grounded practice. A retry after an expired warning requires ten published questions that were absent from the abandoned sitting.
+- Gemini-backed practice needs material uploaded to the subject or teacher-authored notes for the topic, and a working Gemini key. A retry after an assessment warning expires requires ten published questions that were absent from the abandoned sitting.
+- The question, topic, and learning path item forms and models no longer use difficulty. `LegacySchemaMigration` makes earlier MySQL columns nullable so new inserts work and earlier column values are preserved.
 - Browsers report pointer and visibility events. A regular web app cannot physically confine the cursor or guarantee delivery of a browser event after a crash or lost network connection. The server still checks recorded warnings and question deadlines.
+
+## Data credits
+
+Daily challenge questions are provided by [Open Trivia DB](https://opentdb.com/api_config.php) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Faheem shuffles the choices.

@@ -54,14 +54,14 @@
                 <section class="panel tutor-chat">
                     <h2><c:out value="${empty topic ? 'Chat' : topic.name}"/></h2>
                     <p class="panel-note">Faheem keeps your chat history for up to 3 days.</p>
-                    <c:if test="${not geminiConfigured}"><p class="notice">Chat is unavailable until the server has an Gemini API key.</p></c:if>
+                    <c:if test="${not geminiConfigured}"><p class="notice">Chat is unavailable until the server has a Gemini API key.</p></c:if>
                     <c:choose>
                         <c:when test="${empty topic}"><p class="panel-note">Choose a subject and topic to start.</p></c:when>
                         <c:otherwise>
-                            <ol class="tutor-messages" aria-label="Chat history">
+                            <ol class="tutor-messages" aria-label="Chat history" aria-live="polite">
                                 <c:forEach var="turn" items="${history}">
-                                    <li class="chat-message chat-user"><strong>You</strong><p><c:out value="${turn.prompt}"/></p></li>
-                                    <li class="chat-message"><strong>AI Tutor</strong><p><c:out value="${turn.reply}"/></p></li>
+                                    <li class="chat-message chat-user"><strong>You</strong><p><c:out value="${turn.prompt()}"/></p></li>
+                                    <li class="chat-message"><strong>AI Tutor</strong><p><c:out value="${turn.reply()}"/></p></li>
                                 </c:forEach>
                             </ol>
                             <c:if test="${geminiConfigured}">
@@ -70,7 +70,9 @@
                                     <button class="button button-outline" type="button" data-prompt="Give me a worked example for this topic.">Show an example</button>
                                     <button class="button button-outline" type="button" data-prompt="Quiz me with one question on this topic. Give me a chance to answer first.">Quiz me</button>
                                 </div>
-                                <form id="tutor-composer" class="stack-form" method="post" action="<c:url value='/student/tutor'/>">
+                                <p id="tutor-notice" class="notice notice-error" role="alert" hidden></p>
+                                <form id="tutor-composer" class="stack-form" method="post" action="<c:url value='/student/tutor'/>"
+                                      data-message-url="<c:url value='/student/tutor/message'/>">
                                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                                     <input type="hidden" name="topicId" value="${topic.id}">
                                     <div class="field"><label for="message">Your message</label><textarea id="message" name="message" maxlength="2000" rows="3" required><c:out value="${draft}"/></textarea></div>

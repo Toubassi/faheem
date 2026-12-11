@@ -22,53 +22,9 @@
         <h1>Practice</h1>
         <p><c:out value="${subject.name}"/><c:if test="${not empty topic}"> &middot; <c:out value="${topic.name}"/></c:if></p>
     </header>
-    <section class="panel">
-        <c:choose>
-            <c:when test="${empty topic}">
-                <h2>Choose a topic</h2>
-                <ul class="classroom-list"><c:forEach var="item" items="${topics}"><li>
-                    <a href="<c:url value='/student/practice/topic/${item.id}'/>"><c:out value="${item.name}"/></a>
-                </li></c:forEach></ul>
-                <c:if test="${empty topics}"><p class="panel-note">This subject has no topics yet.</p></c:if>
-            </c:when>
-            <c:when test="${empty practice}">
-                <h2>No question available</h2>
-                <p><c:out value="${empty message ? 'Open Trivia DB may not cover this topic or may be temporarily unavailable.' : message}"/></p>
-                <a class="button button-outline" href="<c:url value='/student/practice/topic/${topic.id}'/>">Try another question</a>
-            </c:when>
-            <c:otherwise>
-                <c:if test="${not empty practice.category()}">
-                    <p class="panel-note">Category practice from <a href="https://opentdb.com/">Open Trivia DB</a> &middot;
-                        <c:out value="${practice.category()}"/> &middot; <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
-                </c:if>
-                <h2 class="practice-question"><c:out value="${practice.text()}"/></h2>
-                <c:choose>
-                    <c:when test="${answered}">
-                        <div class="notice ${correct ? '' : 'notice-error'}" role="status">
-                            <strong><c:out value="${correct ? 'Correct!' : 'Keep practicing.'}"/></strong>
-                            Correct answer: <c:out value="${practice.choices()[practice.correctIndex()]}"/>
-                            <c:if test="${xpEarned gt 0}"> &middot; +<c:out value="${xpEarned}"/> XP</c:if>
-                        </div>
-                        <c:if test="${not empty practice.explanation()}"><p><c:out value="${practice.explanation()}"/></p></c:if>
-                        <a class="button" href="<c:url value='/student/practice/topic/${topic.id}'/>">Next question</a>
-                    </c:when>
-                    <c:otherwise>
-                        <form class="stack-form" method="post" action="<c:url value='/student/practice/topic/${topic.id}'/>">
-                            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
-                            <input type="hidden" name="token" value="${practiceToken}">
-                            <fieldset class="assignment-list">
-                                <legend>Choose an answer</legend>
-                                <c:forEach var="choice" items="${practice.choices()}" varStatus="option">
-                                    <label><input type="radio" name="choice" value="${option.index}" required><span><c:out value="${choice}"/></span></label>
-                                </c:forEach>
-                            </fieldset>
-                            <button class="button" type="submit">Check answer</button>
-                        </form>
-                    </c:otherwise>
-                </c:choose>
-            </c:otherwise>
-        </c:choose>
-    </section>
+    <p id="practice-notice" class="notice notice-error" role="alert" hidden></p>
+    <div id="practice"><jsp:include page="student-practice-panel.jsp"/></div>
 </main>
+<script src="<c:url value='/js/student-practice.js'/>" defer></script>
 </body>
 </html>

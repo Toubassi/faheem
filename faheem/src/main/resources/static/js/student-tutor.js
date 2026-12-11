@@ -4,7 +4,10 @@
     const messages = document.querySelector(".tutor-messages");
     if (messages) messages.scrollTop = messages.scrollHeight;
     if (!textarea || !composer) return;
-    document.querySelectorAll("[data-prompt]").forEach(button => {
+    const sendButton = composer.querySelector('button[type="submit"]');
+    const notice = document.getElementById("tutor-notice");
+    const suggestions = document.querySelectorAll("[data-prompt]");
+    suggestions.forEach(button => {
         button.addEventListener("click", () => {
             textarea.value = button.dataset.prompt;
             textarea.focus();
@@ -27,6 +30,8 @@
         body.textContent = text;
         item.append(label, body);
         messages.append(item);
+        messages.scrollTop = messages.scrollHeight;
+        return item;
     }
 
     // Post the form with its CSRF token and update the existing chat without a page reload.
@@ -34,6 +39,7 @@
         event.preventDefault();
         if (sendButton.disabled || !textarea.value.trim()) return;
         const data = new URLSearchParams(new FormData(composer));
+        const pending = addMessage("You", textarea.value.trim(), true);
         sendButton.disabled = true;
         textarea.readOnly = true;
         suggestions.forEach(button => { button.disabled = true; });
@@ -57,11 +63,10 @@
             if (!response.ok || typeof result.reply !== "string") {
                 throw new Error(result.error || "The tutor could not reply. Please try again.");
             }
-            addMessage("You", result.prompt, true);
             addMessage("AI Tutor", result.reply, false);
             textarea.value = "";
-            messages.scrollTop = messages.scrollHeight;
         } catch (error) {
+            pending.remove();
             notice.textContent = error instanceof TypeError ? "Could not reach the tutor. Please try again." : error.message;
             notice.hidden = false;
         } finally {

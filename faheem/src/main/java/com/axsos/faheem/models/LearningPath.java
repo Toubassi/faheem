@@ -35,7 +35,7 @@ public class LearningPath {
 	@Column(columnDefinition="TEXT")
 	private String aiSummary;
 
-	// "GEMINI" or "FALLBACK"
+	// New paths are assigned by the teacher. Legacy sources remain stored.
 	@Column(nullable=false, length=20)
 	private String analysisSource;
 
@@ -47,7 +47,7 @@ public class LearningPath {
 	@JoinColumn(name="subject_id", nullable=false)
 	private Subject subject;
 
-	@OneToMany(mappedBy="learningPath", cascade=CascadeType.ALL)
+	@OneToMany(mappedBy="learningPath", cascade=CascadeType.ALL, orphanRemoval=true)
 	@OrderBy("orderNumber ASC")
 	private List<LearningPathItem> items = new ArrayList<>();
 

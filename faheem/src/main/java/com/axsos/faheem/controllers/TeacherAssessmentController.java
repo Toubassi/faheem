@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.axsos.faheem.models.Difficulty;
 import com.axsos.faheem.repositories.AssessmentRepository;
 import com.axsos.faheem.repositories.CurriculumFileRepository;
 import com.axsos.faheem.repositories.TeacherRepository;
@@ -59,19 +58,17 @@ public class TeacherAssessmentController {
 
     @PostMapping("/subject/{subjectId}/manual")
     public String manual(@PathVariable Long subjectId, Principal principal, @RequestParam Long topicId,
-            @RequestParam String title, @RequestParam Difficulty difficulty, HttpServletRequest request,
+            @RequestParam String title, HttpServletRequest request,
             Model model, RedirectAttributes redirect) {
         Long teacherId = teacherId(principal);
         String[] stems = request.getParameterValues("question");
         int size = stems == null ? 0 : stems.length;
-        List<DraftQuestion> rows = IntStream.range(0, Math.min(size, AssessmentSitting.QUESTION_COUNT)).mapToObj(i ->
-                new DraftQuestion(stems[i], value(request, "a", i), value(request, "b", i), value(request, "c", i),
-                        value(request, "d", i), value(request, "correct", i), value(request, "explanation", i))).toList();
+        List<DraftQuestion> rows = rows(request, stems, Math.min(size, AssessmentSitting.QUESTION_COUNT));
         try {
             if (size > AssessmentSitting.QUESTION_COUNT) {
                 throw new IllegalArgumentException("Add at most " + AssessmentSitting.QUESTION_COUNT + " questions.");
             }
-            var result = tests.manual(teacherId, subjectId, topicId, title, difficulty, rows);
+            var result = tests.manual(teacherId, subjectId, topicId, title, rows);
             redirect.addFlashAttribute("status", "Manual assessment published.");
             return "redirect:/teacher/assessments/" + result.getId();
         } catch (IllegalArgumentException exception) {
@@ -79,17 +76,15 @@ public class TeacherAssessmentController {
             model.addAttribute("manualRows", rows);
             model.addAttribute("manualTitle", title);
             model.addAttribute("manualTopicId", topicId);
-            model.addAttribute("manualDifficulty", difficulty);
             return show(subjectId, teacherId, model);
         }
     }
 
     @PostMapping("/subject/{subjectId}/generate")
     public String generate(@PathVariable Long subjectId, Principal principal, @RequestParam Long topicId,
-            @RequestParam String title, @RequestParam Difficulty difficulty, @RequestParam int count,
-            RedirectAttributes redirect) {
+            @RequestParam String title, RedirectAttributes redirect) {
         try {
-            var result = tests.generate(teacherId(principal), subjectId, topicId, title, difficulty, count);
+            var result = tests.generate(teacherId(principal), subjectId, topicId, title);
             redirect.addFlashAttribute("status", "Review this AI draft before publishing.");
             return "redirect:/teacher/assessments/" + result.getId();
         } catch (IllegalArgumentException exception) {
@@ -108,9 +103,27 @@ public class TeacherAssessmentController {
     }
 
     @PostMapping("/{id}/publish")
-    public String publish(@PathVariable Long id, Principal principal, RedirectAttributes redirect) {
-        tests.publish(teacherId(principal), id);
-        redirect.addFlashAttribute("status", "Assessment published.");
+    public String saveReview(@PathVariable Long id, Principal principal, HttpServletRequest request,
+            @RequestParam(defaultValue = "false") boolean publish, @RequestParam(defaultValue = "false") boolean confirmed,
+            Model model, RedirectAttributes redirect) {
+        Long teacherId = teacherId(principal);
+        var assessment = tests.ownedAssessment(teacherId, id);
+        String[] stems = request.getParameterValues("question");
+        int size = stems == null ? 0 : stems.length;
+        var submitted = rows(request, stems, Math.min(size, assessment.getQuestions().size()));
+        try {
+            if (size > assessment.getQuestions().size()) {
+                throw new IllegalArgumentException("Submit the questions shown in this draft.");
+            }
+            boolean changed = tests.updateDraft(teacherId, id, submitted, publish, confirmed);
+            redirect.addFlashAttribute("status", changed
+                    ? (publish ? "Assessment published." : "Draft saved.") : "Assessment is already published.");
+        } catch (IllegalArgumentException exception) {
+            model.addAttribute("assessment", assessment);
+            model.addAttribute("submittedRows", submitted);
+            model.addAttribute("error", exception.getMessage());
+            return "teacher-assessment-review";
+        }
         return "redirect:/teacher/assessments/" + id;
     }
 
@@ -124,7 +137,6 @@ public class TeacherAssessmentController {
         model.addAttribute("assessments", assessments.findBySubjectIdOrderByIdDesc(subjectId));
         model.addAttribute("hasCurriculum", files.countBySubjectId(subjectId) > 0);
         model.addAttribute("geminiConfigured", gemini.configured());
-        model.addAttribute("difficulties", Difficulty.values());
         model.addAttribute("questionLimit", AssessmentSitting.QUESTION_COUNT);
         if (!model.containsAttribute("manualRows") || ((List<?>) model.getAttribute("manualRows")).isEmpty()) {
             model.addAttribute("manualRows", List.of(new DraftQuestion("", "", "", "", "", "A", "")));
@@ -135,5 +147,11 @@ public class TeacherAssessmentController {
     private String value(HttpServletRequest request, String name, int index) {
         String[] values = request.getParameterValues(name);
         return values == null || index >= values.length ? "" : values[index];
+    }
+
+    private List<DraftQuestion> rows(HttpServletRequest request, String[] stems, int size) {
+        return IntStream.range(0, size).mapToObj(i ->
+                new DraftQuestion(stems[i], value(request, "a", i), value(request, "b", i), value(request, "c", i),
+                        value(request, "d", i), value(request, "correct", i), value(request, "explanation", i))).toList();
     }
 }

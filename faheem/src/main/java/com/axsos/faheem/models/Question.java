@@ -2,8 +2,6 @@ package com.axsos.faheem.models;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -12,7 +10,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -59,11 +56,6 @@ public class Question {
 	@Column(length=1000)
 	private String explanation;
 
-	@NotNull(message="Please choose a difficulty")
-	@Enumerated(EnumType.STRING)
-	@Column(nullable=false, length=20)
-	private Difficulty difficulty;
-
 	// Store the original source value so existing questions keep their provenance.
 	@Column(nullable=false, length=20)
 	private String source = QuestionSource.MANUAL.name();
@@ -102,9 +94,6 @@ public class Question {
 
 	public String getExplanation() { return explanation; }
 	public void setExplanation(String explanation) { this.explanation = explanation; }
-
-	public Difficulty getDifficulty() { return difficulty; }
-	public void setDifficulty(Difficulty difficulty) { this.difficulty = difficulty; }
 
 	public QuestionSource getSource() { return QuestionSource.fromStored(source); }
 	public void setSource(QuestionSource source) { this.source = source.name(); }

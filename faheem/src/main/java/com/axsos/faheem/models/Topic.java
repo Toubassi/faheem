@@ -6,8 +6,6 @@ import java.util.List;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -17,7 +15,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 
@@ -39,11 +36,6 @@ public class Topic {
 	@Column(length=500)
 	private String description;
 
-	@NotNull(message="Please choose a difficulty")
-	@Enumerated(EnumType.STRING)
-	@Column(nullable=false, length=20)
-	private Difficulty difficulty;
-
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="subject_id", nullable=false)
 	private Subject subject;
@@ -61,9 +53,6 @@ public class Topic {
 
 	public String getDescription() { return description; }
 	public void setDescription(String description) { this.description = description; }
-
-	public Difficulty getDifficulty() { return difficulty; }
-	public void setDifficulty(Difficulty difficulty) { this.difficulty = difficulty; }
 
 	public Subject getSubject() { return subject; }
 	public void setSubject(Subject subject) { this.subject = subject; }

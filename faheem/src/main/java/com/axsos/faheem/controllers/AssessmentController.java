@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,6 +22,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.axsos.faheem.models.Question;
+import com.axsos.faheem.models.QuizAttempt;
 import com.axsos.faheem.repositories.AssessmentRepository;
 import com.axsos.faheem.repositories.QuestionRepository;
 import com.axsos.faheem.services.AssessmentSitting;
@@ -117,7 +119,7 @@ public class AssessmentController {
         synchronized (session) {
             var sitting = current(session, auth, token);
             var now = Instant.now();
-            if (sitting.finished()) return grade(sitting);
+            if (sitting.finished()) return resultRedirect(grade(sitting));
             model.addAttribute("assessmentTitle", sitting.title);
             model.addAttribute("retryPath", sitting.retryPath);
             model.addAttribute("ended", sitting.abandoned(now));
@@ -133,14 +135,48 @@ public class AssessmentController {
         }
     }
 
-    @PostMapping("/student/assessment/session/{token}/answer")
+    @PostMapping(value = "/student/assessment/session/{token}/answer", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     public String answer(@PathVariable String token, @RequestParam int index, @RequestParam(required = false) String answer,
             Authentication auth, HttpSession session) {
         synchronized (session) {
             var sitting = current(session, auth, token);
             sitting.accept(index, answer, Instant.now());
-            return sitting.finished() ? grade(sitting) : sittingRedirect(sitting);
+            return sitting.finished() ? resultRedirect(grade(sitting)) : sittingRedirect(sitting);
         }
+    }
+
+    @GetMapping("/student/assessment/session/{token}/state")
+    @ResponseBody
+    public SittingState state(@PathVariable String token, Authentication auth, HttpSession session) {
+        synchronized (session) {
+            return state(current(session, auth, token), Instant.now());
+        }
+    }
+
+    @PostMapping(value = "/student/assessment/session/{token}/answer", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public SittingState answerJson(@PathVariable String token, @RequestBody Answer answer,
+            Authentication auth, HttpSession session) {
+        synchronized (session) {
+            var sitting = current(session, auth, token);
+            if (answer.index() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Question index is required.");
+            var now = Instant.now();
+            sitting.accept(answer.index(), answer.answer(), now);
+            return state(sitting, now);
+        }
+    }
+
+    private SittingState state(AssessmentSitting sitting, Instant now) {
+        if (sitting.finished()) {
+            var result = grade(sitting);
+            return new SittingState(null, new Outcome(result.getId(), result.getScore(), result.getCorrectAnswers(),
+                    result.getTotalQuestions(), result.getXpEarned()), false);
+        }
+        if (sitting.abandoned(now)) return new SittingState(null, null, true);
+        var question = questions.findById(sitting.questions.get(sitting.index())).orElseThrow();
+        return new SittingState(new CurrentQuestion(sitting.index(), sitting.questions.size(), question.getQuestionText(),
+                List.of(question.getOptionA(), question.getOptionB(), question.getOptionC(), question.getOptionD()),
+                sitting.questionMillis(now), sitting.warningMillis(now)), null, false);
     }
 
     // Presence signals start or cancel the server's fixed warning window.
@@ -167,12 +203,20 @@ public class AssessmentController {
         return "redirect:/student/assessment/session/" + sitting.token;
     }
 
-    private String grade(AssessmentSitting sitting) {
-        var result = assessments.submitAssessment(sitting.subjectId, sitting.studentId, sitting.token,
+    private QuizAttempt grade(AssessmentSitting sitting) {
+        return assessments.submitAssessment(sitting.subjectId, sitting.studentId, sitting.token,
                 sitting.questions, sitting.answers());
+    }
+
+    private String resultRedirect(QuizAttempt result) {
         return "redirect:/student/assessment/" + result.getId() + "/result";
     }
 
     private String normalized(Question question) { return question.getQuestionText().strip().toLowerCase(Locale.ROOT); }
     public record Presence(boolean abandoned, long warningMillis) {}
+    public record Answer(Integer index, String answer) {}
+    public record CurrentQuestion(int index, int count, String prompt, List<String> choices,
+            long questionMillis, long warningMillis) {}
+    public record Outcome(Long id, int score, int correctAnswers, int totalQuestions, int xpEarned) {}
+    public record SittingState(CurrentQuestion question, Outcome outcome, boolean abandoned) {}
 }
