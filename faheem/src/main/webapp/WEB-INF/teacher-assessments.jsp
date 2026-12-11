@@ -47,7 +47,7 @@
                     <div class="notice">Add at least one topic before creating a test. <a href="<c:url value='/teacher/subjects/${subject.id}'/>#subject-topics">Manage topics</a></div>
                 </c:when>
                 <c:otherwise>
-                    <div class="teacher-grid assessment-authoring">
+                    <div class="teacher-grid assessment-authoring" id="assessment-authoring">
                         <section class="panel">
                             <h2>Generate with Faheem AI</h2>
                             <c:choose>
@@ -58,7 +58,7 @@
                                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                                         <div class="field"><label>Assessment title<input name="title" maxlength="100" required></label></div>
                                         <div class="field"><label>Topic<select name="topicId" required>
-                                            <c:forEach var="topic" items="${topics}"><option value="${topic.id}"><c:out value="${topic.name}"/></option></c:forEach>
+                                            <c:forEach var="topic" items="${topics}"><option value="${topic.id}"<c:if test="${topic.id eq selectedTopicId}"> selected</c:if>><c:out value="${topic.name}"/></option></c:forEach>
                                         </select></label></div>
                                         <div class="field"><label>Difficulty<select name="difficulty">
                                             <c:forEach var="level" items="${difficulties}"><option><c:out value="${level}"/></option></c:forEach>
@@ -78,7 +78,7 @@
                                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                                 <div class="field"><label>Assessment title<input name="title" maxlength="100" required value="<c:out value='${manualTitle}'/>"></label></div>
                                 <div class="field"><label>Topic<select name="topicId" required>
-                                    <c:forEach var="topic" items="${topics}"><option value="${topic.id}"<c:if test="${topic.id eq manualTopicId}"> selected</c:if>><c:out value="${topic.name}"/></option></c:forEach>
+                                    <c:forEach var="topic" items="${topics}"><option value="${topic.id}"<c:if test="${topic.id eq (empty manualTopicId ? selectedTopicId : manualTopicId)}"> selected</c:if>><c:out value="${topic.name}"/></option></c:forEach>
                                 </select></label></div>
                                 <div class="field"><label>Difficulty<select name="difficulty">
                                     <c:forEach var="level" items="${difficulties}"><option<c:if test="${level eq manualDifficulty}"> selected</c:if>><c:out value="${level}"/></option></c:forEach>

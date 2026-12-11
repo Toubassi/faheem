@@ -34,6 +34,10 @@
 .field :is(select, textarea):focus { border-color: var(--brand); }
 .field label > :is(input, select, textarea) { display: block; margin-top: .25rem; font-size: .9rem; font-weight: 400; }
 .assessment-authoring { margin-top: 1.25rem; }
+#assessment-authoring { scroll-margin-top: 6rem; }
+.topic-row-actions { flex-basis: 100%; display: grid; gap: .5rem; }
+.topic-row-actions > .button { justify-self: start; }
+.topic-row-actions summary { cursor: pointer; }
 .option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 #manual-questions { display: grid; gap: .75rem; }
 .author-question { min-width: 0; border: 1px solid var(--line); border-radius: .5rem; }

@@ -1,5 +1,15 @@
 # Faheem assessments, practice, and progress
 
+AI-generated assessments open as drafts. The owner can correct choices, the answer key, and explanations on the review page. The server validates every answer and requires explicit confirmation before saving the changes and publishing in one transaction.
+
+## Teacher subject management
+
+- Each topic has its own edit, delete, and assessment actions. Topic updates preserve the topic ID and enforce unique names within a subject. Deletion requires confirmation and preserves topics with questions or dependent student work. The assessment link opens the authoring form with that topic selected.
+
+- **My subjects** links directly to the topic form for each subject. Creating a subject opens the same form. A topic needs a name, with description and difficulty available under optional fields. The service checks for duplicate topic names within the subject.
+- The **Subject library** lists existing subjects from the database. Adding one creates an independent subject for the current teacher and copies the topic names and difficulty levels. Curriculum files, descriptions, assessments, student assignments, and progress stay with the original.
+- Teachers can edit the name and description of their own subjects. The subject ID and its links stay intact. Deletion requires confirmation and an authenticated POST with a CSRF token. Subjects with student assignments, assessments, or other dependent student records are protected from deletion.
+
 ## Curriculum practice
 
 - `CurriculumMaterials` reads the selected subject's PDF and image uploads and encodes them as native Gemini inline data. Both `LearningPathService` and `TeacherAssessmentService` use it.

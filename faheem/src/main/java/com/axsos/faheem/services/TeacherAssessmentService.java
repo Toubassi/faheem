@@ -90,8 +90,20 @@ public class TeacherAssessmentService {
     }
 
     @Transactional
-    public void publish(Long teacherId, Long id) {
-        ownedAssessment(teacherId, id).publish();
+    public void publish(Long teacherId, Long id, boolean confirmed, List<AnswerChoices> submitted) {
+        Assessment draft = assessments.findOwnedForPublish(id, teacherId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Assessment not found."));
+        if (draft.isPublished()) return;
+        if (!confirmed) throw new IllegalArgumentException("Confirm that you reviewed the answers before publishing.");
+        List<Question> questions = draft.getQuestions();
+        if (questions.isEmpty() || submitted.size() != questions.size()) {
+            throw new IllegalArgumentException("Review the choices and correct answer for every question.");
+        }
+        var validated = submitted.stream().map(this::validateAnswers).toList();
+        for (int index = 0; index < questions.size(); index++) {
+            applyAnswers(questions.get(index), validated.get(index));
+        }
+        draft.publish();
     }
 
     private Topic topic(Subject subject, Long topicId) {
@@ -124,21 +136,35 @@ public class TeacherAssessmentService {
         question.setSource(ai ? QuestionSource.GEMINI : QuestionSource.MANUAL);
         question.setDifficulty(difficulty);
         question.setQuestionText(CurriculumService.required(row.question(), 500, "Question"));
-        question.setOptionA(CurriculumService.required(row.a(), 200, "Choice A"));
-        question.setOptionB(CurriculumService.required(row.b(), 200, "Choice B"));
-        question.setOptionC(CurriculumService.required(row.c(), 200, "Choice C"));
-        question.setOptionD(CurriculumService.required(row.d(), 200, "Choice D"));
+        applyAnswers(question, validateAnswers(new AnswerChoices(row.a(), row.b(), row.c(), row.d(),
+                row.correct(), row.explanation())));
+        return question;
+    }
+
+    private AnswerChoices validateAnswers(AnswerChoices row) {
+        String a = CurriculumService.required(row.a(), 200, "Choice A");
+        String b = CurriculumService.required(row.b(), 200, "Choice B");
+        String c = CurriculumService.required(row.c(), 200, "Choice C");
+        String d = CurriculumService.required(row.d(), 200, "Choice D");
         var choices = new HashSet<String>();
-        for (String choice : List.of(question.getOptionA(), question.getOptionB(),
-                question.getOptionC(), question.getOptionD())) choices.add(choice.toLowerCase(Locale.ROOT));
+        for (String choice : List.of(a, b, c, d)) choices.add(choice.toLowerCase(Locale.ROOT));
         if (choices.size() != 4) throw new IllegalArgumentException("Each question needs four distinct choices.");
         if (row.correct() == null || !row.correct().matches("[ABCD]")) {
             throw new IllegalArgumentException("Choose one correct answer for each question.");
         }
-        question.setCorrectAnswer(row.correct());
-        question.setExplanation(CurriculumService.optional(row.explanation(), 1000, "Explanation"));
-        return question;
+        return new AnswerChoices(a, b, c, d, row.correct(), CurriculumService.optional(row.explanation(), 1000, "Explanation"));
     }
+
+    private void applyAnswers(Question question, AnswerChoices answers) {
+        question.setOptionA(answers.a());
+        question.setOptionB(answers.b());
+        question.setOptionC(answers.c());
+        question.setOptionD(answers.d());
+        question.setCorrectAnswer(answers.correct());
+        question.setExplanation(answers.explanation());
+    }
+
+    public record AnswerChoices(String a, String b, String c, String d, String correct, String explanation) {}
 
     public record DraftQuestion(String question, String a, String b, String c, String d, String correct, String explanation) {}
 }

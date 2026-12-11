@@ -22,7 +22,6 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Set;
 import java.util.Map;
 import java.util.stream.IntStream;
 
@@ -109,6 +108,51 @@ class FaheemApplicationTests {
 	}
 
 	@Test
+	@Transactional
+	void teacherCanManageTopicsAndReuseAnotherTeachersSubjectIndependently() {
+		var owner = teachers.findByEmail("teacher@faheem.test").orElseThrow();
+		var other = students.findByUsername("omar").orElseThrow().getTeachers().getFirst();
+		var upload = new MockMultipartFile("curriculumFiles", "book.pdf", "application/pdf", "%PDF- test".getBytes(US_ASCII));
+		var subject = curriculum.create(owner.getId(), "Sample subject", "Private description", List.of(upload));
+		Long id = subject.getId();
+		assertTrue(topics.findBySubjectIdOrderByIdAsc(id).isEmpty());
+		curriculum.addTopic(owner.getId(), id, "First topic", "Private notes", Difficulty.BEGINNER);
+		assertThrows(IllegalArgumentException.class,
+				() -> curriculum.addTopic(owner.getId(), id, "first topic", "", Difficulty.BEGINNER));
+		assertThrows(ResponseStatusException.class, () -> curriculum.edit(other.getId(), id, "Forbidden", ""));
+		assertThrows(ResponseStatusException.class, () -> curriculum.delete(other.getId(), id));
+
+		var copy = curriculum.reuse(other.getId(), id);
+		assertEquals("Sample subject", copy.getName());
+		assertEquals("First topic", topics.findBySubjectIdOrderByIdAsc(copy.getId()).getFirst().getName());
+		Long copiedTopicId = topics.findBySubjectIdOrderByIdAsc(copy.getId()).getFirst().getId();
+		assertThrows(ResponseStatusException.class,
+				() -> curriculum.deleteTopic(owner.getId(), id, copiedTopicId));
+		curriculum.editTopic(other.getId(), copy.getId(), copiedTopicId, "Edited topic", "", Difficulty.INTERMEDIATE);
+		assertEquals("Edited topic", topics.findById(copiedTopicId).orElseThrow().getName());
+		curriculum.addTopic(other.getId(), copy.getId(), "Temporary topic", "", Difficulty.BEGINNER);
+		Long temporaryId = topics.findBySubjectIdOrderByIdAsc(copy.getId()).getLast().getId();
+		curriculum.deleteTopic(other.getId(), copy.getId(), temporaryId);
+		assertTrue(topics.findById(temporaryId).isEmpty());
+		assertEquals("", topics.findBySubjectIdOrderByIdAsc(copy.getId()).getFirst().getDescription());
+		assertEquals(0L, curriculumFiles.countBySubjectId(copy.getId()));
+		assertThrows(IllegalArgumentException.class, () -> curriculum.reuse(other.getId(), id));
+		curriculum.edit(other.getId(), copy.getId(), "New name", "New description");
+		assertEquals("New name", curriculum.ownedSubject(other.getId(), copy.getId()).getName());
+		assertEquals("Sample subject", curriculum.ownedSubject(owner.getId(), id).getName());
+
+		var student = students.findByUsername("lina").orElseThrow();
+		assertThrows(IllegalArgumentException.class,
+				() -> curriculum.delete(owner.getId(), student.getAssignedSubjects().getFirst().getId()));
+		curriculum.delete(owner.getId(), id);
+		entities.flush();
+		entities.clear();
+		assertThrows(ResponseStatusException.class, () -> curriculum.ownedSubject(owner.getId(), id));
+		assertEquals(0L, curriculumFiles.countBySubjectId(id));
+		assertEquals(1, topics.findBySubjectIdOrderByIdAsc(copy.getId()).size());
+	}
+
+	@Test
 	void protectedRequestsWithoutAnAuthenticatedSessionGoToSignIn() throws Exception {
 		var mvc = MockMvcBuilders.webAppContextSetup(webContext).addFilters(securityFilters).build();
 		mvc.perform(get("/teacher/dashboard"))
@@ -173,7 +217,7 @@ class FaheemApplicationTests {
 
 	@Test
 	@Transactional
-	void generatesUnpublishedAiDraftWithTenQuestionForm() throws Exception {
+	void generatedDraftPublishesOnlyAfterTheTeacherConfirmsCorrectedAnswers() throws Exception {
 		var student = students.findByUsername("lina").orElseThrow();
 		var subject = student.getAssignedSubjects().getFirst();
 		var topic = topics.findBySubjectIdOrderByIdAsc(subject.getId()).getFirst();
@@ -201,6 +245,26 @@ class FaheemApplicationTests {
 		var draft = assessments.findByIdAndSubjectTeacherId(draftId, teacher.getId()).orElseThrow();
 		assertTrue(draft.isAiGenerated() && !draft.isPublished());
 		assertEquals(10, draft.getQuestions().size());
+
+		var reviewed = post(location + "/publish").principal(() -> teacher.getEmail())
+				.param("a", java.util.Collections.nCopies(10, "Updated choice").toArray(String[]::new))
+				.param("b", java.util.Collections.nCopies(10, "Another choice").toArray(String[]::new))
+				.param("c", java.util.Collections.nCopies(10, "Third choice").toArray(String[]::new))
+				.param("d", java.util.Collections.nCopies(10, "Fourth choice").toArray(String[]::new))
+				.param("correct", java.util.Collections.nCopies(10, "B").toArray(String[]::new))
+				.param("explanation", java.util.Collections.nCopies(10, "Teacher explanation").toArray(String[]::new));
+		var unconfirmed = mvc.perform(reviewed).andExpect(status().isOk()).andReturn();
+		assertTrue(unconfirmed.getModelAndView().getModel().containsKey("error"));
+		assertTrue(!draft.isPublished());
+		assertEquals("A", draft.getQuestions().getFirst().getCorrectAnswer());
+		mvc.perform(reviewed.param("confirmed", "true")).andExpect(redirectedUrl(location));
+		entities.flush();
+		entities.clear();
+		var publishedDraft = assessments.findByIdAndSubjectTeacherId(draftId, teacher.getId()).orElseThrow();
+		assertTrue(publishedDraft.isPublished());
+		assertEquals("Updated choice", publishedDraft.getQuestions().getFirst().getOptionA());
+		assertEquals("B", publishedDraft.getQuestions().getFirst().getCorrectAnswer());
+		assertEquals("Teacher explanation", publishedDraft.getQuestions().getFirst().getExplanation());
 	}
 
 	@Test
@@ -211,7 +275,8 @@ class FaheemApplicationTests {
 		var topic = topics.findBySubjectIdOrderByIdAsc(subject.getId()).getFirst();
 		var auth = UsernamePasswordAuthenticationToken.unauthenticated(subject.getTeacher().getEmail(), null);
 		var initial = new ExtendedModelMap();
-		assertEquals("teacher-assessments", teacherAssessments.forms(subject.getId(), auth, initial));
+		assertEquals("teacher-assessments", teacherAssessments.forms(subject.getId(), topic.getId(), auth, initial));
+		assertEquals(topic.getId(), initial.get("selectedTopicId"));
 		assertEquals(1, ((List<?>) initial.get("manualRows")).size());
 		assertEquals(10, initial.get("questionLimit"));
 
@@ -394,20 +459,21 @@ class FaheemApplicationTests {
 
 	@Test
 	@Transactional
-	void tutorReturnsJsonWithTheTypedMessageAndUsesTheUsername() {
+	void tutorSavesTheTypedMessageWithSubjectAndTopicContext() {
 		var student = students.findByUsername("lina").orElseThrow();
 		var topic = topics.findBySubjectIdOrderByIdAsc(student.getAssignedSubjects().getFirst().getId()).getFirst();
 		var authentication = UsernamePasswordAuthenticationToken.unauthenticated(new StudentPrincipal(student), null);
 
-		// Gemini sees the topic and username as context, and only "hi" as the user turn.
-		when(gemini.respond(argThat(instructions -> instructions.contains("Student username: lina")
-						&& instructions.contains("Topic: " + topic.getName())),
-				eq(List.of(GeminiClient.Content.user("hi"))), eq(1200))).thenReturn("Hi lina!");
+		var message = new GeminiClient.Content("user", List.of(
+				GeminiClient.text("Subject and topic: " + topic.getSubject().getName() + " / " + topic.getName()),
+				GeminiClient.text("hi")));
+		when(gemini.respond(anyString(), eq(List.of(message)), eq(1200))).thenReturn("Hi!");
 
-		var response = tutorController.sendMessage(authentication, topic.getId(), "hi");
-		assertEquals(200, response.getStatusCode().value());
-		assertEquals(java.util.Map.of("prompt", "hi", "reply", "Hi lina!"), response.getBody());
-		assertEquals("hi", tutor.history(student.getId(), topic.getId()).getFirst().getPrompt());
+		assertEquals("redirect:/student/tutor",
+				tutorController.ask(authentication, topic.getId(), "hi", new RedirectAttributesModelMap()));
+		var turn = tutor.history(student.getId(), topic.getId()).getFirst();
+		assertEquals("hi", turn.getPrompt());
+		assertEquals("Hi!", turn.getReply());
 	}
 
 	@Test
@@ -452,7 +518,7 @@ class FaheemApplicationTests {
 		System.arraycopy(signature, 0, content, 0, signature.length);
 		content[content.length - 1] = 42;
 		var upload = new MockMultipartFile("curriculumFiles", "book.pdf", "application/pdf", content);
-		Long subjectId = curriculum.create(teacher.getId(), "Curriculum storage fixture", "", Set.of(), List.of(upload)).getId();
+		Long subjectId = curriculum.create(teacher.getId(), "Curriculum storage fixture", "", List.of(upload)).getId();
 
 		entities.flush();
 		entities.clear();
