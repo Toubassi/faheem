@@ -33,7 +33,7 @@
                             <option value="">Select a subject</option>
                             <c:forEach var="item" items="${subjects}"><option value="${item.id}"<c:if test="${item.id eq subject.id}"> selected</c:if>><c:out value="${item.name}"/></option></c:forEach>
                         </select></div>
-                        <button class="button button-outline" type="submit">Choose subject</button>
+                        <div class="actions"><button class="button button-outline" type="submit">Choose subject</button></div>
                     </form>
                     <c:if test="${not empty subject}">
                         <c:choose>
@@ -45,7 +45,7 @@
                                         <option value="">Select a topic</option>
                                         <c:forEach var="item" items="${topics}"><option value="${item.id}"<c:if test="${item.id eq topic.id}"> selected</c:if>><c:out value="${item.name}"/></option></c:forEach>
                                     </select></div>
-                                    <button class="button button-outline" type="submit">Open chat</button>
+                                    <div class="actions"><button class="button button-outline" type="submit">Open chat</button></div>
                                 </form>
                             </c:otherwise>
                         </c:choose>
@@ -65,7 +65,7 @@
                                 </c:forEach>
                             </ol>
                             <c:if test="${geminiConfigured}">
-                                <div class="form-actions tutor-prompts" aria-label="Suggested prompts">
+                                <div class="actions tutor-prompts" aria-label="Suggested prompts">
                                     <button class="button button-outline" type="button" data-prompt="Explain this topic step by step.">Explain step by step</button>
                                     <button class="button button-outline" type="button" data-prompt="Give me a worked example for this topic.">Show an example</button>
                                     <button class="button button-outline" type="button" data-prompt="Quiz me with one question on this topic. Give me a chance to answer first.">Quiz me</button>
@@ -76,7 +76,7 @@
                                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                                     <input type="hidden" name="topicId" value="${topic.id}">
                                     <div class="field"><label for="message">Your message</label><textarea id="message" name="message" maxlength="2000" rows="3" required><c:out value="${draft}"/></textarea></div>
-                                    <button class="button" type="submit">Send message</button>
+                                    <div class="actions"><button class="button" type="submit">Send message</button></div>
                                 </form>
                             </c:if>
                         </c:otherwise>

@@ -24,7 +24,7 @@
             <h1 id="delete-title">Delete <c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/>?</h1>
             <p>This permanently removes the account, quiz results, learning paths and progress for <strong><c:out value="${student.username}"/></strong>.</p>
         </header>
-        <form class="form-actions" method="post" action="<c:url value='/teacher/students/${student.id}/delete'/>">
+        <form class="actions" method="post" action="<c:url value='/teacher/students/${student.id}/delete'/>">
             <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
             <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}'/>">Cancel</a>
             <button class="button button-danger" type="submit">Permanently delete student</button>

@@ -19,7 +19,10 @@ button, input { font: inherit; }
 .brand-wordmark { display: grid; justify-items: start; line-height: 1; }
 .brand-arabic { font: 700 1.23rem/1.15 Cairo, "Segoe UI", sans-serif; }
 .brand-latin { margin-top: .18rem; color: var(--muted); font: 600 .58rem/1 var(--display); letter-spacing: .18em; text-transform: uppercase; }
-.button { display: inline-flex; justify-content: center; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .55rem 1.15rem; border: var(--border-w) solid transparent; border-radius: var(--radius-sm); background: var(--brand); color: white; font-size: .91rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+/* One button size for the whole app. Nothing else in the CSS changes a
+   button's height, padding or font size, so every page matches.
+   .9375rem = 15px, above the 14px minimum. */
+.button { display: inline-flex; justify-content: center; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .6rem 1.25rem; border: var(--border-w) solid transparent; border-radius: var(--radius-sm); background: var(--brand); color: white; font-size: .9375rem; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .button:hover { background: var(--brand-hover); color: white; }
 .button-outline { border-color: var(--brand-lavender); background: var(--paper); color: var(--brand-hover); }
 .button-outline:hover { background: var(--canvas); color: var(--brand-hover); }
@@ -52,12 +55,11 @@ button, input { font: inherit; }
 .student-table th, .student-table td { padding: .7rem .8rem .7rem 0; border-bottom: var(--border-w) solid var(--line); overflow-wrap: anywhere; }
 .student-table th { color: var(--muted); }
 .student-table tr:last-child td { border-bottom: 0; }
-.student-table .button { white-space: nowrap; }
 .compact-workspace { max-width: 42rem; }
 .student-details-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
 .details-sidebar { display: grid; gap: 1rem; }
 .details-sidebar h3 { font-size: .9rem; }
-.details-sidebar .button { margin-top: .8rem; }
+.details-sidebar .panel > .actions { margin-top: 1rem; }
 .details-stats { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }
 .details-stats dt { color: var(--muted); font-size: .8rem; }
 .details-stats dd { margin: .2rem 0 0; font-weight: 600; }
@@ -65,7 +67,17 @@ button, input { font: inherit; }
 .assignment-list legend { padding-inline: .25rem; font-weight: 600; }
 .assignment-list label { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
 .assignment-list input { accent-color: var(--brand); }
-.form-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+/* .actions wraps every group of buttons: it lines them up in a row and
+   puts the same gap between them. Forms inside it lose their margin so a
+   POST button sits level with the links next to it. */
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.actions > form { margin: 0; }
+.actions .button { margin: 0; }
+/* Space between a form's buttons and a <details> block right after it,
+   e.g. Save changes and Delete subject on Manage subject. */
+.stack-form + details, .actions + details { margin-top: 1.25rem; }
+details > summary { cursor: pointer; font-weight: 600; }
+details[open] > summary { margin-bottom: .5rem; }
 .button-danger { background: var(--danger-text); }
 .button-danger:hover { background: var(--danger-hover); }
 .button-danger-outline { border-color: var(--danger-border); background: var(--paper); color: var(--danger-text); }

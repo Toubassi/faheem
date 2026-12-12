@@ -24,7 +24,9 @@
         <h1><c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/></h1>
         <p>Student details</p>
         <c:if test="${canViewProgress}">
-            <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/dashboard'/>">View progress</a>
+            <div class="actions subject-header-actions">
+                <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/dashboard'/>">View progress</a>
+            </div>
         </c:if>
     </header>
     <c:if test="${not empty status}"><div class="notice" role="status"><c:out value="${status}"/></div></c:if>
@@ -65,7 +67,7 @@
                         </c:forEach>
                     </fieldset>
                 </c:if>
-                <button class="button" type="submit">Save changes</button>
+                <div class="actions"><button class="button" type="submit">Save changes</button></div>
             </form>
         </section>
         <div class="details-sidebar">
@@ -93,11 +95,11 @@
                     <c:otherwise>
                         <ul class="data-list">
                             <c:forEach var="teacher" items="${studentTeachers}">
-                                <li class="subject-topic">
+                                <li class="subject-topic teacher-row">
                                     <strong><c:out value="${teacher.firstName}"/> <c:out value="${teacher.lastName}"/></strong>
                                     <%-- POST, not a link: it changes data, and Spring Security
                                          only accepts a POST carrying the CSRF token. --%>
-                                    <form method="post" action="<c:url value='/teacher/students/${student.id}/teachers/${teacher.id}/remove'/>">
+                                    <form class="actions" method="post" action="<c:url value='/teacher/students/${student.id}/teachers/${teacher.id}/remove'/>">
                                         <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
                                         <button type="submit" class="button button-outline"
                                                 aria-label="Remove <c:out value='${teacher.firstName}'/> <c:out value='${teacher.lastName}'/> from this student">Remove</button>
@@ -120,14 +122,16 @@
                                 </c:forEach>
                             </select>
                         </div>
-                        <button class="button" type="submit">Add teacher</button>
+                        <div class="actions"><button class="button" type="submit">Add teacher</button></div>
                     </form>
                 </c:if>
             </section>
             <section class="panel" aria-labelledby="delete-title">
                 <h2 id="delete-title">Delete account</h2>
                 <p class="panel-note">This permanently removes the account and its learning history.</p>
-                <a class="button button-danger-outline" href="<c:url value='/teacher/students/${student.id}/delete'/>">Delete student</a>
+                <div class="actions">
+                    <a class="button button-danger-outline" href="<c:url value='/teacher/students/${student.id}/delete'/>">Delete student</a>
+                </div>
             </section>
         </div>
     </div>

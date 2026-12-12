@@ -18,7 +18,7 @@
 <main class="workspace teacher-dashboard">
     <header class="teacher-dashboard-heading">
         <h1>Welcome<c:if test="${not empty teacherDisplayName}">, <c:out value="${teacherDisplayName}"/></c:if>.</h1>
-        <div class="form-actions">
+        <div class="actions">
             <a class="button" href="<c:url value='/teacher/assessments'/>">Create assessment</a>
             <a class="button button-outline" href="<c:url value='/teacher/students'/>#add-student">Add student</a>
             <a class="button button-outline" href="<c:url value='/teacher/subjects'/>#create-subject">Add subject</a>
@@ -39,7 +39,9 @@
                         <p class="panel-note"><c:out value="${topStudent.activityCount}"/> completed practice and assessment activities</p>
                     </div>
                     <span class="xp-badge"><c:out value="${topStudent.totalXp}"/> XP</span>
-                    <a class="button button-outline" href="<c:url value='/teacher/students/${topStudent.id}/dashboard'/>" aria-label="View progress for top student">View progress</a>
+                    <div class="actions">
+                        <a class="button button-outline" href="<c:url value='/teacher/students/${topStudent.id}/dashboard'/>" aria-label="View progress for top student">View progress</a>
+                    </div>
                 </div>
                 <p class="panel-note">Ranked by total XP, then completed activities.</p>
             </c:otherwise>
@@ -60,7 +62,9 @@
                                 <strong><c:out value="${draft.title}"/></strong>
                                 <p class="panel-note"><c:out value="${draft.subject.name}"/></p>
                             </div>
-                            <a class="button button-outline" href="<c:url value='/teacher/assessments/${draft.id}'/>" aria-label="Review draft: <c:out value='${draft.title}'/>">Review draft</a>
+                            <div class="actions">
+                                <a class="button button-outline" href="<c:url value='/teacher/assessments/${draft.id}'/>" aria-label="Review draft: <c:out value='${draft.title}'/>">Review draft</a>
+                            </div>
                         </li>
                     </c:forEach>
                 </ul>
@@ -131,7 +135,7 @@
                                         </c:choose>
                                     </td>
                                     <td>
-                                        <div class="form-actions roster-actions">
+                                        <div class="actions">
                                             <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/dashboard'/>" aria-label="View progress for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">View progress</a>
                                             <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/learning-path'/>">Learning path</a>
                                             <%@ include file="teacher-roster-actions.jspf" %>

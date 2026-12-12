@@ -48,7 +48,7 @@ public class TeacherCurriculumController {
         try {
             var subject = curriculum.create(teacherId(principal), name, description, curriculumFiles);
             redirect.addFlashAttribute("status", "Subject created.");
-            return "redirect:/teacher/subjects/" + subject.getId() + "#add-topic";
+            return "redirect:/teacher/subjects/" + subject.getId() + "#subject-topics";
         } catch (IllegalArgumentException exception) {
             redirect.addFlashAttribute("error", exception.getMessage());
             redirect.addFlashAttribute("subjectName", name);

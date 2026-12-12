@@ -70,7 +70,7 @@
     <c:if test="${not assessment.published}">
             <div class="stack-form">
                 <label><input type="checkbox" name="confirmed" value="true"> I reviewed the questions and correct answers.</label>
-                <div class="form-actions">
+                <div class="actions">
                     <button class="button button-outline" type="submit">Save draft</button>
                     <button class="button" type="submit" name="publish" value="true">Confirm and publish</button>
                 </div>

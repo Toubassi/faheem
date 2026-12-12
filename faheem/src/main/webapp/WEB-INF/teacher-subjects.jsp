@@ -29,7 +29,7 @@
                             <h3><c:out value="${subject.name}"/></h3>
                             <c:if test="${not empty subject.description}"><p class="panel-note"><c:out value="${subject.description}"/></p></c:if>
                         </div>
-                        <div class="form-actions">
+                        <div class="actions">
                             <a class="button" href="<c:url value='/teacher/subjects/${subject.id}'/>#subject-topics">Add topic</a>
                             <a class="button button-outline" href="<c:url value='/teacher/subjects/${subject.id}'/>">Manage</a>
                         </div>
@@ -56,7 +56,7 @@
                                 </c:forEach>
                             </select>
                         </div>
-                        <button class="button button-outline" type="submit">Add to My subjects</button>
+                        <div class="actions"><button class="button button-outline" type="submit">Add to My subjects</button></div>
                     </form>
                 </c:otherwise>
             </c:choose>
@@ -72,7 +72,7 @@
                     <input id="book" type="file" name="curriculumFiles" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple aria-describedby="file-hint">
                     <p class="panel-note" id="file-hint">Upload the book or page images for this subject. PDF, JPEG, PNG, or WebP. Up to 10 files and 20 MB total. Faheem sends these files to Gemini when you generate an assessment.</p>
                 </div>
-                <button class="button" type="submit">Create subject</button>
+                <div class="actions"><button class="button" type="submit">Create subject</button></div>
             </form>
         </section>
         </div>

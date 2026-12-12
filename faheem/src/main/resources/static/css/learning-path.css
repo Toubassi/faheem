@@ -17,4 +17,4 @@
 .step-completed .step-heading h2 { color: var(--muted); }
 .step-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
 .step-heading h2 { flex: 1 1 12rem; font: 600 1.05rem/1.35 var(--display); overflow-wrap: anywhere; }
-.step-card .form-actions { margin-top: .8rem; }
+.step-card .actions { margin-top: .8rem; }

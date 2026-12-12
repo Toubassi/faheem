@@ -45,7 +45,7 @@
 .continue-panel .eyebrow { margin-bottom: .45rem; }
 .continue-panel h3 { font: 600 1.25rem/1.35 var(--display); overflow-wrap: anywhere; }
 .focus-heading { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
-.continue-panel .button { margin-top: .85rem; }
+.continue-panel .actions { margin-top: .85rem; }
 .student-progress-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 1.25rem; }
 .card-placeholder { margin-top: .75rem; color: var(--muted); font-size: .85rem; }
 #daily-challenge [hidden] { display: none; }
@@ -82,7 +82,6 @@
 @media (max-width: 960px) {
     .dashboard-header .site-bar { grid-template-columns: minmax(0, 1fr) minmax(9rem, 44%); padding-block: .4rem; }
     .dashboard-nav-left { display: grid; gap: .25rem; }
-    .dashboard-nav-right .button { min-height: 2.25rem; padding-inline: .55rem; }
     .student-nav a { min-height: 2.6rem; }
     .student-workspace [id] { scroll-margin-top: 7rem; }
     .student-progress-grid { grid-template-columns: 1fr; }

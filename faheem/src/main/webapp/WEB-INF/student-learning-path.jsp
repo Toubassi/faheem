@@ -65,7 +65,7 @@
                                 <c:if test="${not empty step.recommendation}"><p><c:out value="${step.recommendation}"/></p></c:if>
                                 <c:if test="${not empty step.topic.description}"><p><c:out value="${step.topic.description}"/></p></c:if>
                             </c:if>
-                            <form class="form-actions" method="post" action="<c:url value='/student/learning-path/${selectedSubject.id}/steps/${step.id}'/>">
+                            <form class="actions" method="post" action="<c:url value='/student/learning-path/${selectedSubject.id}/steps/${step.id}'/>">
                                 <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
                                 <input type="hidden" name="completed" value="${not step.completed}">
                                 <a class="button button-outline" href="<c:url value='/student/practice/topic/${step.topic.id}'/>">Practice</a>
