@@ -69,9 +69,9 @@
                     <label for="password">Temporary password</label>
                     <input id="password" name="password" type="password" required minlength="8" maxlength="100" autocomplete="new-password">
                 </div>
-                <button type="submit" class="button">
-                    Create student account
-                </button>
+                <div class="actions">
+                    <button type="submit" class="button">Create student account</button>
+                </div>
             </form>
         </section>
 
@@ -106,7 +106,7 @@
                                     <td><c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/></td>
                                     <td><c:out value="${student.username}"/></td>
                                     <td>
-                                        <div class="form-actions roster-actions">
+                                        <div class="actions">
                                             <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}'/>"
                                                aria-label="View details for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">View details</a>
                                             <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/dashboard'/>"
@@ -156,10 +156,12 @@
                                     <td>
                                         <%-- POST, not a link: this changes data, and Spring Security
                                              only accepts a POST carrying the CSRF token. --%>
-                                        <form method="post" action="<c:url value='/teacher/students/${student.id}/roster'/>">
-                                            <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
-                                            <button type="submit" class="button button-outline">Add to my students</button>
-                                        </form>
+                                        <div class="actions">
+                                            <form method="post" action="<c:url value='/teacher/students/${student.id}/roster'/>">
+                                                <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
+                                                <button type="submit" class="button button-outline">Add to my students</button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             </c:forEach>

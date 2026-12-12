@@ -61,7 +61,7 @@
                                             <c:forEach var="topic" items="${topics}"><option value="${topic.id}"<c:if test="${topic.id eq selectedTopicId}"> selected</c:if>><c:out value="${topic.name}"/></option></c:forEach>
                                         </select></label></div>
                                         <p class="panel-note">Generates ten questions with one minute per question.</p>
-                                        <button class="button" type="submit">Generate draft</button>
+                                        <div class="actions"><button class="button" type="submit">Generate draft</button></div>
                                     </form>
                                 </c:otherwise>
                             </c:choose>
@@ -97,7 +97,7 @@
                                     </c:forEach>
                                 </div>
                                 <p id="question-count" class="panel-note" role="status"></p>
-                                <div class="form-actions">
+                                <div class="actions">
                                     <button class="button button-outline" id="add-question" type="button">Add next question</button>
                                     <button class="button" type="submit" id="publish-manual">Publish manual assessment</button>
                                 </div>

@@ -198,7 +198,7 @@
 			<c:if test="${not attempt.generatedFeedback}">
 				<button id="generateAiBtn"
 				        data-url="${pageContext.request.contextPath}/student/assessment/${attempt.id}/ai"
-				        class="mt-5 rounded-lg bg-brand px-4 py-2.5 text-[13.5px] font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+				        class="button mt-5">
 					Generate AI assessment
 				</button>
 			</c:if>

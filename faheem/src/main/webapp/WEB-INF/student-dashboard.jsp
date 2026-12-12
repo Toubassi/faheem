@@ -69,7 +69,7 @@
             <fieldset class="challenge-answers">
                 <legend></legend>
                 <div data-challenge-choices></div>
-                <button class="button" type="submit">Check answer</button>
+                <div class="actions"><button class="button" type="submit">Check answer</button></div>
             </fieldset>
         </form>
         <p class="card-placeholder" role="status">Loading today's challenge…</p>
@@ -87,7 +87,7 @@
                 <c:url value="/student/learning-path" var="focusPathUrl">
                     <c:param name="subjectId" value="${focusTopic.subjectId}"/>
                 </c:url>
-                <div class="form-actions">
+                <div class="actions">
                     <a class="button" href="<c:out value='${focusPathUrl}'/>">Open learning path</a>
                     <a class="button button-outline" href="#subject-${focusTopic.subjectId}">Review subject topics</a>
                 </div>
@@ -95,7 +95,7 @@
             <c:otherwise>
                 <h3>Explore your subjects</h3>
                 <p>See what your teacher has assigned and browse the topics in each subject.</p>
-                <div class="form-actions">
+                <div class="actions">
                     <a class="button" href="#subjects">View subjects</a>
                     <a class="button button-outline" href="<c:url value='/student/learning-path'/>">Open learning path</a>
                 </div>
@@ -196,7 +196,7 @@
                 <h2 id="year-heading">School-year progress</h2>
                 <p><c:out value="${schoolChart.label()}"/> &middot; Monthly average assessment scores by subject</p>
             </div>
-            <div class="form-actions">
+            <div class="actions">
                 <c:if test="${schoolChart.year() gt 1900}">
                     <c:url var="previousYear" value="${dashboardPath}"><c:param name="schoolYear" value="${schoolChart.year() - 1}"/></c:url>
                     <a class="button button-outline" href="<c:out value='${previousYear}'/>#school-progress">Previous year</a>

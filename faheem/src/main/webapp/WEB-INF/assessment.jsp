@@ -21,7 +21,7 @@
             <section class="panel" id="assessment-ended" tabindex="-1" ${ended ? '' : 'hidden'}>
                 <h2>Assessment ended</h2>
                 <p>The 10-second warning expired. This sitting did not earn XP.</p>
-                <div class="form-actions">
+                <div class="actions">
                     <a class="button" href="<c:url value='${retryPath}'/>">Retry with new questions</a>
                     <a class="button button-outline" href="<c:url value='/student/assessments'/>">All assessments</a>
                 </div>
@@ -30,7 +30,7 @@
         <section class="panel" id="assessment-complete" tabindex="-1" hidden>
             <h2>Assessment complete</h2>
             <p id="assessment-score"></p>
-            <div class="form-actions">
+            <div class="actions">
                 <a class="button" id="assessment-results">View detailed results</a>
                 <a class="button button-outline" href="<c:url value='/student/assessments'/>">All assessments</a>
             </div>

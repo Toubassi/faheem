@@ -48,7 +48,7 @@
                                 <label><input type="radio" name="choice" value="${option.index}" required><span><c:out value="${choice}"/></span></label>
                             </c:forEach>
                         </fieldset>
-                        <div><button class="button" type="submit">Check answer</button></div>
+                        <div class="actions"><button class="button" type="submit">Check answer</button></div>
                     </form>
                 </c:otherwise>
             </c:choose>
