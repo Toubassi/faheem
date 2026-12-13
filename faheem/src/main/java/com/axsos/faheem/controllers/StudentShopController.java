@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.axsos.faheem.models.ShopItem;
+import com.axsos.faheem.models.Tutor;
 import com.axsos.faheem.services.StudentPrincipal;
 import com.axsos.faheem.services.StudentRewardsService;
 
@@ -28,6 +29,7 @@ public class StudentShopController {
 		Long studentId = StudentPrincipal.idOf(authentication);
 		model.addAttribute("items", List.of(ShopItem.values()));
 		model.addAttribute("owned", rewards.ownedSkins(studentId));
+		model.addAttribute("unlockedTutors", rewards.tutorLook(studentId).unlocked());
 		model.addAttribute("purchases", rewards.purchases(studentId));
 		return "student-shop";
 	}
@@ -51,13 +53,27 @@ public class StudentShopController {
 		return "redirect:/student/shop";
 	}
 
-	// Choose which bought skin the AI tutor wears ("" for the classic look).
+	// Choose which bought skin the AI tutor wears ("" for the everyday look).
+	// subjectId and topicId keep the open chat on the page after the change.
 	@PostMapping("/student/tutor/skin")
-	public String wear(@RequestParam(defaultValue = "") String skin, Authentication authentication,
-			RedirectAttributes redirect) {
+	public String wear(@RequestParam(defaultValue = "") String skin, @RequestParam(required = false) Long subjectId,
+			@RequestParam(required = false) Long topicId, Authentication authentication, RedirectAttributes redirect) {
 		ShopItem chosen = ShopItem.fromCode(skin);
 		rewards.wearSkin(StudentPrincipal.idOf(authentication), chosen != null && chosen.isSkin() ? chosen : null);
-		redirect.addFlashAttribute("status", "Your tutor changed outfit!");
+		return backToTutor(subjectId, topicId, redirect);
+	}
+
+	// Choose another unlocked tutor.
+	@PostMapping("/student/tutor/choose")
+	public String choose(@RequestParam String tutor, @RequestParam(required = false) Long subjectId,
+			@RequestParam(required = false) Long topicId, Authentication authentication, RedirectAttributes redirect) {
+		rewards.chooseTutor(StudentPrincipal.idOf(authentication), Tutor.fromCode(tutor));
+		return backToTutor(subjectId, topicId, redirect);
+	}
+
+	private String backToTutor(Long subjectId, Long topicId, RedirectAttributes redirect) {
+		if (subjectId != null) redirect.addAttribute("subjectId", subjectId);
+		if (topicId != null) redirect.addAttribute("topicId", topicId);
 		return "redirect:/student/tutor";
 	}
 }

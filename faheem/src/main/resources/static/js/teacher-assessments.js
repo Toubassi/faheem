@@ -1,12 +1,15 @@
 (() => {
-    const form = document.getElementById("manual-assessment");
+    // Used by the manual assessment form and the AI draft review form.
+    // A manual assessment needs exactly the limit; a draft keeps 1 to the limit.
+    const form = document.querySelector("[data-question-limit]");
     if (!form) return;
 
-    const list = form.querySelector("#manual-questions");
-    const add = form.querySelector("#add-question");
-    const publish = form.querySelector("#publish-manual");
-    const count = form.querySelector("#question-count");
+    const list = form.querySelector("[data-questions]");
+    const add = form.querySelector("[data-add-question]");
+    const publish = form.querySelector("[data-publish]");
+    const count = form.querySelector("[data-question-count]");
     const limit = Number(form.dataset.questionLimit);
+    const exact = form.hasAttribute("data-exact");
     form.noValidate = true;
 
     function validate(fields) {
@@ -22,7 +25,7 @@
         const size = list.children.length;
         count.textContent = `${size} of ${limit} questions`;
         add.disabled = size >= limit;
-        publish.disabled = size !== limit;
+        publish.disabled = exact && size !== limit;
         Array.from(list.children).forEach((question, index) => {
             question.querySelector("summary").textContent = `Question ${index + 1}`;
             question.querySelector(".remove-question").disabled = size === 1;
@@ -51,7 +54,7 @@
     });
 
     form.addEventListener("submit", event => {
-        if (list.children.length !== limit || !validate(form.elements)) event.preventDefault();
+        if ((exact && list.children.length !== limit) || !validate(form.elements)) event.preventDefault();
     });
     update();
 })();

@@ -73,7 +73,7 @@ public class StudentDashboardController {
 		studentService.render(student, schoolYear, model);
 		// Student-only cards: the "Up next" step and the streak on the player card.
 		model.addAttribute("upNext", learningPaths.upNext(student.getId()));
-		model.addAttribute("streak", student.streakOn(rewards.today()));
+		model.addAttribute("streak", activity.streak(student.getId()));
 		// The challenge card is only shown until today's question is answered.
 		model.addAttribute("challengeAnswered", student.dailyChallengeResult(rewards.today()) != null);
 		model.addAttribute("chestOpened", student.chestOpenedOn(rewards.today()));

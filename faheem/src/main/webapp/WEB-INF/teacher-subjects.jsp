@@ -32,28 +32,6 @@
             <c:if test="${empty subjects}"><p class="panel-note">Your subjects will appear here after you add them.</p></c:if>
         </section>
         <div class="details-sidebar">
-        <section class="panel" aria-labelledby="subject-library-heading">
-            <h2 id="subject-library-heading">Subject library</h2>
-            <c:choose>
-                <c:when test="${empty availableSubjects}"><p class="panel-note">No other subjects are available to add.</p></c:when>
-                <c:otherwise>
-                    <p class="panel-note">Add a copy of a subject’s name and topics to My subjects.</p>
-                    <form class="stack-form" method="post" action="<c:url value='/teacher/subjects/reuse'/>">
-                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
-                        <div class="field">
-                            <label for="existing-subject">Existing subject</label>
-                            <select id="existing-subject" name="sourceId" required>
-                                <option value="">Choose a subject</option>
-                                <c:forEach var="entry" items="${availableSubjects}">
-                                    <option value="${entry.id}"><c:out value="${entry.name}"/> · <c:out value="${entry.teacher.firstName}"/> <c:out value="${entry.teacher.lastName}"/></option>
-                                </c:forEach>
-                            </select>
-                        </div>
-                        <div class="actions"><button class="button button-outline" type="submit">Add to My subjects</button></div>
-                    </form>
-                </c:otherwise>
-            </c:choose>
-        </section>
         <section class="panel" id="create-subject" aria-labelledby="new-subject-heading">
             <h2 id="new-subject-heading">Create a new subject</h2>
             <form class="stack-form" method="post" enctype="multipart/form-data" action="<c:url value='/teacher/subjects'/>">
