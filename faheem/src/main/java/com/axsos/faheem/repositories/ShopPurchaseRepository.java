@@ -19,4 +19,7 @@ public interface ShopPurchaseRepository extends CrudRepository<ShopPurchase, Lon
 			order by purchase.boughtAt
 			""")
 	List<ShopPurchase> findOpenForTeacher(Long teacherId);
+
+	// admin: a student's purchases, removed before the student is deleted
+	List<ShopPurchase> findByStudentId(Long studentId);
 }

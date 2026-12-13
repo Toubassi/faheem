@@ -119,6 +119,44 @@
         </section>
     </div>
 
+    <%-- Every student assessment waits here until the teacher decides.
+         Passed completes the learning path steps whose topic scored 80%+. --%>
+    <section class="panel scroll-mt-24" id="reviews" aria-labelledby="reviews-heading">
+        <header class="section-heading"><h2 id="reviews-heading">Assessments to review</h2><span class="count"><c:out value="${reviews.size()}"/></span></header>
+        <c:choose>
+            <c:when test="${empty reviews}"><p class="panel-note mt-2">No assessments waiting. Students' results appear here after they submit.</p></c:when>
+            <c:otherwise>
+                <ul class="mt-3 grid gap-2">
+                    <c:forEach var="row" items="${reviews}">
+                        <c:set var="attempt" value="${row.attempt()}"/>
+                        <li class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line px-3 py-2">
+                            <div>
+                                <p class="font-semibold"><c:out value="${attempt.student.firstName}"/> <c:out value="${attempt.student.lastName}"/> &middot; <c:out value="${attempt.subject.name}"/></p>
+                                <p class="mt-1 text-sm text-muted"><strong class="text-ink"><c:out value="${attempt.score}"/>%</strong> (<c:out value="${attempt.correctAnswers}"/> of <c:out value="${attempt.totalQuestions}"/>) &middot; <c:out value="${attempt.completedAt.toLocalDate()}"/></p>
+                                <p class="mt-1 text-sm text-muted"><c:choose>
+                                    <c:when test="${empty row.strongTopics()}">No topic reached <c:out value="${passMark}"/>%, so passing completes no learning path step.</c:when>
+                                    <c:otherwise>Passing completes the learning path step for: <strong class="text-ink"><c:forEach var="name" items="${row.strongTopics()}" varStatus="loop"><c:out value="${name}"/><c:if test="${not loop.last}">, </c:if></c:forEach></strong> (<c:out value="${passMark}"/>%+).</c:otherwise>
+                                </c:choose></p>
+                            </div>
+                            <div class="actions">
+                                <form method="post" action="<c:url value='/teacher/attempts/${attempt.id}/review'/>">
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                                    <input type="hidden" name="passed" value="true">
+                                    <button class="button" type="submit">Passed</button>
+                                </form>
+                                <form method="post" action="<c:url value='/teacher/attempts/${attempt.id}/review'/>">
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                                    <input type="hidden" name="passed" value="false">
+                                    <button class="button button-outline" type="submit">Not passed</button>
+                                </form>
+                            </div>
+                        </li>
+                    </c:forEach>
+                </ul>
+            </c:otherwise>
+        </c:choose>
+    </section>
+
     <section class="panel" aria-labelledby="drafts-heading">
         <header class="section-heading"><h2 id="drafts-heading">Assessment drafts to review</h2></header>
         <c:choose>

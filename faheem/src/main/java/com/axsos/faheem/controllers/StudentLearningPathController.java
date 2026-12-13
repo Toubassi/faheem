@@ -72,9 +72,10 @@ public class StudentLearningPathController {
 	public String complete(@PathVariable Long subjectId, @PathVariable Long itemId, @RequestParam boolean completed,
 			Authentication authentication, RedirectAttributes redirect) {
 		learningPaths.setCompleted(StudentPrincipal.idOf(authentication), subjectId, itemId, completed);
-		redirect.addFlashAttribute("status", completed ? "Step marked complete." : "Step marked incomplete.");
-		// Shows the short "Step complete!" pop on the learning path page.
+		// Complete: only the short "Page complete!" pop that fades away (no
+		// second green message). Not done: a plain message, as before.
 		if (completed) redirect.addFlashAttribute("stepCompleted", true);
+		else redirect.addFlashAttribute("status", "Step marked incomplete.");
 		return backToPath(subjectId, redirect);
 	}
 

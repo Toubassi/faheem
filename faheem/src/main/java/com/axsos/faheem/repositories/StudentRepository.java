@@ -191,4 +191,16 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 		int getTotalXp();
 		long getActivityCount();
 	}
+
+	// admin overview: the five newest student accounts
+	List<Student> findTop5ByOrderByCreatedAtDesc();
+
+	/*
+	 * admin Students page: every student with their teachers and the
+	 * teachers' schools, A-Z. Only ONE list in the graph (teachers; a
+	 * teacher's school is a single value, not a list), for the
+	 * MultipleBagFetchException reason explained above.
+	 */
+	@EntityGraph(attributePaths = {"teachers", "teachers.school"})
+	List<Student> findAllByOrderByFirstNameAscLastNameAsc();
 }

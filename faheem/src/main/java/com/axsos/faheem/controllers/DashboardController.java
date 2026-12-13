@@ -19,6 +19,7 @@ import com.axsos.faheem.repositories.StudentRepository;
 import com.axsos.faheem.repositories.StudentRepository.TeacherDashboardStudent;
 import com.axsos.faheem.repositories.SubjectRepository;
 import com.axsos.faheem.repositories.TeacherRepository;
+import com.axsos.faheem.services.AssessmentReviewService;
 
 @Controller
 public class DashboardController {
@@ -28,16 +29,18 @@ public class DashboardController {
 	private final SubjectRepository subjects;
 	private final ShopPurchaseRepository purchases;
 	private final QuestionReportRepository reports;
+	private final AssessmentReviewService reviews;
 
 	public DashboardController(TeacherRepository teachers, AssessmentRepository assessments,
 			StudentRepository students, SubjectRepository subjects, ShopPurchaseRepository purchases,
-			QuestionReportRepository reports) {
+			QuestionReportRepository reports, AssessmentReviewService reviews) {
 		this.teachers = teachers;
 		this.assessments = assessments;
 		this.students = students;
 		this.subjects = subjects;
 		this.purchases = purchases;
 		this.reports = reports;
+		this.reviews = reviews;
 	}
 
 	@GetMapping("/teacher/dashboard")
@@ -60,6 +63,8 @@ public class DashboardController {
 		model.addAttribute("teacher", teacher);
 		model.addAttribute("requests", purchases.findOpenForTeacher(teacher.getId()));
 		model.addAttribute("reports", reports.findOpenForTeacher(teacher.getId()));
+		model.addAttribute("reviews", reviews.waitingForTeacher(teacher.getId()));
+		model.addAttribute("passMark", AssessmentReviewService.PASS_MARK);
 		model.addAttribute("drafts", assessments.findBySubjectTeacherIdAndPublishedFalseOrderByIdDesc(teacher.getId()));
 		model.addAttribute("subjects", teacherSubjects);
 		model.addAttribute("selectedSubject", selectedSubject);

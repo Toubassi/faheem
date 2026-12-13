@@ -163,3 +163,252 @@ Not committed or pushed.
 - `localStorage` / `sessionStorage` (sidebar open or closed, XP ring position)
 - `fetch` + `DOMParser` + `history.pushState` (AI Tutor page swaps its content without reloading)
 - `<details>` / `<summary>` (Add a student bar, draft questions, Review my answers)
+
+---
+
+# Admin dashboard (branch `admin-dashboard`, made from `master`)
+
+Not committed or pushed.
+
+## Admin login
+
+> **Changed in round 3:** there is no separate admin login any more. Admins sign in at `/login` with their email, `FAHEEM_ADMIN_USERNAME` is gone, and `AdminUserDetailsService`, `admin-login.jsp` and the admin Subjects pages were deleted. See the round 3 section below.
+
+- New **`Admin`** model, `admins` table and `AdminRepository` (`CrudRepository`). Admins get **`ROLE_ADMIN`**.
+- Admins sign in at **`/admin/login`** with a username. That page checks the `admins` table only (`AdminUserDetailsService`). Teachers and students keep using `/login`, which now checks only their own tables. A teacher's password can't open `/admin`, and an admin username can't clash with a student username.
+- After signing in, an admin lands on **`/admin`**. `/login` and `/` also send a signed-in admin there.
+- **First admin**: `AdminSeeder` creates one at startup from the environment variables **`FAHEEM_ADMIN_USERNAME`** and **`FAHEEM_ADMIN_PASSWORD`**. The password is hashed with BCrypt before it is saved.
+  - If either variable is missing, no admin is made.
+  - If that username already exists, the stored admin is left as it is: its password is not overwritten.
+  - The password is never written in the code, in `application.properties` or in the log.
+  - The log says one line, e.g. `[AdminSeeder] admin 'x' created`.
+
+## Admin pages (all locked to `ROLE_ADMIN`)
+
+| Page | What it does |
+|---|---|
+| **Overview** `/admin` | Counts of teachers, students and assessments. Recent activity: the latest 5 assessment results, the 5 newest students and the 5 newest teachers. |
+| **Teachers** `/admin/teachers` | Lists every teacher with their number of subjects and students, and whether they are Active or Disabled. **Add** a teacher. **Disable / Enable**: a disabled teacher can't sign in, and nothing else changes. **Delete** opens a confirm page. Delete is **blocked while the teacher owns subjects**: deleting them would also delete those subjects, their topics and questions. When it is allowed, their students are kept (only the link goes) and their questions are kept with no author. |
+| **Students** `/admin/students` | Every student with their teacher(s), XP and created date. A search box filters the rows (`admin-students.js`). |
+| **Subjects** `/admin/subjects` | **Add** a subject for a chosen teacher, since every subject still has an owner. **Edit** opens a page to rename it, change its description or **move it to another teacher**. **Remove**: that page says exactly what goes (the subject, its N topics and N curriculum files). Remove is **blocked** while any student is assigned the subject, or while it has questions, assessments, results, learning paths, progress records, AI tutor messages or question reports. The page lists which of these apply. |
+
+## Registration closed
+
+- `POST /register` is removed and is no longer public. Only the admin creates teacher accounts.
+- `GET /register` still opens the back page of the sign-in book. It now says "Teacher accounts are created by your school's Faheem admin", with no form.
+
+## Security fix: teachers change only their own students
+
+- `TeacherStudentService.update`, `delete`, `addTeacher` and `removeTeacher` now refuse with **403** unless `student.isTaughtBy(actingTeacherId)`. The confirm-delete page has the same check.
+- Any teacher can still **open** any student, but read-only: on another teacher's student the edit, teacher and delete panels are hidden.
+- **Behaviour change:** "Add to my students" on the Students page (**Other students**) is removed. If a teacher could add themselves to anyone's student, they could then edit or delete that student, which would undo the fix. Now one of the student's own teachers adds a colleague from the student's details page.
+
+## Database (Hibernate `ddl-auto=update` adds these on restart)
+
+- **New table** `admins`.
+- `teachers`: new column `disabled` (`default false`, so every existing teacher stays active; see the round 2 fix below).
+
+## Files
+
+- **New:**
+  - **Java:**
+    - `models/Admin.java`, `repositories/AdminRepository.java`, `dto/SubjectRemovalCheck.java`
+    - `services/AdminService.java`, `AdminTeacherService.java`, `AdminSubjectService.java`, `AdminUserDetailsService.java`
+    - `controllers/AdminController.java`, `AdminTeacherController.java`, `AdminSubjectController.java`
+    - `config/AdminSeeder.java`
+  - **JSP:** `admin-nav.jspf`, `admin-login.jsp`, `admin-overview.jsp`, `admin-teachers.jsp`, `admin-teacher-delete.jsp`, `admin-students.jsp`, `admin-subjects.jsp`, `admin-subject.jsp`
+  - **Static:** `js/admin-students.js`
+- **Changed:**
+  - **Java:**
+    - `SecurityConfig`, `AuthController`, `Teacher`, `FaheemUserDetailsService`
+    - `TeacherStudentService`, `TeacherStudentController`
+    - repositories (new query methods only): `Assessment`, `LearningPath`, `Question`, `QuestionReport`, `QuizAttempt`, `Student`, `StudentProgress`, `Subject`, `Teacher`, `TutorTurn`
+  - **JSP:** `auth-book.jsp`, `teacher-students.jsp`, `teacher-student-details.jsp`
+  - **Static:** `js/auth-book.js`
+
+## Beyond course basics (marked in the code)
+
+- **Two `SecurityFilterChain` beans** with `@Order` and `securityMatcher`: one for `/admin/**` with its own login page, one for everything else. Each chain sets its own `userDetailsService(...)`.
+- `@Value("${FAHEEM_ADMIN_USERNAME:}")` to read environment variables, plus `CommandLineRunner` (as in `DataSeeder`).
+- **Spring Data projection interfaces with JPQL sub-query counts** (`TeacherRepository.AdminTeacherRow`, `SubjectRepository.AdminSubjectRow`). This is the same style as the existing `TeacherDashboardStudent`.
+- `<details>`/`<summary>` for the Add teacher and Add subject bars, the same as Add a student.
+
+---
+
+# Admin dashboard, round 2: schools, subscriptions, revenue (same branch `admin-dashboard`)
+
+Not committed or pushed. Built on top of round 1.
+
+## School model
+
+- **New `School`** (`schools` table): name (unique), plan, price, start date.
+  - **Plan** is `MONTHLY` or `YEARLY`. It is stored as a plain string, the same way `Theme` is, and the values live in the `SubscriptionPlan` enum.
+  - **Price** is what one payment costs, kept as a `BigDecimal` / `DECIMAL(10,2)`.
+- **`Teacher.school`** is an optional `@ManyToOne`: a teacher can have no school. `School.teachers` is the `@OneToMany` side, with no cascade, so deleting a school can never delete teachers.
+- **Students have no school column.** A student's school is their teachers' school (`Student.getSchoolNames()`, which lists every distinct school, or "No school").
+- **New `SchoolPayment`** (`school_payments` table): one row per payment, with school, amount, paid date, and the period it covers (start and end dates, both included).
+
+## Admin controls
+
+| Page | What it does |
+|---|---|
+| **Schools** `/admin/schools` | Lists every school with its plan, price, teacher and student counts, total paid, next due date and status. **Add** a school. |
+| **School** `/admin/schools/{id}` | **Edit** the school. **Teachers**: add one (it moves them if they were in another school) or unassign one. **Record a payment**: the form is pre-filled with the plan price, today, and the next period. **Payment history**. **Delete** is blocked while the school has teachers or payments (payments are kept so revenue stays complete). Only an empty school can be deleted. |
+| **Teachers** | New **School** column with a dropdown and Save: assign, move, or choose "No school". The Add form now has an optional school. |
+| **Students** | **Add** a student (name, username, password, optional teachers). A new **School** column shows the school(s) worked out from the teachers. The username opens the **student page**, where the admin can edit name, username and password, tick the student's **teachers** (one form for assign, move and unassign), or **delete** the student after a confirm page. Deleting also removes the student's shop purchases and question reports. These have no cascade, so without this step the delete would fail on a foreign key. |
+| **Revenue** `/admin/revenue` | Total revenue, this year, this month. **Due and overdue** table (overdue first). **Revenue per school**, highest first. Latest 10 payments. |
+| **Overview** | New cards for **Total revenue** (with this month) and **Schools**, plus a **Payments due** list when any school is due or overdue. |
+
+### Due / overdue rule (`SchoolAccount`)
+
+- **Next due date** = the day after the last day already paid for, or the start date if nothing is paid yet.
+- **Overdue**: the next due date has passed.
+- **Due soon**: the next due date is today or within the next 7 days.
+- **Not started**: nothing paid yet, and the start date is more than 7 days away.
+- **Paid up**: anything else.
+- "Today" comes from the app's `Clock` (Asia/Jerusalem), like the daily challenge.
+
+### Payment checks (`AdminSchoolService.recordPayment`)
+
+- The amount must be more than 0, have at most 2 decimals, and fit in `DECIMAL(10,2)`.
+- The paid date can't be in the future.
+- The period can't end before it starts.
+- The period can't overlap one this school has already paid for.
+
+## Fix to round 1
+
+- `teachers.disabled` now has `@ColumnDefault("false")`. Before, Hibernate ran `add column disabled ... not null` with no default. On a database that already has teachers, H2 refused it, so the column was never added and teacher pages broke. MySQL fills old rows with 0, so it would probably have worked there, but now it works on both.
+
+## Database (Hibernate `ddl-auto=update` adds these on restart)
+
+- **New tables**: `schools`, `school_payments` (with a foreign key to `schools`).
+- `teachers`: new **nullable** column `school_id` with a foreign key to `schools`. Existing teachers get NULL, which means "no school".
+
+## Files
+
+- **New:**
+  - **Java:**
+    - `models/School.java`, `models/SchoolPayment.java`, `models/SubscriptionPlan.java`
+    - `repositories/SchoolRepository.java`, `repositories/SchoolPaymentRepository.java`
+    - `dto/SchoolAccount.java`
+    - `services/AdminSchoolService.java`, `services/AdminStudentService.java`
+    - `controllers/AdminSchoolController.java`, `controllers/AdminStudentController.java`
+  - **JSP:** `admin-schools.jsp`, `admin-school.jsp`, `admin-revenue.jsp`, `admin-student.jsp`, `admin-student-delete.jsp`, `admin-status-badge.jspf`
+  - **Static:** `js/admin-confirm.js` (asks "are you sure?" before deleting a school or unassigning a teacher)
+- **Changed:**
+  - **Java:**
+    - `Teacher` (school, column default), `Student` (`getSchoolNames`)
+    - `TeacherRepository`, `StudentRepository`, `ShopPurchaseRepository`, `QuestionReportRepository`
+    - `AdminService`, `AdminTeacherService`
+    - `AdminController` (Students moved to `AdminStudentController`), `AdminTeacherController`
+  - **JSP:** `admin-nav.jspf` (Schools and Revenue links), `admin-overview.jsp`, `admin-teachers.jsp`, `admin-students.jsp`
+
+## Beyond course basics (marked in the code)
+
+- `@ColumnDefault` (Hibernate annotation).
+- `BigDecimal` for money, and `<fmt:formatNumber>` from the JSTL `fmt` tags to show it.
+- `Clock` and `LocalDate` date maths (`plusMonths`, `toEpochDay`).
+- JPQL sub-queries in a projection, including `count(distinct ...)`, `coalesce(sum(...), 0)` and `max(...)` (`SchoolRepository.findAdminRows`).
+- `event.submitter` in `admin-confirm.js` (renamed `confirm-delete.js` in round 3).
+
+# Admin dashboard, round 3: one login, several admins, USD, confirmations (same branch `admin-dashboard`)
+
+Not committed or pushed. Built on top of rounds 1 and 2.
+
+## One sign-in page for everyone
+
+- `/admin/login`, its page and its separate security chain are **removed**. Admins sign in at the normal **`/login`** with their **email**, like teachers. They land on `/admin`.
+- `FaheemUserDetailsService` checks an email in this order: `admins` table (`ROLE_ADMIN`), then `teachers` (disabled teachers are still refused). Anything that is not an email is a student username.
+- `AdminUserDetailsService` is deleted, so there is again one `UserDetailsService` (the startup warning about two of them is gone).
+- An email can belong to an admin **or** a teacher, not both. Creating a teacher with an admin's email, or an admin with a teacher's email, is refused.
+- The sign-in subtitle now says "Teachers and admins use their email, students their username."
+
+## Admins
+
+- `Admin` now has an **`email`** (unique) instead of a username.
+- **Starting admins:** `AdminSeeder` creates `emil@faheem.com`, `bashar@faheem.com` and `yousef@faheem.com` at startup. They share one starting password, read from the environment variable **`FAHEEM_ADMIN_PASSWORD`** (BCrypt-hashed).
+  - Not set: no admin is made (one log line says so).
+  - Shorter than 8 characters or longer than 72 bytes: refused.
+  - An admin that already exists is skipped: its password is never overwritten on restart.
+  - `FAHEEM_ADMIN_USERNAME` is no longer used.
+- **New page `/admin/admins`** ("Admins" in the menu): lists every admin and marks "(you)". Any admin can **add an admin** (email, password, confirm password).
+
+## Other changes
+
+| Item | Change |
+|---|---|
+| **Currency** | Every amount shows in **USD** (`$1,200.00`). Price and amount labels say "(USD)". |
+| **Teachers table** | The school dropdown in each row gets real padding, a border, a rounded corner and room for its arrow. Tailwind's reset was stripping the browser's default look. |
+| **Delete confirmations** | Every delete button asks "Are you sure…?" first (`confirm-delete.js`, renamed from `admin-confirm.js`, now loaded on teacher and student pages too). It covers: admin delete teacher, student and school, and unassign; teacher delete student, topic and subject. Cancel keeps the item. |
+| **Subjects** | The admin **Subjects** pages are removed. Teachers manage their own subjects as before. A teacher who still owns subjects can't be deleted by the admin. The message now says: disable the account instead, or the teacher deletes those subjects first. |
+| **Overview** | The assessments count is removed. The cards are Total revenue, Schools, Teachers and Students. |
+| **Register page** | Still closed. It now has a **Contact us** link that opens an email to `contact@faheem.com`, with the three admins in CC. |
+| **Multiple teachers** | Confirmed, no change needed. A student can have several teachers (`student_teachers` join table). The admin ticks them on the student page, and a student's own teacher can add a colleague. |
+
+## Database (Hibernate `ddl-auto=update`)
+
+- `admins.email` is added.
+- **Fix for databases that ran round 1** (e.g. Bashar's): the old `admins.username` column was `NOT NULL`, so creating any new admin failed with "Field 'username' doesn't have a default value" and the app stopped at startup. Now:
+  - `LegacySchemaMigration` makes `admins.username` nullable on MySQL at startup, the same way it already handles the old `difficulty` columns. It deletes nothing.
+  - `AdminSeeder` catches a failure and prints one line instead of stopping the whole app.
+  - On a fresh database the column never exists and nothing happens.
+
+## Files
+
+- **Added:** `forms/AdminForm.java`, `controllers/AdminAccountController.java`, `WEB-INF/admin-admins.jsp`, `static/js/confirm-delete.js` (was `admin-confirm.js`)
+- **Changed:**
+  - **Java:** `SecurityConfig`, `FaheemUserDetailsService`, `Admin`, `AdminRepository`, `AdminSeeder`, `AdminService`, `AdminTeacherService`, `AdminController`
+  - **JSP:** `auth-book.jsp`, `admin-nav.jspf`, `admin-overview.jsp`, `admin-teachers.jsp`, `admin-teacher-delete.jsp`, `admin-student-delete.jsp`, `admin-school.jsp`, `admin-schools.jsp`, `admin-revenue.jsp`, `teacher-head.jspf`, `student-head.jspf`, `teacher-student-delete.jsp`, `teacher-subject.jsp`
+  - Repositories: unused round-1 `count...` methods for the old Subjects page were removed.
+- **Deleted:**
+  - `AdminUserDetailsService.java`, `AdminSubjectController.java`, `AdminSubjectService.java`, `dto/SubjectRemovalCheck.java`
+  - `admin-login.jsp`, `admin-subjects.jsp`, `admin-subject.jsp`
+
+## Beyond course basics (marked in the code)
+
+- `event.submitter` and `window.confirm` in `confirm-delete.js`.
+- `@Value("${FAHEEM_ADMIN_PASSWORD:}")` with a `CommandLineRunner`.
+- A `mailto:` link with `cc` and `subject`.
+
+# Assessment review, auto-complete, fewer messages (same branch `admin-dashboard`)
+
+Not committed or pushed. Built on top of the admin rounds.
+
+## Teacher review for every assessment
+
+- Every new assessment attempt is saved as **Waiting for review**. The student sees an **orange note** instead of a success message, in two places: on the "Assessment complete" panel and on the result page. The result page heading also says "Thanks for finishing" instead of "Excellent work" until the teacher decides.
+- The teacher dashboard has a new **Assessments to review** panel. Each row shows the student, subject, score and date, plus which learning path steps a pass would complete. There is a **Passed** and a **Not passed** button for each. A teacher sees only attempts on their own subjects. A second decision on the same attempt is refused (404).
+- After the review the student sees a **green "Passed!"** or a **red "Not passed."** note on the result page. The Assessments page has a new **Your recent results** list (the newest 10), with a Waiting / Passed / Not passed badge on each result and a link to its result page.
+- Attempts made before this change have no review status. They show no note and never appear for review.
+
+## Auto-complete at 80%
+
+- When the teacher marks an attempt **Passed**, every step on the student's learning path for that subject is marked complete if its topic scored **80% or more** in that attempt. A manual assessment covers one topic, so for those it is simply the overall score.
+- **Why after the pass, not at submission:** completing at submission would let a "Not passed" contradict a step that is already done. In the meantime the student could also have opened that page's gold pack. Waiting for the pass means nothing ever has to be undone.
+- What each outcome does:
+  - Not passed: completes nothing, even at 80%+.
+  - Passed with a topic under 80%: completes nothing for that topic.
+- The student's own **Mark complete** button still works as before.
+
+## Fewer messages
+
+- **Mark complete** now shows only the "✔ Page complete!" pop-up that fades away. The green "Step marked complete." message is gone. "Mark not done" still says "Step marked incomplete."
+- **Sign out** now goes to plain `/login`, and the "You have been signed out." message is removed from `auth-book.jsp`.
+
+## Database (Hibernate `ddl-auto=update`)
+
+- `quiz_attempts`: new columns `review_status` (varchar 20) and `reviewed_at` (datetime). Both are **nullable**, so MySQL adds them to a table that already has rows. Null means "from before reviews".
+
+## Files
+
+- **Added:** `services/AssessmentReviewService.java`, `controllers/TeacherReviewController.java` (`POST /teacher/attempts/{id}/review`)
+- **Changed:**
+  - **Java:** `QuizAttempt`, `QuizAttemptRepository`, `AssessmentSubmissionService`, `StudentLearningPathService` (`completeSteps`), `StudentLearningPathController`, `AssessmentController`, `DashboardController`, `SecurityConfig`
+  - **JSP:** `assessment.jsp`, `assessmentResult.jsp`, `assessmentSubjects.jsp`, `teacherDashboard.jsp`, `auth-book.jsp`
+
+## Beyond course basics (marked in the code)
+
+- A Java `record` (`AssessmentReviewService.ReviewRow`), read in the JSP as `${row.attempt()}`.
+- `stream().map(...).toList()` in `AssessmentReviewService`.
+- The shared `Clock` bean for `reviewedAt`.
+- A derived query that walks two relations: `findBySubjectTeacherIdAndReviewStatus...`.
