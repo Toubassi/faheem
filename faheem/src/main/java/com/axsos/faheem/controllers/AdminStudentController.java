@@ -100,13 +100,6 @@ public class AdminStudentController {
 		return "redirect:/admin/students/" + id + "#teachers";
 	}
 
-	@GetMapping("/{id}/delete")
-	public String confirmDelete(@PathVariable Long id, Model model) {
-		model.addAttribute("adminSection", "students");
-		model.addAttribute("student", studentService.find(id));
-		return "admin-student-delete";
-	}
-
 	@PostMapping("/{id}/delete")
 	public String delete(@PathVariable Long id, RedirectAttributes redirect) {
 		studentService.delete(id);

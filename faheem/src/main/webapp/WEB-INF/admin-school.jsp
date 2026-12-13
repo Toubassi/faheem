@@ -7,7 +7,7 @@
     <title>School | Faheem admin</title>
     <%@ include file="teacher-head.jspf" %>
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink">
+<body class="min-h-screen bg-canvas font-sans text-ink staff-ui lg:pl-[var(--sidebar-w)]">
 <%@ include file="admin-nav.jspf" %>
 <main class="workspace">
     <header class="workspace-title">
@@ -17,7 +17,6 @@
             &middot; <c:out value="${account.teacherCount}"/> teachers &middot; <c:out value="${account.studentCount}"/> students</p>
     </header>
 
-    <%@ include file="classroom-messages.jspf" %>
 
     <div class="grid gap-4 sm:grid-cols-3">
         <div class="panel"><p class="panel-note">Total paid</p>
@@ -78,7 +77,7 @@
                     <c:otherwise>
                         <ul class="data-list mt-2">
                             <c:forEach var="teacher" items="${schoolTeachers}">
-                                <li class="subject-topic teacher-row">
+                                <li class="subject-row teacher-row">
                                     <span><strong><c:out value="${teacher.firstName}"/> <c:out value="${teacher.lastName}"/></strong>
                                         <span class="panel-note block"><c:out value="${teacher.email}"/></span></span>
                                     <form class="actions" method="post" action="<c:url value='/admin/schools/${school.id}/teachers/${teacher.id}/remove'/>">

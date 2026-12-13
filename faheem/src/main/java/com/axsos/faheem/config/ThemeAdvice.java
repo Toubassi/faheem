@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import com.axsos.faheem.models.Theme;
 import com.axsos.faheem.repositories.StudentRepository;
 import com.axsos.faheem.repositories.TeacherRepository;
-import com.axsos.faheem.services.StudentPrincipal;
 
 /**
  * Puts the current theme id into the model of EVERY page.
@@ -20,17 +19,28 @@ import com.axsos.faheem.services.StudentPrincipal;
  * can write <html data-theme="${currentTheme}"> without a single controller
  * having to remember to set it.
  *
- * The alternative was editing 19 controllers and never forgetting one.
+ * The alternative was editing every controller and never forgetting one.
  */
 @ControllerAdvice
 public class ThemeAdvice {
 
-	private final StudentRepository students;
-	private final TeacherRepository teachers;
+	private final StudentRepository studentRepo;
+	private final TeacherRepository teacherRepo;
 
-	public ThemeAdvice(StudentRepository students, TeacherRepository teachers) {
-		this.students = students;
-		this.teachers = teachers;
+	public ThemeAdvice(StudentRepository studentRepo, TeacherRepository teacherRepo) {
+		this.studentRepo = studentRepo;
+		this.teacherRepo = teacherRepo;
+	}
+
+	// The name in the teacher / admin sidebar. Students get theirs from
+	// StudentNavigationConfig. Teachers show their full name; an admin
+	// shows the name they signed in with.
+	@ModelAttribute("navStaffName")
+	public String navStaffName(Authentication authentication) {
+		if (authentication == null || authentication.getPrincipal() instanceof StudentPrincipal) return "";
+		return teacherRepo.findByEmail(authentication.getName())
+				.map(teacher -> (teacher.getFirstName() + " " + teacher.getLastName()).strip())
+				.orElse(authentication.getName());
 	}
 
 	@ModelAttribute("currentTheme")
@@ -46,7 +56,7 @@ public class ThemeAdvice {
 		 * Spring's plain User and we look the row up by name.
 		 */
 		if (!(authentication.getPrincipal() instanceof StudentPrincipal)) {
-			return teachers.findByEmail(authentication.getName())
+			return teacherRepo.findByEmail(authentication.getName())
 					.map(teacher -> Theme.fromId(teacher.getTheme()).getId())
 					.orElse(Theme.AUTO.getId());
 		}
@@ -57,7 +67,7 @@ public class ThemeAdvice {
 		 * would leave data-theme pointing at nothing. fromId falls back
 		 * to AUTO, so the page always gets a theme that is really there.
 		 */
-		return students.findById(StudentPrincipal.idOf(authentication))
+		return studentRepo.findById(StudentPrincipal.idOf(authentication))
 				.map(student -> Theme.fromId(student.getTheme()).getId())
 				.orElse(Theme.AUTO.getId());
 	}

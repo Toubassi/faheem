@@ -21,12 +21,12 @@ import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 
 @Service
-public class GeminiClient {
+public class GeminiService {
     private static final String MODEL = "gemini-3.5-flash-lite";
     private final RestClient client;
     private final String apiKey;
 
-    public GeminiClient(@Value("${faheem.gemini.api-key:}") String apiKey,
+    public GeminiService(@Value("${faheem.gemini.api-key:}") String apiKey,
             @Value("${faheem.gemini.base-url}") String baseUrl) {
         this.apiKey = apiKey.strip();
         var factory = new JdkClientHttpRequestFactory(
@@ -40,7 +40,7 @@ public class GeminiClient {
     }
 
     public String respond(String instructions, List<Content> contents, int maxTokens) {
-        return AiText.readable(request(instructions + "\n" + AiText.FORMAT, contents, maxTokens, "text/plain"));
+        return AiTextService.readable(request(instructions + "\n" + AiTextService.FORMAT, contents, maxTokens, "text/plain"));
     }
 
     public String respondJson(String instructions, List<Content> contents, int maxTokens) {

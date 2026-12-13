@@ -1,0 +1,33 @@
+<%-- The question boxes of the New and Edit assessment forms. "rows" is a
+     list of TeacherAssessmentService.DraftQuestion. Every box repeats the
+     same field names (question, a, b, c, d, correct, explanation), so the
+     server reads them back in order. teacher-assessments.js adds and
+     removes boxes; there is no upper limit. --%>
+<div class="grid gap-3" data-questions>
+    <c:forEach var="row" items="${rows}" varStatus="step">
+        <details class="author-question bg-card" ${step.first or not empty error ? 'open' : ''}>
+            <summary class="flex items-center justify-between gap-3 px-4 py-3 font-fun text-lg font-bold">
+                <span data-question-number>Question ${step.count}</span>
+                <span class="max-w-[60%] truncate text-[15px] font-semibold text-faint"><c:out value="${row.question()}"/></span>
+            </summary>
+            <fieldset class="grid gap-3 border-0 p-4 pt-1">
+                <div class="field"><label>Question<textarea name="question" maxlength="500" rows="2" required><c:out value="${row.question()}"/></textarea></label></div>
+                <div class="option-grid">
+                    <div class="field"><label>Choice A<input name="a" maxlength="200" required value="<c:out value='${row.a()}'/>"></label></div>
+                    <div class="field"><label>Choice B<input name="b" maxlength="200" required value="<c:out value='${row.b()}'/>"></label></div>
+                    <div class="field"><label>Choice C<input name="c" maxlength="200" required value="<c:out value='${row.c()}'/>"></label></div>
+                    <div class="field"><label>Choice D<input name="d" maxlength="200" required value="<c:out value='${row.d()}'/>"></label></div>
+                </div>
+                <div class="field max-w-[14rem]"><label>Right answer<select name="correct">
+                    <c:forTokens var="letter" items="A,B,C,D" delims=","><option value="${letter}"<c:if test="${row.correct() eq letter}"> selected</c:if>>Choice <c:out value="${letter}"/></option></c:forTokens>
+                </select></label></div>
+                <div class="field"><label>Explanation (optional)<textarea name="explanation" maxlength="1000" rows="2"><c:out value="${row.explanation()}"/></textarea></label></div>
+                <div><button class="button button-danger-outline remove-question" type="button">Remove question</button></div>
+            </fieldset>
+        </details>
+    </c:forEach>
+</div>
+<div class="mt-3 flex flex-wrap items-center gap-3">
+    <button class="button button-outline" type="button" data-add-question>+ Add question</button>
+    <span class="rounded-full bg-brand-tint px-3 py-1 font-bold text-brand" role="status" data-question-count></span>
+</div>

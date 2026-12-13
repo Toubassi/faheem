@@ -18,11 +18,21 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
-
-
+/*
+ * A learning path a teacher gives one student: an ordered list of SUBJECTS
+ * (one LearningPathItem per subject). A teacher has at most one path per
+ * student, which they can edit or remove.
+ *
+ * Paths made before topics were removed were "one subject, a list of topics".
+ * They are kept in the table with analysisSource = "TEACHER" (never shown
+ * again); SubjectMigration turns them into one SUBJECTS path per teacher.
+ */
 @Entity
 @Table(name="learning_paths")
 public class LearningPath {
+
+	// the only kind of path the app creates and shows now
+	public static final String SUBJECTS = "SUBJECTS";
 
 	@Id
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
@@ -31,11 +41,9 @@ public class LearningPath {
 	@Column(nullable=false)
 	private LocalDateTime createdAt;
 
-	// the validated analysis, stored so the results page never calls the AI twice
 	@Column(columnDefinition="TEXT")
 	private String aiSummary;
 
-	// New paths are assigned by the teacher. Legacy sources remain stored.
 	@Column(nullable=false, length=20)
 	private String analysisSource;
 
@@ -43,9 +51,11 @@ public class LearningPath {
 	@JoinColumn(name="student_id", nullable=false)
 	private Student student;
 
+	// The teacher who made the path. Nullable in the database only so the
+	// column can be added to a table that already has rows.
 	@ManyToOne(fetch=FetchType.EAGER)
-	@JoinColumn(name="subject_id", nullable=false)
-	private Subject subject;
+	@JoinColumn(name="teacher_id")
+	private Teacher teacher;
 
 	@OneToMany(mappedBy="learningPath", cascade=CascadeType.ALL, orphanRemoval=true)
 	@OrderBy("orderNumber ASC")
@@ -55,27 +65,26 @@ public class LearningPath {
 
 	@PrePersist
 	protected void onCreate() {
-		this.createdAt = LocalDateTime.now();
+		if (this.createdAt == null) this.createdAt = LocalDateTime.now();
 	}
 
 	public Long getId() { return id; }
 	public void setId(Long id) { this.id = id; }
-
 	public LocalDateTime getCreatedAt() { return createdAt; }
 	public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-
 	public String getAiSummary() { return aiSummary; }
 	public void setAiSummary(String aiSummary) { this.aiSummary = aiSummary; }
-
 	public String getAnalysisSource() { return analysisSource; }
 	public void setAnalysisSource(String analysisSource) { this.analysisSource = analysisSource; }
-
 	public Student getStudent() { return student; }
 	public void setStudent(Student student) { this.student = student; }
-
-	public Subject getSubject() { return subject; }
-	public void setSubject(Subject subject) { this.subject = subject; }
-
+	public Teacher getTeacher() { return teacher; }
+	public void setTeacher(Teacher teacher) { this.teacher = teacher; }
 	public List<LearningPathItem> getItems() { return items; }
 	public void setItems(List<LearningPathItem> items) { this.items = items; }
+
+	// for the JSPs: how many steps are done
+	public long getCompletedCount() {
+		return items.stream().filter(LearningPathItem::isCompleted).count();
+	}
 }

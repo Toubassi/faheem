@@ -1,17 +1,16 @@
+// The question editor on New assessment and Edit assessment.
+// "Add question" copies the first question box (empty); "Remove" deletes a
+// box (at least one stays). There is no upper limit on questions.
 (() => {
-    // Used by the manual assessment form and the AI draft review form.
-    // A manual assessment needs exactly the limit; a draft keeps 1 to the limit.
-    const form = document.querySelector("[data-question-limit]");
+    const form = document.querySelector("[data-question-editor]");
     if (!form) return;
 
     const list = form.querySelector("[data-questions]");
     const add = form.querySelector("[data-add-question]");
-    const publish = form.querySelector("[data-publish]");
     const count = form.querySelector("[data-question-count]");
-    const limit = Number(form.dataset.questionLimit);
-    const exact = form.hasAttribute("data-exact");
     form.noValidate = true;
 
+    // Opens the box with the first problem and shows the browser's message.
     function validate(fields) {
         const invalid = Array.from(fields).find(field => field.willValidate && !field.validity.valid);
         if (!invalid) return true;
@@ -23,21 +22,18 @@
 
     function update() {
         const size = list.children.length;
-        count.textContent = `${size} of ${limit} questions`;
-        add.disabled = size >= limit;
-        publish.disabled = exact && size !== limit;
+        count.textContent = size === 1 ? "1 question" : size + " questions";
         Array.from(list.children).forEach((question, index) => {
-            question.querySelector("summary").textContent = `Question ${index + 1}`;
+            question.querySelector("[data-question-number]").textContent = "Question " + (index + 1);
             question.querySelector(".remove-question").disabled = size === 1;
         });
     }
 
     add.addEventListener("click", () => {
-        if (list.children.length >= limit || !validate(list.querySelectorAll("input, textarea, select"))) return;
         const row = list.firstElementChild.cloneNode(true);
-        row.open = false;
         row.querySelectorAll("input, textarea").forEach(field => { field.value = ""; });
         row.querySelector("select").selectedIndex = 0;
+        list.querySelectorAll("details").forEach(other => { other.open = false; });
         list.append(row);
         row.open = true;
         update();
@@ -54,7 +50,8 @@
     });
 
     form.addEventListener("submit", event => {
-        if ((exact && list.children.length !== limit) || !validate(form.elements)) event.preventDefault();
+        // Only the buttons that save check the fields (not "Back").
+        if (!validate(form.elements)) event.preventDefault();
     });
     update();
 })();

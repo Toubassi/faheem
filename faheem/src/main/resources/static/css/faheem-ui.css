@@ -1,0 +1,115 @@
+/* ===========================================================
+   Shared on EVERY signed-in page (student, teacher, admin):
+   the fading message pop-up (toast) and the delete confirm box.
+   Below them: the teacher / admin skin, so their pages use the same
+   rounded cards, thick borders and pill buttons as the student pages.
+   =========================================================== */
+
+/* ---------- Toast: status and error messages ----------
+   Fixed at the top, fades away by itself (status) or stays until closed
+   (error). OUTSIDE COURSE BASICS: @keyframes. */
+.toast-stack {
+    position: fixed; top: 1rem; right: 1rem; z-index: 80; display: grid; gap: .6rem;
+    width: min(26rem, calc(100% - 2rem)); pointer-events: none;
+}
+.toast {
+    display: flex; align-items: flex-start; gap: .75rem; padding: .85rem 1rem; pointer-events: auto;
+    border: 2px solid var(--notice-border); border-radius: 1.25rem; background: var(--teal-tint); color: var(--teal-text);
+    font-weight: 600; box-shadow: 0 6px 0 var(--line), 0 12px 28px -12px var(--shadow);
+}
+.toast-error { border-color: var(--danger-border); background: var(--danger-tint); color: var(--danger-text); }
+.toast p { flex: 1; margin: 0; overflow-wrap: anywhere; }
+.toast button {
+    flex: 0 0 auto; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; margin: -.2rem -.3rem 0 0;
+    border: 0; border-radius: 999px; background: transparent; color: inherit; font-size: 1rem; cursor: pointer;
+}
+.toast button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+@media not (prefers-reduced-motion: reduce) {
+    .toast { animation: toast-in .35s ease-out; }
+    .toast[data-fade] { animation: toast-in .35s ease-out, toast-out .5s ease-in 4.5s forwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .toast[data-fade] { animation: toast-gone 0s linear 5s forwards; }
+}
+@keyframes toast-in { from { opacity: 0; transform: translateY(-.75rem); } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(-.75rem); visibility: hidden; } }
+@keyframes toast-gone { to { visibility: hidden; } }
+
+/* ---------- Delete confirm box (confirm-modal.jspf + confirm-delete.js) ----------
+   OUTSIDE COURSE BASICS: the <dialog> element and its ::backdrop. */
+.confirm-dialog {
+    width: min(27rem, calc(100% - 2rem)); padding: 0; border: 2px solid var(--line); border-radius: 1.75rem;
+    background: var(--paper); color: var(--ink); box-shadow: 0 8px 0 var(--line), 0 24px 60px -20px var(--shadow);
+}
+.confirm-dialog::backdrop { background: rgb(20 16 40 / .45); backdrop-filter: blur(3px); }
+@media not (prefers-reduced-motion: reduce) {
+    .confirm-dialog[open] { animation: confirm-in .22s ease-out; }
+}
+@keyframes confirm-in { from { opacity: 0; transform: translateY(.75rem) scale(.97); } }
+
+/* ===========================================================
+   Teacher and admin skin (the student look)
+   =========================================================== */
+.staff-ui { font-size: 1rem; }
+.staff-ui .workspace { width: min(100% - 2rem, 72rem); padding-block: 1.75rem 3rem; }
+.staff-ui .workspace-title h1, .staff-ui .teacher-dashboard-heading h1 {
+    font: 800 clamp(1.9rem, 4vw, 2.6rem)/1.15 "Baloo 2", var(--display);
+}
+.staff-ui .eyebrow { color: var(--brand); font-weight: 800; letter-spacing: .12em; }
+.staff-ui .panel {
+    padding: clamp(1.1rem, 3vw, 1.5rem); border: 2px solid var(--line); border-radius: 1.5rem;
+    background: var(--paper); box-shadow: 0 6px 0 var(--line);
+}
+.staff-ui .section-heading h2, .staff-ui .panel > h2:not(.eyebrow), .staff-ui .panel h2 {
+    font: 800 1.35rem/1.25 "Baloo 2", var(--display);
+}
+.staff-ui .panel h3 { font: 700 1.1rem/1.3 "Baloo 2", var(--display); }
+.staff-ui .panel-note, .staff-ui .empty-state p { font-size: .95rem; }
+.staff-ui .count { font-weight: 800; }
+
+/* Pill buttons with the pressed-down shadow the student pages use. */
+.staff-ui .button {
+    min-height: 2.75rem; padding: .55rem 1.3rem; border-radius: 999px; border-width: 2px;
+    font: 700 1.02rem/1.1 "Baloo 2", var(--display); box-shadow: 0 4px 0 var(--brand-hover);
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 150ms ease;
+}
+.staff-ui .button:hover { box-shadow: 0 4px 0 var(--brand-hover); }
+.staff-ui .button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--brand-hover); }
+.staff-ui .button-outline { border-color: var(--line); background: var(--paper); color: var(--brand); box-shadow: 0 4px 0 var(--line); }
+.staff-ui .button-outline:hover { background: var(--brand-tint); color: var(--brand); box-shadow: 0 4px 0 var(--line); }
+.staff-ui .button-outline:active { box-shadow: 0 1px 0 var(--line); }
+.staff-ui .button-danger { background: var(--danger-text); box-shadow: 0 4px 0 var(--danger-hover); }
+.staff-ui .button-danger:hover { box-shadow: 0 4px 0 var(--danger-hover); }
+.staff-ui .button-danger-outline { border-color: var(--danger-border); background: var(--paper); color: var(--danger-text); box-shadow: 0 4px 0 var(--danger-border); }
+.staff-ui .student-table .button { min-height: 2.35rem; padding: .35rem .95rem; font-size: .95rem; }
+
+/* Fields and dropdowns: thick border, round corners, brand focus. */
+.staff-ui .field label { font-size: .95rem; font-weight: 700; color: var(--ink); }
+.staff-ui .field input, .staff-ui .field select, .staff-ui .field textarea, .staff-ui select,
+.staff-ui input[type="text"], .staff-ui input[type="search"], .staff-ui input[type="email"],
+.staff-ui input[type="password"], .staff-ui input[type="number"], .staff-ui textarea {
+    min-height: 2.85rem; border: 2px solid var(--line); border-radius: 1rem; background-color: var(--paper);
+    color: var(--ink); font-size: 1rem;
+}
+.staff-ui textarea { padding: .6rem .9rem; }
+.staff-ui :is(input, select, textarea):focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-tint); }
+
+/* Tables inside cards. */
+.staff-ui .student-table thead th { background: var(--brand-tint); color: var(--brand-hover); }
+.staff-ui .student-table td { border-bottom: 2px solid var(--line); }
+
+/* <details> dropdown buttons look like outline pills. */
+.staff-ui details.dropdown > summary, .staff-ui .panel details > summary {
+    border: 2px solid var(--line); border-radius: 999px; font-weight: 700; color: var(--brand);
+}
+.staff-ui .author-question { border: 2px solid var(--line); border-radius: 1.25rem; overflow: hidden; }
+.staff-ui .author-question > summary { border: 0; border-radius: 0; }
+
+/* Old inline notices that are still used for form errors. */
+.staff-ui .notice { border-width: 2px; border-radius: 1rem; font-weight: 600; }
+
+/* Status badges inside staff tables (Active, Disabled, Paid...) never break mid-word. */
+.staff-ui td > span[class*="rounded"] { display: inline-block; white-space: nowrap; border-radius: 999px; padding: .15rem .65rem; }
+/* Checkboxes and radio buttons in the Faheem purple instead of the browser blue. */
+.staff-ui input[type="checkbox"], .staff-ui input[type="radio"] { accent-color: var(--brand); width: 1.1rem; height: 1.1rem; }
+.staff-ui fieldset { border-radius: 1rem; }

@@ -1,7 +1,11 @@
 package com.axsos.faheem.services;
 
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.http.HttpStatus;
@@ -10,133 +14,194 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.axsos.faheem.forms.StudentCreationForm;
 import com.axsos.faheem.forms.StudentEditForm;
+import com.axsos.faheem.models.QuizAttempt;
 import com.axsos.faheem.models.Student;
 import com.axsos.faheem.models.Subject;
 import com.axsos.faheem.models.Teacher;
+import com.axsos.faheem.repositories.QuestionReportRepository;
+import com.axsos.faheem.repositories.QuizAttemptRepository;
+import com.axsos.faheem.repositories.ShopPurchaseRepository;
 import com.axsos.faheem.repositories.StudentRepository;
+import com.axsos.faheem.repositories.SubjectRepository;
 import com.axsos.faheem.repositories.TeacherRepository;
 
+/*
+ * A teacher's students. A teacher only reaches students linked to them
+ * (student_teachers): every method checks it, so typing another id in the
+ * address bar gives "not found".
+ */
 @Service
 public class TeacherStudentService {
 
-	private final StudentRepository students;
-	private final TeacherRepository teachers;
+	private final StudentRepository studentRepo;
+	private final TeacherRepository teacherRepo;
+	private final SubjectRepository subjectRepo;
+	private final QuizAttemptRepository quizAttemptRepo;
+	private final ShopPurchaseRepository shopPurchaseRepo;
+	private final QuestionReportRepository questionReportRepo;
+	private final StudentService studentService;
+	private final SchoolYearProgressService progressService;
 	private final PasswordEncoder passwordEncoder;
 
-	public TeacherStudentService(StudentRepository students,
-	                             TeacherRepository teachers,
-	                             PasswordEncoder passwordEncoder) {
-		this.students = students;
-		this.teachers = teachers;
+	public TeacherStudentService(StudentRepository studentRepo, TeacherRepository teacherRepo,
+			SubjectRepository subjectRepo, QuizAttemptRepository quizAttemptRepo,
+			ShopPurchaseRepository shopPurchaseRepo, QuestionReportRepository questionReportRepo,
+			StudentService studentService, SchoolYearProgressService progressService, PasswordEncoder passwordEncoder) {
+		this.studentRepo = studentRepo;
+		this.teacherRepo = teacherRepo;
+		this.subjectRepo = subjectRepo;
+		this.quizAttemptRepo = quizAttemptRepo;
+		this.shopPurchaseRepo = shopPurchaseRepo;
+		this.questionReportRepo = questionReportRepo;
+		this.studentService = studentService;
+		this.progressService = progressService;
 		this.passwordEncoder = passwordEncoder;
 	}
 
-	@Transactional
-	public boolean update(Long id, Long teacherId, StudentEditForm form) {
-		Student student = ownStudent(id, teacherId);
-		if (students.existsByUsernameAndIdNot(form.getUsername(), id)) {
-			return false;
+	public List<Student> roster(Long teacherId) {
+		return studentRepo.findByTeachersIdOrderByFirstNameAsc(teacherId);
+	}
+
+	// One of the teacher's students (with their subjects), or 404.
+	public Student ownStudent(Long teacherId, Long studentId) {
+		return studentRepo.findWithSubjectsByIdAndTeachersId(studentId, teacherId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."));
+	}
+
+	// The checks the form annotations cannot do. Empty list = OK.
+	public List<String> problemsWith(StudentCreationForm form) {
+		List<String> problems = new ArrayList<>();
+		if (form.getUsername() != null && studentRepo.existsByUsername(form.getUsername().trim())) {
+			problems.add("That username is already in use.");
 		}
+		if (form.getPassword() != null && form.getPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
+			problems.add("The password must be at most 72 bytes.");
+		}
+		return problems;
+	}
 
-		Set<Long> selectedIds = new HashSet<>(form.getSubjectIds());
+	// A new student, linked to this teacher.
+	@Transactional
+	public Student create(Long teacherId, StudentCreationForm form) {
+		Teacher teacher = teacherRepo.findById(teacherId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher account not found."));
+		Student student = new Student();
+		student.setFirstName(form.getFirstName().trim());
+		student.setLastName(form.getLastName().trim());
+		student.setUsername(form.getUsername().trim());
+		student.setPassword(passwordEncoder.encode(form.getPassword()));
+		// Student owns the join table, so adding here is what creates the link
+		student.getTeachers().add(teacher);
+		return studentRepo.save(student);
+	}
 
-		/*
-		 * The subjects on offer are the ACTING teacher's own subjects.
-		 *
-		 * This used to read student.getTeacher().getSubjects(), which only
-		 * worked while a student had exactly one teacher. Now a student can
-		 * have several, so "their teacher's subjects" is ambiguous - we ask
-		 * for the subjects of whoever is doing the editing.
-		 */
-		List<Subject> teacherSubjects = teacher(teacherId).getSubjects();
-		var selected = teacherSubjects.stream()
-				.filter(subject -> selectedIds.contains(subject.getId()))
-				.toList();
+	public StudentEditForm editForm(Student student, Long teacherId) {
+		StudentEditForm form = new StudentEditForm();
+		form.setFirstName(student.getFirstName());
+		form.setLastName(student.getLastName());
+		form.setUsername(student.getUsername());
+		form.setSubjectIds(student.getAssignedSubjects().stream()
+				.filter(subject -> subject.getTeacher().getId().equals(teacherId)).map(Subject::getId).toList());
+		return form;
+	}
+
+	public List<String> problemsWith(StudentEditForm form, Long studentId) {
+		List<String> problems = new ArrayList<>();
+		if (form.getPassword() != null && (form.getPassword().isBlank()
+				|| form.getPassword().getBytes(StandardCharsets.UTF_8).length > 72)) {
+			problems.add("Use at least 8 characters and at most 72 UTF-8 bytes for a new password.");
+		}
+		if (form.getUsername() != null && studentRepo.existsByUsernameAndIdNot(form.getUsername().trim(), studentId)) {
+			problems.add("That username is already in use.");
+		}
+		return problems;
+	}
+
+	/*
+	 * Saves the edit form. The subjects on offer are the acting teacher's own
+	 * subjects; subjects of other teachers stay assigned and untouched.
+	 */
+	@Transactional
+	public void update(Long teacherId, Long studentId, StudentEditForm form) {
+		Student student = locked(teacherId, studentId);
+		Set<Long> selectedIds = new HashSet<>(form.getSubjectIds() == null ? List.of() : form.getSubjectIds());
+		List<Subject> own = subjectRepo.findByTeacherIdOrderByNameAsc(teacherId);
+		List<Subject> selected = own.stream().filter(subject -> selectedIds.contains(subject.getId())).toList();
 		if (selected.size() != selectedIds.size()) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A selected subject is unavailable.");
 		}
-
-		student.setFirstName(form.getFirstName());
-		student.setLastName(form.getLastName());
-		student.setUsername(form.getUsername());
-		if (form.getPassword() != null) {
-			student.setPassword(passwordEncoder.encode(form.getPassword()));
-		}
-
-		// only touch assignments that belong to this teacher's subjects
+		student.setFirstName(form.getFirstName().trim());
+		student.setLastName(form.getLastName().trim());
+		student.setUsername(form.getUsername().trim());
+		if (form.getPassword() != null) student.setPassword(passwordEncoder.encode(form.getPassword()));
 		var assignments = student.getAssignedSubjects();
 		assignments.removeIf(subject -> subject.getTeacher().getId().equals(teacherId)
 				&& !selectedIds.contains(subject.getId()));
 		Set<Long> assignedIds = new HashSet<>(assignments.stream().map(Subject::getId).toList());
 		selected.stream().filter(subject -> !assignedIds.contains(subject.getId())).forEach(assignments::add);
-		return true;
-	}
-
-	@Transactional
-	public void delete(Long id, Long actingTeacherId) {
-		students.delete(ownStudent(id, actingTeacherId));
-	}
-
-	/**
-	 * Links a student to another teacher.
-	 *
-	 * Only a teacher who already teaches the student may do this
-	 * (actingTeacherId). Otherwise any teacher could add themselves to any
-	 * student and then edit or delete them.
-	 *
-	 * Student is the owning side of the many-to-many, so adding to
-	 * student.getTeachers() is what writes the student_teachers row.
-	 * Adding to teacher.getStudents() would change nothing.
-	 */
-	@Transactional
-	public void addTeacher(Long studentId, Long actingTeacherId, Long teacherId) {
-		Student student = ownStudent(studentId, actingTeacherId);
-		if (student.isTaughtBy(teacherId)) {
-			return;   // already linked, nothing to do
-		}
-		student.getTeachers().add(teacher(teacherId));
-	}
-
-	// Only a teacher of this student may unlink a teacher (themselves or a colleague).
-	@Transactional
-	public void removeTeacher(Long studentId, Long actingTeacherId, Long teacherId) {
-		Student student = ownStudent(studentId, actingTeacherId);
-		student.getTeachers().removeIf(teacher -> teacher.getId().equals(teacherId));
-	}
-
-	// Read-only check for pages that only show a form, e.g. the delete confirmation.
-	@Transactional(readOnly = true)
-	public boolean canManage(Long studentId, Long teacherId) {
-		return students.findById(studentId)
-				.map(student -> student.isTaughtBy(teacherId))
-				.orElse(false);
 	}
 
 	/*
-	 * Locks the student row and checks the acting teacher teaches them.
-	 *
-	 * This check had been removed ("any teacher can edit or delete any
-	 * student"). It is back: a teacher may only change their OWN students.
-	 * Opening another teacher's student is still allowed (read-only).
+	 * Deletes the student account. Only allowed when this teacher is the
+	 * student's ONLY teacher; a student shared with another teacher is only
+	 * taken off this teacher's list (removeFromRoster).
 	 */
-	private Student ownStudent(Long id, Long teacherId) {
-		Student student = lockStudent(id);
+	@Transactional
+	public void delete(Long teacherId, Long studentId) {
+		Student student = locked(teacherId, studentId);
+		if (student.getTeachers().size() > 1) {
+			throw new IllegalArgumentException("This student also has another teacher. Use Remove from my list instead.");
+		}
+		shopPurchaseRepo.deleteAll(shopPurchaseRepo.findByStudentId(studentId));
+		questionReportRepo.deleteAll(questionReportRepo.findByStudentId(studentId));
+		studentRepo.delete(student);
+	}
+
+	// Takes the student off this teacher's list. The account and its work stay.
+	@Transactional
+	public void removeFromRoster(Long teacherId, Long studentId) {
+		Student student = locked(teacherId, studentId);
+		student.getTeachers().removeIf(teacher -> teacher.getId().equals(teacherId));
+	}
+
+	// ---- the details page ----
+
+	// Every page value for one student's details page.
+	@Transactional(readOnly = true)
+	public Map<String, Object> details(Long teacherId, Long studentId, Integer schoolYear) {
+		Student student = ownStudent(teacherId, studentId);
+		List<Subject> ownSubjects = subjectRepo.findByTeacherIdOrderByNameAsc(teacherId);
+		List<Subject> studentSubjects = student.getAssignedSubjects().stream()
+				.filter(subject -> subject.getTeacher().getId().equals(teacherId))
+				.sorted(Comparator.comparing(Subject::getName, String.CASE_INSENSITIVE_ORDER)).toList();
+		List<QuizAttempt> attempts = quizAttemptRepo.findByStudentIdAndSubjectTeacherIdOrderByCompletedAtDescIdDesc(
+				studentId, teacherId);
+		Map<Long, Integer> mastery = studentService.masteryBySubject(studentId);
+		long waiting = attempts.stream().filter(QuizAttempt::isReviewable).count();
+		long passed = attempts.stream().filter(QuizAttempt::isPassed).count();
+		Integer average = attempts.isEmpty() ? null
+				: (int) Math.round(attempts.stream().mapToInt(QuizAttempt::getScore).average().orElse(0));
+		Map<String, Object> page = new java.util.HashMap<>();
+		page.put("student", student);
+		page.put("availableSubjects", ownSubjects);
+		page.put("studentSubjects", studentSubjects);
+		page.put("attempts", attempts);
+		page.put("masteryBySubject", mastery);
+		page.put("waitingCount", waiting);
+		page.put("passedCount", passed);
+		page.put("averageScore", average);   // null when there is no try yet
+		page.put("chart", progressService.chart(studentId, studentSubjects, schoolYear));
+		return page;
+	}
+
+	private Student locked(Long teacherId, Long studentId) {
+		Student student = studentRepo.findLockedById(studentId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."));
 		if (!student.isTaughtBy(teacherId)) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only change your own students.");
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found.");
 		}
 		return student;
-	}
-
-	private Student lockStudent(Long id) {
-		return students.findLockedById(id)
-				.orElseThrow(() -> new ResponseStatusException(
-						HttpStatus.NOT_FOUND, "Student account not found."));
-	}
-
-	private Teacher teacher(Long teacherId) {
-		return teachers.findById(teacherId)
-				.orElseThrow(() -> new ResponseStatusException(
-						HttpStatus.NOT_FOUND, "Teacher account not found."));
 	}
 }

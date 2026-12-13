@@ -60,9 +60,13 @@ public class Question {
 	@Column(nullable=false, length=20)
 	private String source = QuestionSource.MANUAL.name();
 
+	// The subject this question belongs to. Topics were removed: every
+	// question now hangs straight off a subject. The column is nullable in
+	// MySQL only so Hibernate can add it to a table that already has rows;
+	// SubjectMigration fills it for old questions and the services always set it.
 	@ManyToOne(fetch=FetchType.EAGER)
-	@JoinColumn(name="topic_id", nullable=false)
-	private Topic topic;
+	@JoinColumn(name="subject_id")
+	private Subject subject;
 
 	// the teacher who wrote it - null when source is GEMINI or OPENTDB
 	@ManyToOne(fetch=FetchType.EAGER)
@@ -98,8 +102,8 @@ public class Question {
 	public QuestionSource getSource() { return QuestionSource.fromStored(source); }
 	public void setSource(QuestionSource source) { this.source = source.name(); }
 
-	public Topic getTopic() { return topic; }
-	public void setTopic(Topic topic) { this.topic = topic; }
+	public Subject getSubject() { return subject; }
+	public void setSubject(Subject subject) { this.subject = subject; }
 
 	public Teacher getTeacher() { return teacher; }
 	public void setTeacher(Teacher teacher) { this.teacher = teacher; }

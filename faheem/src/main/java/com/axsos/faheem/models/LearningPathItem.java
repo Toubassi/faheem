@@ -19,7 +19,7 @@ public class LearningPathItem {
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
 	private Long id;
 
-	// why this topic was recommended, in plain language
+	// why this subject was recommended, in plain language
 	@Size(max=500, message="Recommendation must be at most 500 characters")
 	@Column(length=500)
 	private String recommendation;
@@ -38,9 +38,11 @@ public class LearningPathItem {
 	@JoinColumn(name="learning_path_id", nullable=false)
 	private LearningPath learningPath;
 
+	// One step of the path is one subject. Nullable in the database only so
+	// the column can be added to old rows (see SubjectMigration).
 	@ManyToOne(fetch=FetchType.EAGER)
-	@JoinColumn(name="topic_id", nullable=false)
-	private Topic topic;
+	@JoinColumn(name="subject_id")
+	private Subject subject;
 
 	public LearningPathItem() {}
 
@@ -62,6 +64,6 @@ public class LearningPathItem {
 	public LearningPath getLearningPath() { return learningPath; }
 	public void setLearningPath(LearningPath learningPath) { this.learningPath = learningPath; }
 
-	public Topic getTopic() { return topic; }
-	public void setTopic(Topic topic) { this.topic = topic; }
+	public Subject getSubject() { return subject; }
+	public void setSubject(Subject subject) { this.subject = subject; }
 }

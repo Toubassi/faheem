@@ -3,7 +3,7 @@ package com.axsos.faheem.services;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-public final class AiText {
+public final class AiTextService {
     public static final String FORMAT = """
             Write learner-facing text without Markdown or LaTeX. Use plain headings such as Step 1.
             Write equations directly using readable characters, for example v = f × λ.
@@ -19,7 +19,7 @@ public final class AiText {
             Map.entry("pm", "±"), Map.entry("rightarrow", "→"), Map.entry("leq", "≤"),
             Map.entry("geq", "≥"), Map.entry("neq", "≠"), Map.entry("approx", "≈"));
 
-    private AiText() {}
+    private AiTextService() {}
 
     public static String readable(String text) {
         if (text == null) return null;

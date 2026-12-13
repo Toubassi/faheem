@@ -11,15 +11,10 @@ import com.axsos.faheem.models.StudentProgress;
 @Repository
 public interface StudentProgressRepository extends CrudRepository<StudentProgress, Long> {
 
-	// every progress row for one student, across all subjects
+	// every progress row for one student, one per subject
 	List<StudentProgress> findByStudentId(Long studentId);
 
-	/*
-	 * One student's progress on one topic.
-	 *
-	 * Optional because a student who has never touched a topic has no
-	 * row at all. The table has a unique constraint on
-	 * (student_id, topic_id), so there can never be two.
-	 */
-	Optional<StudentProgress> findByStudentIdAndTopicId(Long studentId, Long topicId);
+	// One student's progress in one subject. Optional because a subject the
+	// student never practised has no row (unique on student_id + subject_id).
+	Optional<StudentProgress> findByStudentIdAndSubjectId(Long studentId, Long subjectId);
 }

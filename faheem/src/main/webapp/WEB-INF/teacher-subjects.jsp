@@ -6,12 +6,11 @@
     <title>Subjects | Faheem</title>
     <%@ include file="teacher-head.jspf" %>
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink">
+<body class="min-h-screen bg-canvas font-sans text-ink staff-ui lg:pl-[var(--sidebar-w)]">
 <c:set var="teacherSection" value="subjects"/>
 <%@ include file="teacher-classroom-nav.jspf" %>
 <main class="workspace">
-    <header class="workspace-title"><h1>Your subjects</h1><p>Open a subject to manage its topics, curriculum, and assessments.</p></header>
-    <%@ include file="classroom-messages.jspf" %>
+    <header class="workspace-title"><p class="eyebrow">Teacher</p><h1>My Subjects</h1><p>Open a subject to edit it, upload its curriculum or see its assessments.</p></header>
     <div class="teacher-grid">
         <section class="panel" aria-labelledby="existing-subjects-heading">
             <h2 id="existing-subjects-heading">My subjects</h2>
@@ -23,8 +22,8 @@
                             <c:if test="${not empty subject.description}"><p class="panel-note"><c:out value="${subject.description}"/></p></c:if>
                         </div>
                         <div class="actions">
-                            <a class="button" href="<c:url value='/teacher/subjects/${subject.id}'/>#subject-topics">Add topic</a>
-                            <a class="button button-outline" href="<c:url value='/teacher/subjects/${subject.id}'/>">Manage</a>
+                            <a class="button" href="<c:url value='/teacher/subjects/${subject.id}'/>">Open</a>
+                            <a class="button button-outline" href="<c:url value='/teacher/assessments'/>#subject-${subject.id}">Assessments</a>
                         </div>
                     </li>
                 </c:forEach>
@@ -36,8 +35,8 @@
             <h2 id="new-subject-heading">Create a new subject</h2>
             <form class="stack-form" method="post" enctype="multipart/form-data" action="<c:url value='/teacher/subjects'/>">
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
-                <div class="field"><label for="subject-name">Subject name</label><input id="subject-name" name="name" required maxlength="80" value="<c:out value='${subjectName}'/>"></div>
-                <div class="field"><label for="description">Subject description (optional)</label><textarea id="description" name="description" maxlength="500" rows="3"><c:out value="${description}"/></textarea></div>
+                <div class="field"><label for="subject-name">Subject name</label><input id="subject-name" name="name" required maxlength="80" ></div>
+                <div class="field"><label for="description">Subject description (optional)</label><textarea id="description" name="description" maxlength="500" rows="3"></textarea></div>
                 <div class="field">
                     <label for="book">Curriculum for the new subject (optional)</label>
                     <input id="book" type="file" name="curriculumFiles" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple aria-describedby="file-hint">
