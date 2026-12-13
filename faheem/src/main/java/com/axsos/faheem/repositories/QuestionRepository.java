@@ -36,4 +36,7 @@ public interface QuestionRepository extends CrudRepository<Question, Long>{
                  or exists (select test.id from Assessment test join test.questions item where item = question and test.published = true))
             """)
     List<Question> findPublishedAndLegacyQuestions(Long subjectId);
+
+	// admin: the questions a teacher wrote, so deleting the teacher can let go of them
+	List<Question> findByTeacherId(Long teacherId);
 }

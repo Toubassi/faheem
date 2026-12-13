@@ -17,4 +17,7 @@ public interface QuestionReportRepository extends CrudRepository<QuestionReport,
 			order by report.createdAt
 			""")
 	List<QuestionReport> findOpenForTeacher(Long teacherId);
+
+	// admin: a student's question reports, removed before the student is deleted
+	List<QuestionReport> findByStudentId(Long studentId);
 }

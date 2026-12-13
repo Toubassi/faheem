@@ -62,6 +62,20 @@ public class QuizAttempt {
 	@Column(unique = true, length = 36)
 	private String submissionToken;
 
+	// Teacher review. Every new attempt starts as WAITING; the teacher then
+	// marks it PASSED or NOT_PASSED. Nullable on purpose: attempts saved
+	// before reviews existed stay null, which means "no review needed", so
+	// MySQL can add the column to a table that already has rows.
+	public static final String WAITING = "WAITING";
+	public static final String PASSED = "PASSED";
+	public static final String NOT_PASSED = "NOT_PASSED";
+
+	@Column(length = 20)
+	private String reviewStatus;
+
+	// When the teacher marked it; null until then.
+	private LocalDateTime reviewedAt;
+
 	public QuizAttempt() {}
 
 	@PrePersist
@@ -133,6 +147,15 @@ public class QuizAttempt {
 	public void setSubmissionToken(String submissionToken) {
 		this.submissionToken = submissionToken;
 	}
-	
-	
+
+	public String getReviewStatus() { return reviewStatus; }
+	public void setReviewStatus(String reviewStatus) { this.reviewStatus = reviewStatus; }
+
+	public LocalDateTime getReviewedAt() { return reviewedAt; }
+	public void setReviewedAt(LocalDateTime reviewedAt) { this.reviewedAt = reviewedAt; }
+
+	// Read by the JSPs: ${attempt.waitingForReview}, ${attempt.passed}, ${attempt.notPassed}
+	public boolean isWaitingForReview() { return WAITING.equals(reviewStatus); }
+	public boolean isPassed() { return PASSED.equals(reviewStatus); }
+	public boolean isNotPassed() { return NOT_PASSED.equals(reviewStatus); }
 }

@@ -42,4 +42,7 @@ public interface SubjectRepository extends CrudRepository<Subject, Long> {
 
 	Optional<Subject> findByIdAndTeacherId(Long id, Long teacherId);
 	Optional<Subject> findDistinctByIdAndStudentsId(Long id, Long studentId);
+
+	// admin: subjects one teacher owns (deleting a teacher is blocked while this is above 0)
+	long countByTeacherId(Long teacherId);
 }

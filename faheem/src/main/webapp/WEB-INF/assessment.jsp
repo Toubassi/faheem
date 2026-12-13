@@ -27,6 +27,8 @@
         <section class="${card}" id="assessment-complete" tabindex="-1" hidden>
             <h2 class="font-fun text-3xl font-extrabold"><span aria-hidden="true">&#x1F389;</span> Assessment complete</h2>
             <p class="mt-2 text-[17px]" id="assessment-score"></p>
+            <%-- Every new attempt waits for the teacher (orange = xp colours). --%>
+            <p class="mt-3 rounded-2xl border-2 border-xp bg-xp-tint px-4 py-3 font-semibold text-xp-text" role="status"><span aria-hidden="true">&#x23F3;</span> Waiting for review. Your teacher will mark it passed or not passed.</p>
             <div class="mt-5 flex flex-wrap gap-3">
                 <a class="${pillButton} bg-brand text-white shadow-[0_4px_0_var(--brand-hover)] hover:bg-brand-hover hover:text-white" id="assessment-results">See my answers</a>
                 <a class="${pillButton} border-2 border-line bg-card text-ink hover:border-brand hover:text-brand" href="<c:url value='/student/assessments'/>">All assessments</a>

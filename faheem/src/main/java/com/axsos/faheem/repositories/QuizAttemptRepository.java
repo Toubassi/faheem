@@ -40,4 +40,15 @@ public interface QuizAttemptRepository extends CrudRepository<QuizAttempt, Long>
         int getScore();
     }
     
+
+	// Teacher review: attempts on this teacher's own subjects in one review state, oldest first.
+	// OUTSIDE BASICS: "SubjectTeacherId" walks two relations in the method
+	// name (attempt.subject.teacher.id), so Spring writes the join for us.
+	List<QuizAttempt> findBySubjectTeacherIdAndReviewStatusOrderByCompletedAtAsc(Long teacherId, String reviewStatus);
+
+	// Student Assessments page: their ten newest attempts.
+	List<QuizAttempt> findTop10ByStudentIdOrderByCompletedAtDesc(Long studentId);
+
+	// admin overview: the five newest results
+	List<QuizAttempt> findTop5ByOrderByCompletedAtDesc();
 }

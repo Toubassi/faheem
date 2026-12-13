@@ -1,0 +1,27 @@
+<%-- Admin top bar: same look as the teacher bar. Each admin page sets
+     adminSection in its controller to highlight its link. No dark/light
+     switch here: the theme is saved on a teacher or student account, and
+     admins do not have one, so admin pages follow the device. --%>
+<c:set var="navLink" value="rounded-lg px-3 py-2 text-[15px] font-semibold text-muted no-underline transition-colors hover:bg-canvas hover:text-ink aria-[current=page]:bg-brand-tint aria-[current=page]:text-brand"/>
+<header class="sticky top-0 z-40 border-b border-line bg-card/95 backdrop-blur">
+    <div class="mx-auto flex min-h-16 w-[min(100%-1.5rem,77rem)] flex-wrap items-center gap-x-6 gap-y-2 py-2">
+        <a class="flex shrink-0 items-center gap-2.5 font-display text-lg font-semibold text-ink no-underline hover:text-ink hover:opacity-80" href="<c:url value='/admin'/>">
+            <img class="h-8 w-8" src="<c:url value='/images/faheem-mark.svg'/>" alt=""> Faheem
+            <span class="rounded-md bg-brand-tint px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-brand">Admin</span>
+        </a>
+        <nav class="order-3 flex w-full flex-wrap gap-1 md:order-none md:w-auto md:flex-1" aria-label="Admin">
+            <a class="${navLink}" href="<c:url value='/admin'/>"<c:if test="${adminSection eq 'overview'}"> aria-current="page"</c:if>>Overview</a>
+            <a class="${navLink}" href="<c:url value='/admin/schools'/>"<c:if test="${adminSection eq 'schools'}"> aria-current="page"</c:if>>Schools</a>
+            <a class="${navLink}" href="<c:url value='/admin/teachers'/>"<c:if test="${adminSection eq 'teachers'}"> aria-current="page"</c:if>>Teachers</a>
+            <a class="${navLink}" href="<c:url value='/admin/students'/>"<c:if test="${adminSection eq 'students'}"> aria-current="page"</c:if>>Students</a>
+            <a class="${navLink}" href="<c:url value='/admin/revenue'/>"<c:if test="${adminSection eq 'revenue'}"> aria-current="page"</c:if>>Revenue</a>
+            <a class="${navLink}" href="<c:url value='/admin/admins'/>"<c:if test="${adminSection eq 'admins'}"> aria-current="page"</c:if>>Admins</a>
+        </nav>
+        <div class="ml-auto flex items-center gap-2">
+            <form method="post" action="<c:url value='/logout'/>">
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                <button class="inline-flex min-h-[2.5rem] cursor-pointer items-center rounded-[.625rem] border border-line bg-card px-4 text-[15px] font-semibold text-ink transition hover:bg-canvas" type="submit">Sign out</button>
+            </form>
+        </div>
+    </div>
+</header>
