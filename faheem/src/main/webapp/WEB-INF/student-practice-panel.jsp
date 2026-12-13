@@ -2,6 +2,8 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%-- The practice card. student-practice.js swaps it in place after each
      answer, so the page does not reload between questions. --%>
+<%-- Keeps ?from=subjects on every link and form, so the set stays on the Subjects tab. --%>
+<c:set var="fromQuery" value="${param.from == 'subjects' or empty topic ? 'from=subjects' : ''}"/>
 <c:set var="pillButton" value="inline-flex min-h-[3rem] cursor-pointer items-center justify-center gap-2 rounded-full px-6 font-fun text-lg font-bold no-underline transition active:translate-y-1 active:shadow-none"/>
 <section class="rounded-3xl border-2 border-line bg-card p-5 shadow-[0_6px_0_var(--line)] outline-none sm:p-7" id="practice-panel" aria-live="polite" tabindex="-1"
          data-xp="${navXp}" data-level="${navLevel}" data-streak="${navStreak}">
@@ -10,7 +12,7 @@
             <h2 class="font-fun text-2xl font-bold">Choose a topic</h2>
             <ul class="mt-4 grid gap-2.5">
                 <c:forEach var="item" items="${topics}">
-                    <li><a class="flex min-h-[3.5rem] items-center justify-between gap-3 rounded-2xl border-2 border-line bg-canvas px-4 font-semibold text-ink no-underline transition hover:-translate-y-0.5 hover:border-brand hover:text-brand" href="<c:url value='/student/practice/topic/${item.id}'/>"><c:out value="${item.name}"/> <span aria-hidden="true">&rarr;</span></a></li>
+                    <li><a class="flex min-h-[3.5rem] items-center justify-between gap-3 rounded-2xl border-2 border-line bg-canvas px-4 font-semibold text-ink no-underline transition hover:-translate-y-0.5 hover:border-brand hover:text-brand" href="<c:url value='/student/practice/topic/${item.id}'/>?from=subjects"><c:out value="${item.name}"/> <span aria-hidden="true">&rarr;</span></a></li>
                 </c:forEach>
             </ul>
             <c:if test="${empty topics}"><p class="mt-2 text-[17px] text-muted">This subject has no topics yet.</p></c:if>
@@ -19,7 +21,7 @@
             <h2 class="font-fun text-2xl font-bold">Practice</h2>
             <p class="mt-3 rounded-2xl bg-brand-tint px-4 py-3 font-semibold text-brand" role="status"><c:out value="${message}"/></p>
             <a class="${pillButton} mt-4 bg-brand text-white shadow-[0_4px_0_var(--brand-hover)] hover:bg-brand-hover hover:text-white" data-practice-next
-               href="<c:url value='/student/practice/topic/${topic.id}'/>${finished ? '?restart=true' : ''}">Continue practice</a>
+               href="<c:url value='/student/practice/topic/${topic.id}'/>?restart=${finished}&amp;${fromQuery}">Continue practice</a>
         </c:when>
         <c:when test="${finished and not empty results}">
             <%-- The end of the set: every answer next to the right one. The
@@ -31,7 +33,7 @@
             <c:if test="${answered}">
                 <p class="mt-2 font-semibold ${correct ? 'text-good-text' : 'text-warn-text'}"><c:out value="${correct ? 'Last one correct!' : 'Last one: not quite.'}"/><c:if test="${xpEarned gt 0}"> +<c:out value="${xpEarned}"/> XP</c:if></p>
             </c:if>
-            <form class="mt-5" method="post" action="<c:url value='/student/practice/topic/${topic.id}/finish'/>" data-practice-plain>
+            <form class="mt-5" method="post" action="<c:url value='/student/practice/topic/${topic.id}/finish'/>?${fromQuery}" data-practice-plain>
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                 <ol class="grid gap-3">
                     <c:forEach var="result" items="${results}" varStatus="row">
@@ -67,10 +69,10 @@
                         <c:if test="${xpEarned gt 0}"> &middot; +<c:out value="${xpEarned}"/> XP</c:if>
                     </div>
                     <c:if test="${not empty practice.explanation()}"><p class="mt-3 text-[17px] text-muted"><c:out value="${practice.explanation()}"/></p></c:if>
-                    <a class="${pillButton} mt-5 bg-brand text-white shadow-[0_4px_0_var(--brand-hover)] hover:bg-brand-hover hover:text-white" data-practice-next href="<c:url value='/student/practice/topic/${topic.id}'/>">Next question <span aria-hidden="true">&rarr;</span></a>
+                    <a class="${pillButton} mt-5 bg-brand text-white shadow-[0_4px_0_var(--brand-hover)] hover:bg-brand-hover hover:text-white" data-practice-next href="<c:url value='/student/practice/topic/${topic.id}'/>?${fromQuery}">Next question <span aria-hidden="true">&rarr;</span></a>
                 </c:when>
                 <c:otherwise>
-                    <form class="mt-5" method="post" action="<c:url value='/student/practice/topic/${topic.id}'/>">
+                    <form class="mt-5" method="post" action="<c:url value='/student/practice/topic/${topic.id}'/>?${fromQuery}">
                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                         <input type="hidden" name="token" value="${practiceToken}">
                         <fieldset class="m-0 min-w-0 border-0 p-0">

@@ -7,7 +7,7 @@
     display: grid;
     place-items: center;
     min-height: 100vh;
-    padding: 1.5rem clamp(.9rem, 4vw, 3rem) 2.25rem;
+    padding: 1rem clamp(.9rem, 4vw, 3rem) 1.25rem;
     overflow: clip;
 }
 .book-spread {
@@ -17,7 +17,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: min(100%, 62rem);
-    min-height: 36rem;
+    min-height: 33rem;
     isolation: isolate;
     perspective: 1500px;
 }
@@ -70,16 +70,16 @@
     width: min(100%, 27rem);
     min-height: 100%;
     margin: auto;
-    padding: 1.65rem clamp(1.1rem, 4vw, 2.8rem);
+    padding: 1.1rem clamp(1.1rem, 4vw, 2.8rem);
 }
 .auth-page .brand { align-self: flex-start; }
 .auth-page .brand-mark { width: 2.75rem; height: 2.75rem; }
 .auth-page .brand-arabic { font-size: 1.55rem; }
 .auth-page .brand-latin { font-size: .66rem; }
-.auth-kicker { margin-top: 1.25rem; color: var(--brand); }
-.auth-title { margin-block: .25rem .4rem; font: 400 clamp(1.9rem, 3.3vw, 2.9rem)/1.05 var(--book-display); letter-spacing: -.04em; }
+.auth-kicker { margin-top: .8rem; color: var(--brand); }
+.auth-title { margin-block: .25rem .4rem; font: 400 clamp(1.8rem, 3vw, 2.5rem)/1.05 var(--book-display); letter-spacing: -.04em; }
 .auth-description, .auth-switch { font-size: .9rem; }
-.auth-switch { margin-top: .95rem; color: var(--muted); }
+.auth-switch { margin-top: .7rem; color: var(--muted); }
 .auth-switch a { font-weight: 650; text-underline-offset: .18em; }
 .auth-page .stack-form { gap: .6rem; }
 .auth-page .notice + .stack-form { margin-top: .35rem; }
@@ -114,4 +114,11 @@
 }
 @media (max-width: 360px) {
     .name-fields { grid-template-columns: 1fr; }
+}
+
+/* Short screens (laptops): tighter fields so the whole form fits without scrolling. */
+@media (max-height: 800px) and (min-width: 721px) {
+    .auth-page .stack-form { gap: .45rem; }
+    .auth-page .brand-mark { width: 2.25rem; height: 2.25rem; }
+    .leaf-title { font-size: clamp(1.8rem, 3.4vw, 3rem); }
 }

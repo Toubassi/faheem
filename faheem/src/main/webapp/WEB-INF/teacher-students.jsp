@@ -34,11 +34,22 @@
         </div>
     </c:if>
 
-    <div class="teacher-grid">
-        <section class="panel">
-            <h2 id="add-student">Add a student</h2>
-            <p class="panel-note">Student accounts are created by teachers only.</p>
-            <form method="post" action="${pageContext.request.contextPath}/teacher/students" class="stack-form">
+    <%-- One column: the add-student form folds into a dropdown bar, so both
+         tables use the full width. It opens by itself when the form has errors,
+         and the browser opens it for the dashboard's #add-student link.
+         OUTSIDE BASICS: <details>/<summary> (plain HTML, no JavaScript). --%>
+    <div class="grid gap-5">
+        <details class="group panel"${not empty errors ? ' open' : ''}>
+            <summary class="flex min-h-[2.75rem] cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+                <span>
+                    <span class="block font-display text-lg font-semibold">Add a student</span>
+                    <span class="panel-note">Student accounts are created by teachers only.</span>
+                </span>
+                <span class="button">
+                    <span class="group-open:hidden">+ New student</span><span class="hidden group-open:inline">Close</span>
+                </span>
+            </summary>
+            <form id="add-student" method="post" action="${pageContext.request.contextPath}/teacher/students" class="stack-form grid gap-4 md:grid-cols-2">
                 <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
                 <div class="field">
                     <label for="firstName">First name</label>
@@ -60,11 +71,11 @@
                     <label for="password">Temporary password</label>
                     <input id="password" name="password" type="password" required minlength="8" maxlength="100" autocomplete="new-password">
                 </div>
-                <div class="actions">
+                <div class="actions md:col-span-2">
                     <button type="submit" class="button">Create student account</button>
                 </div>
             </form>
-        </section>
+        </details>
 
         <section class="panel">
             <div class="section-heading">

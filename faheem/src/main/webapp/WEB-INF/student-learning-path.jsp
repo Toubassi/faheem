@@ -6,7 +6,7 @@
     <title>Learning Path | Faheem</title>
     <%@ include file="student-head.jspf" %>
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink lg:pl-64">
+<body class="min-h-screen bg-canvas font-sans text-ink lg:pl-[var(--sidebar-w)]">
 <c:set var="studentSection" value="path"/>
 <%@ include file="student-classroom-nav.jspf" %>
 

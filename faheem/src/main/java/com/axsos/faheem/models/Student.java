@@ -88,6 +88,9 @@ public class Student {
 	@Column(length=30)
 	private String tutorSkin;
 
+	// Which AI tutor the student chats with (a Tutor code), or null for Kareem.
+	private String tutor;
+
 	// XP earned this week and this month, for the teacher's weekly or monthly rewards.
 	// Each starts again from 0 when a new week (Monday) or month begins.
 	@Column(nullable=false)
@@ -199,9 +202,11 @@ public class Student {
 		return true;
 	}
 
-	// The streak to show today: it is lost once a whole calendar day was missed.
-	public int streakOn(LocalDate today) {
-		return lastSeenDate != null && !lastSeenDate.isBefore(today.minusDays(1)) ? loginStreak : 0;
+	// The days of the current run of visits, counted back from the last visit.
+	public List<LocalDate> visitDays() {
+		List<LocalDate> days = new ArrayList<>();
+		for (int i = 0; lastSeenDate != null && i < loginStreak; i++) days.add(lastSeenDate.minusDays(i));
+		return days;
 	}
 
 	public boolean chestOpenedOn(LocalDate today) { return today.equals(chestDate); }
@@ -215,6 +220,8 @@ public class Student {
 	public void setGold(int gold) { this.gold = gold; }
 
 	public String getTutorSkin() { return tutorSkin; }
+	public String getTutor() { return tutor; }
+	public void setTutor(String tutor) { this.tutor = tutor; }
 	public void setTutorSkin(String tutorSkin) { this.tutorSkin = tutorSkin; }
 
 	public Long getId() { return id; }

@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.axsos.faheem.models.*;
 import com.axsos.faheem.repositories.AssessmentRepository;
+import com.axsos.faheem.repositories.QuestionRepository;
 import com.axsos.faheem.repositories.TopicRepository;
 
 import tools.jackson.core.JacksonException;
@@ -26,9 +27,12 @@ public class TeacherAssessmentService {
     private final AssessmentRepository assessments;
     private final GeminiClient gemini;
     private final ObjectMapper json;
+    private final QuestionRepository questionRepository;
 
     public TeacherAssessmentService(CurriculumService curriculum, CurriculumMaterials materials,
-            TopicRepository topics, AssessmentRepository assessments, GeminiClient gemini, ObjectMapper json) {
+            TopicRepository topics, AssessmentRepository assessments, GeminiClient gemini, ObjectMapper json,
+            QuestionRepository questionRepository) {
+        this.questionRepository = questionRepository;
         this.curriculum = curriculum;
         this.materials = materials;
         this.topics = topics;
@@ -89,19 +93,36 @@ public class TeacherAssessmentService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Assessment not found."));
     }
 
+    // The draft's questions as editable rows for the review form.
+    public List<DraftQuestion> draftRows(Assessment assessment) {
+        return assessment.getQuestions().stream().map(item -> new DraftQuestion(item.getQuestionText(), item.getOptionA(),
+                item.getOptionB(), item.getOptionC(), item.getOptionD(), item.getCorrectAnswer(), item.getExplanation())).toList();
+    }
+
     @Transactional
     public boolean updateDraft(Long teacherId, Long id, List<DraftQuestion> rows, boolean publish, boolean confirmed) {
         var assessment = assessments.findOwnedDraftForUpdate(id, teacherId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Assessment not found."));
         if (assessment.isPublished()) return false;
         if (publish && !confirmed) throw new IllegalArgumentException("Confirm that you reviewed the assessment before publishing.");
+        // The teacher can remove and add questions on the review page, so the
+        // draft keeps the rows in the order sent: the first ones overwrite the
+        // existing questions, extra rows become new questions on the same
+        // topic, and questions left over are deleted.
         var questions = assessment.getQuestions();
-        if (rows.isEmpty() || rows.size() != questions.size()) {
-            throw new IllegalArgumentException("Submit the questions shown in this draft.");
+        if (rows.isEmpty() || rows.size() > AssessmentSitting.QUESTION_COUNT) {
+            throw new IllegalArgumentException("Keep between 1 and " + AssessmentSitting.QUESTION_COUNT + " questions.");
         }
         var validated = validateRows(rows);
-        for (int index = 0; index < questions.size(); index++) {
-            apply(questions.get(index), validated.get(index));
+        var topic = questions.get(0).getTopic();
+        for (int index = 0; index < validated.size(); index++) {
+            if (index < questions.size()) apply(questions.get(index), validated.get(index));
+            else questions.add(question(topic, assessment.isAiGenerated(), validated.get(index)));
+        }
+        // A removed question must be deleted, not just unlinked: a question in
+        // no assessment counts as a legacy question and would reach students.
+        while (questions.size() > validated.size()) {
+            questionRepository.delete(questions.remove(questions.size() - 1));
         }
         if (publish) assessment.publish();
         return true;

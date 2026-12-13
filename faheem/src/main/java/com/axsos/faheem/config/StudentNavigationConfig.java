@@ -12,16 +12,20 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.axsos.faheem.repositories.StudentRepository;
 import com.axsos.faheem.services.StudentPrincipal;
+import com.axsos.faheem.services.StudentActivityService;
 import com.axsos.faheem.services.StudentRewardsService;
 
 @Configuration
 public class StudentNavigationConfig implements WebMvcConfigurer {
     private final StudentRepository students;
     private final StudentRewardsService rewards;
+    private final StudentActivityService activity;
 
-    public StudentNavigationConfig(StudentRepository students, StudentRewardsService rewards) {
+    public StudentNavigationConfig(StudentRepository students, StudentRewardsService rewards,
+            StudentActivityService activity) {
         this.students = students;
         this.rewards = rewards;
+        this.activity = activity;
     }
 
     // Populate the common navbar only for rendered student views, after any XP updates in the handler.
@@ -46,7 +50,7 @@ public class StudentNavigationConfig implements WebMvcConfigurer {
                 students.findById(studentId).ifPresent(student -> {
                     view.addObject("navXp", student.getTotalXp());
                     view.addObject("navLevel", student.getLevel());
-                    view.addObject("navStreak", student.streakOn(rewards.today()));
+                    view.addObject("navStreak", activity.streak(studentId));
                     view.addObject("navGold", student.getGold());
                     view.addObject("navXpThisLevel", student.getTotalXp() % 100);
                     view.addObject("navLevelTitle", student.getLevelTitle());

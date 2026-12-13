@@ -9,11 +9,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.axsos.faheem.repositories.StudentRepository;
 import com.axsos.faheem.repositories.SubjectRepository;
 import com.axsos.faheem.repositories.TopicRepository;
 import com.axsos.faheem.services.AiText;
-import com.axsos.faheem.models.ShopItem;
 import com.axsos.faheem.services.StudentPrincipal;
 import com.axsos.faheem.services.StudentRewardsService;
 import com.axsos.faheem.services.TutorService;
@@ -22,16 +20,14 @@ import com.axsos.faheem.services.TutorService;
 @RequestMapping("/student/tutor")
 public class TutorController {
     private final TutorService tutor;
-    private final StudentRepository students;
     private final SubjectRepository subjects;
     private final TopicRepository topics;
     private final StudentRewardsService rewards;
 
-    public TutorController(TutorService tutor, StudentRepository students, SubjectRepository subjects, TopicRepository topics,
+    public TutorController(TutorService tutor, SubjectRepository subjects, TopicRepository topics,
             StudentRewardsService rewards) {
         this.rewards = rewards;
         this.tutor = tutor;
-        this.students = students;
         this.subjects = subjects;
         this.topics = topics;
     }
@@ -40,12 +36,9 @@ public class TutorController {
     public String tutor(Authentication authentication, @RequestParam(required = false) Long subjectId,
             @RequestParam(required = false) Long topicId, Model model) {
         Long studentId = StudentPrincipal.idOf(authentication);
-        var student = students.findById(studentId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found."));
-        // The skin the tutor wears (null = classic) and the ones the student can switch to.
-        model.addAttribute("skin", ShopItem.fromCode(student.getTutorSkin()));
-        model.addAttribute("ownedSkins", java.util.Arrays.stream(ShopItem.values())
-                .filter(rewards.ownedSkins(studentId)::contains).toList());
+        // The tutor, its look and picture, and the tutors and skins to switch to.
+        model.addAttribute("look", rewards.tutorLook(studentId));
+        model.addAttribute("tutors", java.util.List.of(com.axsos.faheem.models.Tutor.values()));
         var assigned = subjects.findByStudentsIdOrderByNameAsc(studentId);
         model.addAttribute("subjects", assigned);
         model.addAttribute("geminiConfigured", tutor.configured());

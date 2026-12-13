@@ -25,6 +25,7 @@ import com.axsos.faheem.models.ShopItem;
 import com.axsos.faheem.models.ShopPurchase;
 import com.axsos.faheem.models.Teacher;
 import com.axsos.faheem.models.Topic;
+import com.axsos.faheem.models.Tutor;
 import com.axsos.faheem.models.QuizAttempt;
 import com.axsos.faheem.models.Student;
 import com.axsos.faheem.models.StudentAnswer;
@@ -109,12 +110,18 @@ public class StudentRewardsService {
     public String buy(Long studentId, ShopItem item) {
         Student student = locked(studentId);
         if (item.isSkin() && ownedSkins(studentId).contains(item)) return "You already own the " + item.getTitle() + ".";
+        if (item.isSkin() && !unlockedTutors(student).contains(item.getTutor())) {
+            return "Earn the " + item.getTutor().getUnlockBadge() + " badge to unlock " + item.getTutor().getTitle() + " first.";
+        }
         if (student.getGold() < item.getCost()) {
             return "You need " + (item.getCost() - student.getGold()) + " more gold for the " + item.getTitle() + ".";
         }
         student.setGold(student.getGold() - item.getCost());
         purchases.save(new ShopPurchase(student, item, LocalDateTime.now(clock)));
-        if (item.isSkin()) student.setTutorSkin(item.name());
+        if (item.isSkin()) {
+            student.setTutor(item.getTutor().name());
+            student.setTutorSkin(item.name());
+        }
         return null;
     }
 
@@ -141,6 +148,56 @@ public class StudentRewardsService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Buy this skin in the shop first.");
         }
         student.setTutorSkin(skin == null ? null : skin.name());
+        if (skin != null) student.setTutor(skin.getTutor().name());
+    }
+
+    // The tutors the student can chat with: the free ones, and each one
+    // whose unlock badge the student has earned.
+    @Transactional(readOnly = true)
+    public Set<Tutor> unlockedTutors(Student student) {
+        Set<String> earned = new HashSet<>();
+        for (Badge badge : badges(student)) {
+            if (badge.earned()) earned.add(badge.name());
+        }
+        Set<Tutor> unlocked = new HashSet<>();
+        for (Tutor tutor : Tutor.values()) {
+            if (tutor.getUnlockBadge() == null || earned.contains(tutor.getUnlockBadge())) unlocked.add(tutor);
+        }
+        return unlocked;
+    }
+
+    // What the tutor page shows: the tutor, the skin worn (null = everyday
+    // look), the picture for that look, the unlocked tutors, and the bought
+    // skins of this tutor.
+    public record TutorLook(Tutor tutor, ShopItem skin, String image, Set<Tutor> unlocked, List<ShopItem> skins) {}
+
+    @Transactional(readOnly = true)
+    public TutorLook tutorLook(Long studentId) {
+        Student student = students.findById(studentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."));
+        Tutor tutor = Tutor.fromCode(student.getTutor());
+        ShopItem skin = ShopItem.fromCode(student.getTutorSkin());
+        if (skin != null && skin.getTutor() != tutor) skin = null;
+        Set<ShopItem> owned = ownedSkins(studentId);
+        List<ShopItem> skins = new ArrayList<>();
+        for (ShopItem item : ShopItem.values()) {
+            if (item.getTutor() == tutor && owned.contains(item)) skins.add(item);
+        }
+        return new TutorLook(tutor, skin, skin == null ? tutor.getImage() : skin.getImage(), unlockedTutors(student), skins);
+    }
+
+    // Switches to another unlocked tutor, in that tutor's everyday look
+    // (a skin belongs to one tutor, so the old one comes off).
+    @Transactional
+    public void chooseTutor(Long studentId, Tutor tutor) {
+        Student student = locked(studentId);
+        if (!unlockedTutors(student).contains(tutor)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Earn the " + tutor.getUnlockBadge() + " badge to unlock " + tutor.getTitle() + ".");
+        }
+        ShopItem skin = ShopItem.fromCode(student.getTutorSkin());
+        if (skin != null && skin.getTutor() != tutor) student.setTutorSkin(null);
+        student.setTutor(tutor.name());
     }
 
     // Sends practice answers the student thinks are wrong to the teacher.
@@ -256,15 +313,14 @@ public class StudentRewardsService {
         return all;
     }
 
-    // The unearned badge the student is closest to (highest percent done),
-    // or null when every badge is earned.
-    public Badge nextBadge(List<Badge> all) {
-        Badge closest = null;
+    // The unearned badges closest to done, best first (the dashboard shows four).
+    public List<Badge> nextBadges(List<Badge> all, int count) {
+        List<Badge> open = new ArrayList<>();
         for (Badge badge : all) {
-            if (badge.earned()) continue;
-            if (closest == null || badge.percent() > closest.percent()) closest = badge;
+            if (!badge.earned()) open.add(badge);
         }
-        return closest;
+        open.sort((a, b) -> Integer.compare(b.percent(), a.percent()));
+        return open.subList(0, Math.min(count, open.size()));
     }
 
     // Best score for each published assessment, keyed by assessment id.

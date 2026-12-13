@@ -143,7 +143,9 @@
 @media not (prefers-reduced-motion: reduce) {
     .xp-ring { animation: ring-grow 1200ms ease-out; }
 }
-@keyframes ring-grow { from { --xp: 0; } }
+/* --xp-from is where the ring was on the last page (sidebar-boot.js), so it
+   only grows when XP changed; the first page of a visit grows from 0. */
+@keyframes ring-grow { from { --xp: var(--xp-from, 0); } }
 .profile-menu > summary::-webkit-details-marker { display: none; }
 
 /* ---------- Streak: "5 day streak" shrinks to "5" ----------
@@ -191,7 +193,7 @@
    blobs behind it so the glass always shows colour, even with nothing
    scrolling underneath. */
 .sidebar-glow {
-    position: fixed; inset: 0 auto 0 0; width: 16rem; z-index: 45; pointer-events: none;
+    position: fixed; inset: 0 auto 0 0; width: var(--sidebar-w); z-index: 45; pointer-events: none;
     background:
         radial-gradient(circle at 15% 10%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 42%),
         radial-gradient(circle at 90% 50%, color-mix(in srgb, var(--amber) 30%, transparent), transparent 38%),
@@ -211,4 +213,17 @@
         background: color-mix(in srgb, var(--card) 80%, transparent);
         box-shadow: inset -1px 0 0 rgb(255 255 255 / .14), inset 0 1px 0 rgb(255 255 255 / .08), 10px 0 32px -14px var(--shadow);
     }
+}
+
+/* Sidebar open / closed on a computer (nav-menu.js, sidebar-boot.js).
+   Closed, it shrinks to the icons; the streak and gold stay visible. */
+:root { --sidebar-w: 16rem; }
+@media (min-width: 1024px) {
+    html[data-sidebar="collapsed"] { --sidebar-w: 5.5rem; }
+    html[data-sidebar="collapsed"] .sidebar-label,
+    html[data-sidebar="collapsed"] .streak-words { display: none; }
+    html[data-sidebar="collapsed"] .sidebar-link,
+    html[data-sidebar="collapsed"] .sidebar-pill,
+    html[data-sidebar="collapsed"] .profile-menu > summary { justify-content: center; padding-inline: 0; }
+    html[data-sidebar="collapsed"] .profile-menu { border-color: transparent; padding: 0; }
 }

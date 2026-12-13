@@ -70,7 +70,7 @@ public class DailyChallengeService {
         LocalDate today = openedAt.toLocalDate();
         long refreshAfterMs = Duration.between(ZonedDateTime.now(clock), today.plusDays(1).atStartOfDay(clock.getZone())).toMillis();
         return new Challenge(today.toString(), question.prompt(), question.choices(), student.dailyChallengeResult(today),
-                BONUS_XP, student.getTotalXp(), student.getLevel(), student.streakOn(today), refreshAfterMs);
+                BONUS_XP, student.getTotalXp(), student.getLevel(), activity.streak(student.getId()), refreshAfterMs);
     }
 
     private synchronized DailyTriviaQuestion question(LocalDate date) {

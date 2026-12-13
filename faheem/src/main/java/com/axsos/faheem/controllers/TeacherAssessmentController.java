@@ -107,7 +107,10 @@ public class TeacherAssessmentController {
 
     @GetMapping("/{id}")
     public String review(@PathVariable Long id, Principal principal, Model model) {
-        model.addAttribute("assessment", tests.ownedAssessment(teacherId(principal), id));
+        var assessment = tests.ownedAssessment(teacherId(principal), id);
+        model.addAttribute("assessment", assessment);
+        model.addAttribute("draftRows", tests.draftRows(assessment));
+        model.addAttribute("questionLimit", AssessmentSitting.QUESTION_COUNT);
         return "teacher-assessment-review";
     }
 
@@ -119,17 +122,18 @@ public class TeacherAssessmentController {
         var assessment = tests.ownedAssessment(teacherId, id);
         String[] stems = request.getParameterValues("question");
         int size = stems == null ? 0 : stems.length;
-        var submitted = rows(request, stems, Math.min(size, assessment.getQuestions().size()));
+        var submitted = rows(request, stems, Math.min(size, AssessmentSitting.QUESTION_COUNT));
         try {
-            if (size > assessment.getQuestions().size()) {
-                throw new IllegalArgumentException("Submit the questions shown in this draft.");
+            if (size > AssessmentSitting.QUESTION_COUNT) {
+                throw new IllegalArgumentException("Keep at most " + AssessmentSitting.QUESTION_COUNT + " questions.");
             }
             boolean changed = tests.updateDraft(teacherId, id, submitted, publish, confirmed);
             redirect.addFlashAttribute("status", changed
                     ? (publish ? "Assessment published." : "Draft saved.") : "Assessment is already published.");
         } catch (IllegalArgumentException exception) {
             model.addAttribute("assessment", assessment);
-            model.addAttribute("submittedRows", submitted);
+            model.addAttribute("draftRows", submitted);
+            model.addAttribute("questionLimit", AssessmentSitting.QUESTION_COUNT);
             model.addAttribute("error", exception.getMessage());
             return "teacher-assessment-review";
         }

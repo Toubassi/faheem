@@ -24,7 +24,7 @@
     <title><c:out value="${subject.name}"/> - Faheem</title>
     <%@ include file="student-head.jspf" %>
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink lg:pl-64">
+<body class="min-h-screen bg-canvas font-sans text-ink lg:pl-[var(--sidebar-w)]">
 
 	<c:set var="studentSection" value="subjects"/>
 <%@ include file="student-classroom-nav.jspf" %>
@@ -97,7 +97,7 @@
 				</p>
 				<div class="mt-3 flex flex-wrap gap-2">
 					<c:forEach var="weak" items="${weakTopics}">
-						<a href="<c:url value='/student/practice/topic/${weak.id}'/>"
+						<a href="<c:url value='/student/practice/topic/${weak.id}'/>?from=subjects"
 						   class="rounded-full border border-warn-border bg-card px-3 py-1.5 text-[14px] font-semibold text-warn-text hover:border-warn">
 							<c:out value="${weak.name}"/> &middot; ${masteryByTopic[weak.id] == null ? 0 : masteryByTopic[weak.id]}%
 						</a>
@@ -158,7 +158,7 @@
 									</div>
 								</div>
 
-								<a href="<c:url value='/student/practice/topic/${topic.id}'/>"
+								<a href="<c:url value='/student/practice/topic/${topic.id}'/>?from=subjects"
 								   class="shrink-0 rounded-lg border border-line px-4 py-2 text-center text-[15px] font-semibold text-brand hover:border-brand hover:bg-brand-tint">
 									Practice
 								</a>

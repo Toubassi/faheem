@@ -104,3 +104,62 @@ professional look on teacher pages).
 - `localStorage` (level-up)
 - `color-mix()`, `backdrop-filter` and `radial-gradient` (glass sidebar and its glow)
 - An SVG trail drawn by JavaScript from the circles' positions (`getBoundingClientRect`), redrawn on resize (learning path map)
+
+---
+
+# Round 3 (branch `ui-round-3`, made from `ui-readability-gamification`)
+
+Not committed or pushed.
+
+## Student side
+
+| What | How |
+|---|---|
+| **Streak number** | The number now matches the lit days in "Your week". Both come from one list (`StudentActivityService.activeDates`), which now also counts the days the student opened Faheem (`Student.visitDays()`). Before, the number only counted visits since the streak column was added. |
+| **Sidebar opens and closes** | On a computer, a **«  Close menu** button at the bottom folds the sidebar to just its icons; » opens it again. The choice is remembered between pages (`localStorage`) and applied before the page paints, so there is no flash. Clicking the profile circle while it is folded opens it. The streak 🔥 and gold 🪙 are stacked at the bottom and always visible. |
+| **No ring replay** | The XP ring around the profile picture no longer grows from 0 on every page. It starts where the last page left it (`sessionStorage`) and only grows when XP really changed. |
+| **Dashboard tab removed** | The logo goes to the Dashboard. |
+| **AI tutors** | Four tutors with real faces: **Kareem** and **Maryam** are free; **Sara** unlocks with the 🔥 *On fire* badge (3 days in a row); **Adam** with the 📚 *Quiz regular* badge (5 assessments). Locked tutors show grey with a 🔒. Their chat messages show the tutor's picture. |
+| **Tutor skins** | The 5 emoji skins are replaced by **8 picture skins**, two per tutor (Ninja / Rooftop Kareem, Witch / Wizard Maryam, Princess / Explorer Sara, Cyborg / Robot Adam). A skin of a locked tutor cannot be bought. Skins bought earlier under the old codes no longer show (they were test data). |
+| **AI Tutor page without reloads** | Choosing a subject, topic, tutor or look swaps only the page content (`fetch` + `history.pushState`); Back works. Picking from the dropdown applies straight away. Replies already came without reloading. The page is smaller and fits one screen: the chat scrolls on its own. |
+| **Practice from Subjects** | Subjects → Explore → **Practice** stays on the **Subjects** tab and goes back to the subject (not to the learning path). It works through the whole set: links carry `?from=subjects`. |
+| **Dashboard** | The two top cards are the same size with their content centred; the bottom two (Daily quests, Your week) are now equal halves. "Your week" keeps the days and shows the **4 closest badges** (the next one plus 3 more). Smaller spacing and challenge tiles, so less scrolling. |
+| **Assessment result** | "Review my answers" is a real button with an arrow that turns when it opens. |
+| **Login / register** | Tighter spacing so the whole form fits a laptop screen without scrolling (and on phones). |
+
+## Teacher side
+
+| What | How |
+|---|---|
+| **AI draft review** (`/teacher/assessments/{id}`) | One column, so the curriculum analysis and the questions are the same width. Each question folds open like the manual form. The teacher can **remove** questions and **add** new ones (1 to 10). The reviewed checkbox is a clear tick card that turns green. "Back to assessments" is a button. The published view shows the four choices in a grid with the right one in green. Removed questions are **deleted**, so they never reach students as "legacy" pool questions. |
+| **Students** (`/teacher/students`) | "Add a student" folds into a bar with a **+ New student** button (it opens by itself if the form has errors). My students and Other students now use the full width. |
+| **Subjects** (`/teacher/subjects`) | The "Subject library" box is removed. The controller had stopped filling it, so it always said "No other subjects". The `/teacher/subjects/reuse` endpoint is still there, unused. |
+
+## Database (added on restart)
+
+- `students.tutor`: which AI tutor the student picked (null = Kareem).
+
+## Files
+
+- **New:**
+  - `models/Tutor.java`
+  - `static/js/sidebar-boot.js`
+  - `static/images/tutors/*.jpg` (12 faces: everyday, fantasy and painted for each tutor)
+- **Java:**
+  - `Student`, `ShopItem`
+  - `StudentActivityService`, `StudentRewardsService`, `StudentService`, `DailyChallengeService`, `TeacherAssessmentService`
+  - `StudentNavigationConfig`, `StudentDashboardController`, `PracticeController`, `TutorController`, `StudentShopController`, `TeacherAssessmentController`
+- **JSP:**
+  - the student sidebar
+  - every student page body (sidebar width)
+  - student pages: dashboard, tutor, shop, practice and practice panel, subject details, assessment result
+  - teacher pages: students, subjects, assessment review, assessments
+- **Static:**
+  - `nav-menu.js`, `student-tutor.js`, `student-dashboard.js`, `teacher-assessments.js` (now also runs the draft review)
+  - `student-game.css`, `auth-book.css`
+
+## Beyond course basics (marked in the code)
+
+- `localStorage` / `sessionStorage` (sidebar open or closed, XP ring position)
+- `fetch` + `DOMParser` + `history.pushState` (AI Tutor page swaps its content without reloading)
+- `<details>` / `<summary>` (Add a student bar, draft questions, Review my answers)

@@ -5,11 +5,11 @@
      update them without reloading the page. --%>
 <%-- The page to come back to after switching dark/light mode. --%>
 <c:set var="navBack" value="${requestScope['jakarta.servlet.forward.request_uri']}${empty requestScope['jakarta.servlet.forward.query_string'] ? '' : '?'}${requestScope['jakarta.servlet.forward.query_string']}"/>
-<c:set var="navLink" value="flex min-h-[2.75rem] items-center gap-3 rounded-2xl px-3 py-2 text-[16px] font-semibold text-muted no-underline transition-colors hover:bg-brand-tint hover:text-brand focus-visible:outline-2 aria-[current=page]:bg-brand aria-[current=page]:text-white aria-[current=page]:shadow-[0_4px_0_var(--brand-hover)]"/>
+<c:set var="navLink" value="sidebar-link flex min-h-[2.75rem] items-center gap-3 rounded-2xl px-3 py-2 text-[16px] font-semibold text-muted no-underline transition-colors hover:bg-brand-tint hover:text-brand focus-visible:outline-2 aria-[current=page]:bg-brand aria-[current=page]:text-white aria-[current=page]:shadow-[0_4px_0_var(--brand-hover)]"/>
 <c:set var="navLogo">
     <a class="flex shrink-0 items-center gap-2.5 text-ink no-underline hover:opacity-80" href="<c:url value='/student/dashboard'/>" aria-label="Faheem dashboard">
         <img class="h-9 w-9" src="<c:url value='/images/faheem-mark.svg'/>" alt="">
-        <span class="grid leading-none">
+        <span class="sidebar-label grid leading-none">
             <span class="font-arabic text-[1.25rem]" lang="ar" dir="rtl">&#x641;&#x64E;&#x647;&#x650;&#x64A;&#x645;</span>
             <span class="mt-1 font-display text-[.6rem] font-semibold uppercase tracking-[.18em] text-faint">Faheem</span>
         </span>
@@ -31,7 +31,7 @@
 <div class="sidebar-glow hidden lg:block" aria-hidden="true"></div>
 <%-- The sidebar: always on the left on a computer (each student page's body
      has lg:pl-64 to make room), and slides in over the page on phones. --%>
-<aside id="student-sidebar" class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col gap-5 overflow-y-auto border-r border-line glass-sidebar p-4 max-lg:bg-card transition-transform max-lg:invisible data-[open=true]:visible data-[open=true]:translate-x-0 lg:translate-x-0" aria-label="Student menu" data-sidebar data-student-id="<c:out value='${navStudentId}'/>">
+<aside id="student-sidebar" class="fixed inset-y-0 left-0 z-50 flex w-64 lg:w-[var(--sidebar-w)] -translate-x-full flex-col gap-5 overflow-y-auto border-r border-line glass-sidebar p-4 max-lg:bg-card transition-transform max-lg:invisible data-[open=true]:visible data-[open=true]:translate-x-0 lg:translate-x-0" aria-label="Student menu" data-sidebar data-student-id="<c:out value='${navStudentId}'/>">
     <div class="flex items-center justify-between">
         ${navLogo}
         <button class="grid h-11 w-11 cursor-pointer place-items-center rounded-xl text-xl text-muted hover:bg-brand-tint hover:text-brand lg:hidden" type="button" data-sidebar-close>
@@ -49,11 +49,11 @@
                 </span>
                 <span class="absolute -bottom-1 -right-1 grid h-6 min-w-6 place-items-center rounded-full bg-ink px-1 text-xs font-bold text-card ring-2 ring-card" data-nav-level><c:out value="${navLevel}"/></span>
             </span>
-            <span class="min-w-0 flex-1">
+            <span class="sidebar-label min-w-0 flex-1">
                 <span class="block truncate font-fun text-lg font-bold leading-tight text-ink"><c:out value="${navName}"/></span>
                 <span class="block truncate text-[14px] text-muted">Level <span data-nav-level-copy><c:out value="${navLevel}"/></span> &middot; <c:out value="${navLevelTitle}"/></span>
             </span>
-            <span class="text-faint" aria-hidden="true">&#x2699;&#xFE0F;</span>
+            <span class="sidebar-label text-faint" aria-hidden="true">&#x2699;&#xFE0F;</span>
         </summary>
         <div class="px-1 pb-1">
             <dl class="mt-3 grid grid-cols-2 gap-2">
@@ -95,25 +95,29 @@
     </details>
 
     <nav class="grid gap-1" aria-label="Student navigation">
-        <a class="${navLink}" href="<c:url value='/student/dashboard'/>"<c:if test="${studentSection eq 'dashboard'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F3E0;</span>Dashboard</a>
-        <a class="${navLink}" href="<c:url value='/student/subjects'/>"<c:if test="${studentSection eq 'subjects'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F4DA;</span>Subjects</a>
-        <a class="${navLink}" href="<c:url value='/student/learning-path'/>"<c:if test="${studentSection eq 'path'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F5FA;&#xFE0F;</span>Learning Path</a>
-        <a class="${navLink}" href="<c:url value='/student/assessments'/>"<c:if test="${studentSection eq 'assessments'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F4DD;</span>Assessments</a>
-        <a class="${navLink}" href="<c:url value='/student/tutor'/>"<c:if test="${studentSection eq 'tutor'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F916;</span>AI Tutor</a>
-        <a class="${navLink}" href="<c:url value='/student/leaderboards'/>"<c:if test="${studentSection eq 'leaderboards'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F3C6;</span>Leaderboards</a>
-        <a class="${navLink}" href="<c:url value='/student/shop'/>"<c:if test="${studentSection eq 'shop'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F6CD;&#xFE0F;</span>Shop</a>
+        <a class="${navLink}" title="Subjects" href="<c:url value='/student/subjects'/>"<c:if test="${studentSection eq 'subjects'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F4DA;</span><span class="sidebar-label">Subjects</span></a>
+        <a class="${navLink}" title="Learning Path" href="<c:url value='/student/learning-path'/>"<c:if test="${studentSection eq 'path'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F5FA;&#xFE0F;</span><span class="sidebar-label">Learning Path</span></a>
+        <a class="${navLink}" title="Assessments" href="<c:url value='/student/assessments'/>"<c:if test="${studentSection eq 'assessments'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F4DD;</span><span class="sidebar-label">Assessments</span></a>
+        <a class="${navLink}" title="AI Tutor" href="<c:url value='/student/tutor'/>"<c:if test="${studentSection eq 'tutor'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F916;</span><span class="sidebar-label">AI Tutor</span></a>
+        <a class="${navLink}" title="Leaderboards" href="<c:url value='/student/leaderboards'/>"<c:if test="${studentSection eq 'leaderboards'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F3C6;</span><span class="sidebar-label">Leaderboards</span></a>
+        <a class="${navLink}" title="Shop" href="<c:url value='/student/shop'/>"<c:if test="${studentSection eq 'shop'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F6CD;&#xFE0F;</span><span class="sidebar-label">Shop</span></a>
     </nav>
 
-    <%-- Streak and gold under the links. On the dashboard the streak starts
-         as "5 day streak" and then shrinks to the flame and number
-         (student-game.css). --%>
-    <div class="mt-auto flex flex-wrap gap-2 border-t border-line pt-4">
-        <span class="streak-pill${studentSection eq 'dashboard' ? ' is-intro' : ''} inline-flex h-11 items-center gap-1.5 rounded-full bg-xp-tint px-3 font-fun text-lg font-bold text-xp-text ring-1 ring-inset ring-line" title="Days in a row">
+    <%-- Streak and gold, stacked under the links and shown even when the
+         sidebar is closed. On the dashboard the streak starts as "5 day
+         streak" and then shrinks to the flame and number (student-game.css). --%>
+    <div class="mt-auto grid gap-2 border-t border-line pt-4">
+        <span class="streak-pill${studentSection eq 'dashboard' ? ' is-intro' : ''} sidebar-pill inline-flex h-11 items-center gap-1.5 rounded-full bg-xp-tint px-3 font-fun text-lg font-bold text-xp-text ring-1 ring-inset ring-line" title="Days in a row">
             <span aria-hidden="true">&#x1F525;</span><strong data-nav-streak><c:out value="${navStreak}"/></strong><span class="streak-words text-[15px]">&nbsp;day streak</span><span class="sr-only">-day streak</span>
         </span>
-        <span class="inline-flex h-11 items-center gap-1.5 rounded-full bg-xp-tint px-3 font-fun text-lg font-bold text-xp-text ring-1 ring-inset ring-line" title="Gold" data-nav-gold-pill>
+        <span class="sidebar-pill inline-flex h-11 items-center gap-1.5 rounded-full bg-xp-tint px-3 font-fun text-lg font-bold text-xp-text ring-1 ring-inset ring-line" title="Gold" data-nav-gold-pill>
             <span aria-hidden="true">&#x1FA99;</span><strong data-nav-gold><c:out value="${navGold}"/></strong><span class="sr-only">gold</span>
         </span>
+        <%-- Open / close the sidebar on a computer (nav-menu.js remembers
+             the choice); closed, only the icons show. --%>
+        <button class="sidebar-link hidden min-h-[2.75rem] cursor-pointer items-center gap-3 rounded-2xl px-3 text-[15px] font-semibold text-muted hover:bg-brand-tint hover:text-brand lg:flex" type="button" aria-controls="student-sidebar" aria-expanded="true" data-sidebar-toggle>
+            <span class="w-6 text-center text-xl" aria-hidden="true" data-sidebar-toggle-icon>&#x00AB;</span><span class="sidebar-label">Close menu</span>
+        </button>
     </div>
 </aside>
 <%-- A gold "+25" that floats up when gold was just earned or spent. --%>

@@ -95,7 +95,7 @@ public class StudentService {
 		var badges = rewards.badges(student);
 		model.addAttribute("badges", badges);
 		model.addAttribute("earnedBadgeCount", badges.stream().filter(Badge::earned).count());
-		model.addAttribute("nextBadge", rewards.nextBadge(badges));
+		model.addAttribute("nextBadges", rewards.nextBadges(badges, 4));
 	}
 
 }
