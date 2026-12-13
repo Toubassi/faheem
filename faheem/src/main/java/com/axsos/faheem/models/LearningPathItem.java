@@ -30,6 +30,10 @@ public class LearningPathItem {
 	@Column(nullable=false)
 	private int orderNumber;
 
+	// Step 3 of every path hides a gold pack; this remembers it was collected.
+	@Column(nullable=false)
+	private boolean goldClaimed = false;
+
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="learning_path_id", nullable=false)
 	private LearningPath learningPath;
@@ -48,6 +52,9 @@ public class LearningPathItem {
 
 	public boolean isCompleted() { return completed; }
 	public void setCompleted(boolean completed) { this.completed = completed; }
+
+	public boolean isGoldClaimed() { return goldClaimed; }
+	public void setGoldClaimed(boolean goldClaimed) { this.goldClaimed = goldClaimed; }
 
 	public int getOrderNumber() { return orderNumber; }
 	public void setOrderNumber(int orderNumber) { this.orderNumber = orderNumber; }

@@ -11,23 +11,32 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.axsos.faheem.repositories.StudentRepository;
-import com.axsos.faheem.services.StudentActivityService;
 import com.axsos.faheem.services.StudentPrincipal;
+import com.axsos.faheem.services.StudentRewardsService;
 
 @Configuration
 public class StudentNavigationConfig implements WebMvcConfigurer {
     private final StudentRepository students;
-    private final StudentActivityService activity;
+    private final StudentRewardsService rewards;
 
-    public StudentNavigationConfig(StudentRepository students, StudentActivityService activity) {
+    public StudentNavigationConfig(StudentRepository students, StudentRewardsService rewards) {
         this.students = students;
-        this.activity = activity;
+        this.rewards = rewards;
     }
 
     // Populate the common navbar only for rendered student views, after any XP updates in the handler.
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new HandlerInterceptor() {
+            // Any student page counts as signing in today for the daily streak.
+            @Override
+            public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+                if (request.getUserPrincipal() instanceof Authentication authentication) {
+                    rewards.markSeen(StudentPrincipal.idOf(authentication));
+                }
+                return true;
+            }
+
             @Override
             public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
                     ModelAndView view) {
@@ -37,7 +46,15 @@ public class StudentNavigationConfig implements WebMvcConfigurer {
                 students.findById(studentId).ifPresent(student -> {
                     view.addObject("navXp", student.getTotalXp());
                     view.addObject("navLevel", student.getLevel());
-                    view.addObject("navStreak", activity.streak(studentId));
+                    view.addObject("navStreak", student.streakOn(rewards.today()));
+                    view.addObject("navGold", student.getGold());
+                    view.addObject("navXpThisLevel", student.getTotalXp() % 100);
+                    view.addObject("navLevelTitle", student.getLevelTitle());
+                    view.addObject("navName", student.getFirstName() + " " + student.getLastName());
+                    String first = student.getFirstName() == null ? "" : student.getFirstName().strip();
+                    view.addObject("navInitial", first.isEmpty() ? "?" : first.substring(0, 1).toUpperCase());
+                    // Lets level-up.js remember the last level seen per student.
+                    view.addObject("navStudentId", studentId);
                 });
             }
         }).addPathPatterns("/student/**");

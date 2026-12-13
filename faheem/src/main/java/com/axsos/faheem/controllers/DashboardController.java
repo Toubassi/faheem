@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.axsos.faheem.repositories.AssessmentRepository;
+import com.axsos.faheem.repositories.QuestionReportRepository;
+import com.axsos.faheem.repositories.ShopPurchaseRepository;
 import com.axsos.faheem.repositories.StudentRepository;
 import com.axsos.faheem.repositories.StudentRepository.TeacherDashboardStudent;
 import com.axsos.faheem.repositories.SubjectRepository;
@@ -24,13 +26,18 @@ public class DashboardController {
 	private final AssessmentRepository assessments;
 	private final StudentRepository students;
 	private final SubjectRepository subjects;
+	private final ShopPurchaseRepository purchases;
+	private final QuestionReportRepository reports;
 
 	public DashboardController(TeacherRepository teachers, AssessmentRepository assessments,
-			StudentRepository students, SubjectRepository subjects) {
+			StudentRepository students, SubjectRepository subjects, ShopPurchaseRepository purchases,
+			QuestionReportRepository reports) {
 		this.teachers = teachers;
 		this.assessments = assessments;
 		this.students = students;
 		this.subjects = subjects;
+		this.purchases = purchases;
+		this.reports = reports;
 	}
 
 	@GetMapping("/teacher/dashboard")
@@ -50,6 +57,9 @@ public class DashboardController {
 		model.addAttribute("topStudent", students.findTopRosterStudents(teacher.getId(), PageRequest.of(0, 1))
 				.stream().findFirst().filter(student -> student.getTotalXp() > 0 || student.getActivityCount() > 0)
 				.orElse(null));
+		model.addAttribute("teacher", teacher);
+		model.addAttribute("requests", purchases.findOpenForTeacher(teacher.getId()));
+		model.addAttribute("reports", reports.findOpenForTeacher(teacher.getId()));
 		model.addAttribute("drafts", assessments.findBySubjectTeacherIdAndPublishedFalseOrderByIdDesc(teacher.getId()));
 		model.addAttribute("subjects", teacherSubjects);
 		model.addAttribute("selectedSubject", selectedSubject);

@@ -1,43 +1,123 @@
-<%-- Reused on every student page and on the read-only teacher preview. --%>
-<header class="site-header student-header dashboard-header">
-    <div class="site-bar">
-        <div class="dashboard-nav-left">
-            <c:url var="navHome" value="${teacherPreview ? '/teacher/dashboard' : '/student/dashboard'}"/>
-            <a class="brand" href="<c:out value='${navHome}'/>" aria-label="Faheem dashboard">
-                <img class="brand-mark" src="<c:url value='/images/faheem-mark.svg'/>" alt="">
-                <span class="brand-wordmark">
-                    <span class="brand-arabic" lang="ar" dir="rtl">&#x641;&#x64E;&#x647;&#x650;&#x64A;&#x645;</span>
-                    <span class="brand-latin">Faheem</span>
-                </span>
-            </a>
-            <nav class="student-nav" aria-label="Dashboard navigation">
-                <c:choose>
-                    <c:when test="${teacherPreview}">
-                        <a href="<c:url value='/teacher/students'/>">Students</a>
-                        <a href="<c:url value='/teacher/students/${previewStudentId}'/>">Student details</a>
-                        <a href="#school-progress">Progress</a>
-                    </c:when>
-                    <c:otherwise>
-                        <a href="<c:url value='/student/dashboard'/>"<c:if test="${studentSection eq 'dashboard'}"> aria-current="page"</c:if>>Dashboard</a>
-                        <a href="<c:url value='/student/subjects'/>"<c:if test="${studentSection eq 'subjects'}"> aria-current="page"</c:if>>Subjects</a>
-                        <a href="<c:url value='/student/learning-path'/>"<c:if test="${studentSection eq 'path'}"> aria-current="page"</c:if>>Learning Path</a>
-                        <a href="<c:url value='/student/assessments'/>"<c:if test="${studentSection eq 'assessments'}"> aria-current="page"</c:if>>Assessments</a>
-                        <a href="<c:url value='/student/tutor'/>"<c:if test="${studentSection eq 'tutor'}"> aria-current="page"</c:if>>AI Tutor</a>
-                        <a href="<c:url value='/student/dashboard'/>#school-progress">My Progress</a>
-                        <a href="<c:url value='/student/themes'/>"<c:if test="${studentSection eq 'theme'}"> aria-current="page"</c:if>>Theme</a>
-                    </c:otherwise>
-                </c:choose>
-            </nav>
-        </div>
-        <%-- Keep rollups and logout at the right edge. --%>
-        <div class="student-account dashboard-nav-right">
-            <span class="xp-badge"><c:out value="${navXp}"/> XP</span>
-            <span class="level-badge">Level <c:out value="${navLevel}"/></span>
-            <span class="streak-badge"><c:out value="${navStreak}"/>-day streak</span>
-            <form method="post" action="<c:url value='/logout'/>">
-                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
-                <button class="button button-outline" type="submit">Sign out</button>
-            </form>
-        </div>
-    </div>
+<%-- Reused on every student page: the left sidebar (a top bar with a menu
+     button on phones). The teacher's read-only View progress page uses
+     teacher-classroom-nav.jspf instead.
+     The numbers carry data-nav-* so the dashboard and practice scripts can
+     update them without reloading the page. --%>
+<%-- The page to come back to after switching dark/light mode. --%>
+<c:set var="navBack" value="${requestScope['jakarta.servlet.forward.request_uri']}${empty requestScope['jakarta.servlet.forward.query_string'] ? '' : '?'}${requestScope['jakarta.servlet.forward.query_string']}"/>
+<c:set var="navLink" value="flex min-h-[2.75rem] items-center gap-3 rounded-2xl px-3 py-2 text-[16px] font-semibold text-muted no-underline transition-colors hover:bg-brand-tint hover:text-brand focus-visible:outline-2 aria-[current=page]:bg-brand aria-[current=page]:text-white aria-[current=page]:shadow-[0_4px_0_var(--brand-hover)]"/>
+<c:set var="navLogo">
+    <a class="flex shrink-0 items-center gap-2.5 text-ink no-underline hover:opacity-80" href="<c:url value='/student/dashboard'/>" aria-label="Faheem dashboard">
+        <img class="h-9 w-9" src="<c:url value='/images/faheem-mark.svg'/>" alt="">
+        <span class="grid leading-none">
+            <span class="font-arabic text-[1.25rem]" lang="ar" dir="rtl">&#x641;&#x64E;&#x647;&#x650;&#x64A;&#x645;</span>
+            <span class="mt-1 font-display text-[.6rem] font-semibold uppercase tracking-[.18em] text-faint">Faheem</span>
+        </span>
+    </a>
+</c:set>
+
+<%-- Phones: a slim top bar with the logo and a menu button that slides the
+     sidebar in (nav-menu.js). On a computer this bar is hidden. --%>
+<header class="sticky top-0 z-40 flex min-h-[3.75rem] items-center gap-3 border-b border-line bg-card/95 px-3 backdrop-blur lg:hidden">
+    ${navLogo}
+    <button class="ml-auto grid h-11 w-11 cursor-pointer place-items-center rounded-xl border-2 border-line bg-card text-xl text-ink hover:border-brand hover:text-brand" type="button" aria-controls="student-sidebar" aria-expanded="false" data-sidebar-open>
+        <span aria-hidden="true">&#x2630;</span><span class="sr-only">Open menu</span>
+    </button>
 </header>
+<div class="fixed inset-0 z-40 hidden bg-black/40 lg:hidden" data-sidebar-backdrop></div>
+
+<%-- Soft purple and gold light behind the sidebar, so its frosted glass
+     always has something to blur (student-game.css). --%>
+<div class="sidebar-glow hidden lg:block" aria-hidden="true"></div>
+<%-- The sidebar: always on the left on a computer (each student page's body
+     has lg:pl-64 to make room), and slides in over the page on phones. --%>
+<aside id="student-sidebar" class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col gap-5 overflow-y-auto border-r border-line glass-sidebar p-4 max-lg:bg-card transition-transform max-lg:invisible data-[open=true]:visible data-[open=true]:translate-x-0 lg:translate-x-0" aria-label="Student menu" data-sidebar data-student-id="<c:out value='${navStudentId}'/>">
+    <div class="flex items-center justify-between">
+        ${navLogo}
+        <button class="grid h-11 w-11 cursor-pointer place-items-center rounded-xl text-xl text-muted hover:bg-brand-tint hover:text-brand lg:hidden" type="button" data-sidebar-close>
+            <span aria-hidden="true">&#x2715;</span><span class="sr-only">Close menu</span>
+        </button>
+    </div>
+
+    <%-- The profile circle. The gold ring around it fills up as XP grows
+         towards the next level; clicking it opens the settings below it. --%>
+    <details class="profile-menu rounded-2xl border border-line p-2" data-profile-menu>
+        <summary class="flex cursor-pointer list-none items-center gap-3 rounded-xl p-1 hover:bg-brand-tint focus-visible:outline-2" aria-label="Your profile and settings">
+            <span class="relative shrink-0">
+                <span class="xp-ring grid h-12 w-12 place-items-center rounded-full" style="--xp: ${navXpThisLevel}" data-nav-ring>
+                    <span class="grid h-10 w-10 place-items-center rounded-full bg-brand font-fun text-xl font-bold text-white"><c:out value="${navInitial}"/></span>
+                </span>
+                <span class="absolute -bottom-1 -right-1 grid h-6 min-w-6 place-items-center rounded-full bg-ink px-1 text-xs font-bold text-card ring-2 ring-card" data-nav-level><c:out value="${navLevel}"/></span>
+            </span>
+            <span class="min-w-0 flex-1">
+                <span class="block truncate font-fun text-lg font-bold leading-tight text-ink"><c:out value="${navName}"/></span>
+                <span class="block truncate text-[14px] text-muted">Level <span data-nav-level-copy><c:out value="${navLevel}"/></span> &middot; <c:out value="${navLevelTitle}"/></span>
+            </span>
+            <span class="text-faint" aria-hidden="true">&#x2699;&#xFE0F;</span>
+        </summary>
+        <div class="px-1 pb-1">
+            <dl class="mt-3 grid grid-cols-2 gap-2">
+                <div class="rounded-xl bg-brand-tint p-2.5">
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-faint">Total XP</dt>
+                    <dd class="font-fun text-2xl font-bold text-brand" data-nav-xp><c:out value="${navXp}"/></dd>
+                </div>
+                <div class="rounded-xl bg-xp-tint p-2.5">
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-faint">Gold</dt>
+                    <dd class="font-fun text-2xl font-bold text-xp-text"><span aria-hidden="true">&#x1FA99;</span> <span data-nav-gold-copy><c:out value="${navGold}"/></span></dd>
+                </div>
+            </dl>
+            <div class="mt-3">
+                <div class="flex justify-between text-[13px] font-semibold text-muted">
+                    <span>To level <span data-nav-next-level><c:out value="${navLevel + 1}"/></span></span>
+                    <span><span data-nav-xp-level><c:out value="${navXpThisLevel}"/></span> / 100 XP</span>
+                </div>
+                <div class="mt-1 h-2.5 overflow-hidden rounded-full bg-canvas">
+                    <div class="h-full rounded-full bg-xp" style="width: ${navXpThisLevel}%" data-nav-xp-bar></div>
+                </div>
+            </div>
+            <div class="mt-3 grid gap-1 border-t border-line pt-3">
+                <%-- Dark / light switch. nav-menu.js fills in the
+                     opposite of the colours on screen right now. --%>
+                <form method="post" action="<c:url value='/student/theme'/>">
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                    <input type="hidden" name="back" value="<c:out value='${navBack}'/>">
+                    <input type="hidden" name="theme" value="${currentTheme eq 'dark' ? 'light' : 'dark'}" data-theme-next>
+                    <button class="w-full cursor-pointer rounded-lg px-3 py-2.5 text-left font-semibold text-ink hover:bg-brand-tint hover:text-brand" type="submit" data-theme-toggle>
+                        <span aria-hidden="true">&#x1F319;</span> Dark mode
+                    </button>
+                </form>
+                <form method="post" action="<c:url value='/logout'/>">
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                    <button class="w-full cursor-pointer rounded-lg px-3 py-2.5 text-left font-semibold text-warn-text hover:bg-warn-tint" type="submit"><span aria-hidden="true">&#x1F44B;</span> Sign out</button>
+                </form>
+            </div>
+        </div>
+    </details>
+
+    <nav class="grid gap-1" aria-label="Student navigation">
+        <a class="${navLink}" href="<c:url value='/student/dashboard'/>"<c:if test="${studentSection eq 'dashboard'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F3E0;</span>Dashboard</a>
+        <a class="${navLink}" href="<c:url value='/student/subjects'/>"<c:if test="${studentSection eq 'subjects'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F4DA;</span>Subjects</a>
+        <a class="${navLink}" href="<c:url value='/student/learning-path'/>"<c:if test="${studentSection eq 'path'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F5FA;&#xFE0F;</span>Learning Path</a>
+        <a class="${navLink}" href="<c:url value='/student/assessments'/>"<c:if test="${studentSection eq 'assessments'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F4DD;</span>Assessments</a>
+        <a class="${navLink}" href="<c:url value='/student/tutor'/>"<c:if test="${studentSection eq 'tutor'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F916;</span>AI Tutor</a>
+        <a class="${navLink}" href="<c:url value='/student/leaderboards'/>"<c:if test="${studentSection eq 'leaderboards'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F3C6;</span>Leaderboards</a>
+        <a class="${navLink}" href="<c:url value='/student/shop'/>"<c:if test="${studentSection eq 'shop'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F6CD;&#xFE0F;</span>Shop</a>
+    </nav>
+
+    <%-- Streak and gold under the links. On the dashboard the streak starts
+         as "5 day streak" and then shrinks to the flame and number
+         (student-game.css). --%>
+    <div class="mt-auto flex flex-wrap gap-2 border-t border-line pt-4">
+        <span class="streak-pill${studentSection eq 'dashboard' ? ' is-intro' : ''} inline-flex h-11 items-center gap-1.5 rounded-full bg-xp-tint px-3 font-fun text-lg font-bold text-xp-text ring-1 ring-inset ring-line" title="Days in a row">
+            <span aria-hidden="true">&#x1F525;</span><strong data-nav-streak><c:out value="${navStreak}"/></strong><span class="streak-words text-[15px]">&nbsp;day streak</span><span class="sr-only">-day streak</span>
+        </span>
+        <span class="inline-flex h-11 items-center gap-1.5 rounded-full bg-xp-tint px-3 font-fun text-lg font-bold text-xp-text ring-1 ring-inset ring-line" title="Gold" data-nav-gold-pill>
+            <span aria-hidden="true">&#x1FA99;</span><strong data-nav-gold><c:out value="${navGold}"/></strong><span class="sr-only">gold</span>
+        </span>
+    </div>
+</aside>
+<%-- A gold "+25" that floats up when gold was just earned or spent. --%>
+<c:if test="${not empty goldPop}"><span class="gold-pop" aria-hidden="true">&#x1FA99; <c:out value="${goldPop gt 0 ? '+' : ''}"/><c:out value="${goldPop}"/></span></c:if>
+<script src="<c:url value='/js/nav-menu.js'/>" defer></script>
+<%-- Confetti and a "Level up!" card when the top bar shows a new level. --%>
+<script src="<c:url value='/js/level-up.js'/>" defer></script>

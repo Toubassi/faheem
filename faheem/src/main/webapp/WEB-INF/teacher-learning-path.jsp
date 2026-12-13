@@ -3,20 +3,10 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="${currentTheme}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Assign learning path | Faheem</title>
-    <link rel="stylesheet" href="<c:url value='/css/themes.css'/>">
-    <script src="<c:url value='/js/theme-boot.js'/>"></script>
-    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
-    <link rel="stylesheet" href="<c:url value='/css/classroom.css'/>">
-    <%-- The top menu's styles (.student-nav, .dashboard-header) live in
-         student-dashboard.css. Without it the menu showed as plain
-         underlined links. Every other teacher page already loads it. --%>
-    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
-    <link rel="icon" type="image/svg+xml" href="<c:url value='/images/faheem-mark.svg'/>">
+    <%@ include file="teacher-head.jspf" %>
 </head>
-<body>
+<body class="min-h-screen bg-canvas font-sans text-ink">
 <c:set var="teacherSection" value="students"/>
 <%@ include file="teacher-classroom-nav.jspf" %>
 <main class="workspace compact-workspace">

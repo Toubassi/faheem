@@ -65,7 +65,9 @@ tailwind.config = {
 			fontFamily: {
 				sans:    'var(--sans)',
 				display: 'var(--display)',
-				arabic:  ['Cairo', 'Inter', 'sans-serif']
+				arabic:  ['Cairo', 'Inter', 'sans-serif'],
+				// The round, friendly heading font on student pages.
+				fun:     ['"Baloo 2"', 'var(--display)']
 			}
 		}
 	}

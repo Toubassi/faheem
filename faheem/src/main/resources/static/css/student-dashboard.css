@@ -31,10 +31,10 @@
 .xp-progress { max-width: 26.25rem; margin-top: 1rem; }
 .metric-row { display: flex; justify-content: space-between; align-items: baseline; gap: .7rem; margin-bottom: .37rem; font-size: .82rem; font-weight: 600; }
 .metric-row span { flex: none; color: var(--muted); font: 500 .75rem/1.5 var(--mono); }
-.student-workspace progress { display: block; width: 100%; height: .5rem; border: 0; border-radius: 1rem; appearance: none; background: var(--line); accent-color: var(--progress-fill, var(--brand)); }
-.student-workspace progress::-webkit-progress-bar { border-radius: 1rem; background: var(--line); }
-.student-workspace progress::-webkit-progress-value { border-radius: 1rem; background: var(--progress-fill, var(--brand)); }
-.student-workspace progress::-moz-progress-bar { border-radius: 1rem; background: var(--progress-fill, var(--brand)); }
+progress { display: block; width: 100%; height: .625rem; border: 0; border-radius: 1rem; appearance: none; background: var(--line); accent-color: var(--progress-fill, var(--brand)); }
+progress::-webkit-progress-bar { border-radius: 1rem; background: var(--line); }
+progress::-webkit-progress-value { border-radius: 1rem; background: var(--progress-fill, var(--brand)); }
+progress::-moz-progress-bar { border-radius: 1rem; background: var(--progress-fill, var(--brand)); }
 .mastery-summary { display: flex; align-items: center; gap: .9rem; }
 .mastery-ring { display: grid; flex: 0 0 auto; place-items: center; width: 7.25rem; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--brand) var(--mastery), var(--line) 0); }
 .mastery-ring > div { display: grid; place-content: center; justify-items: center; width: 76%; aspect-ratio: 1; border-radius: 50%; background: var(--paper); }
@@ -86,3 +86,10 @@
     .student-workspace [id] { scroll-margin-top: 7rem; }
     .student-progress-grid { grid-template-columns: 1fr; }
 }
+
+/* Student pages with a page title (Assessments, AI Tutor, My Progress)
+   share the dashboard's container; its grid gap already spaces the
+   title from what follows. */
+.student-workspace > .workspace-title { margin-bottom: 0; }
+/* Teacher's View progress page: links back to the student's other pages. */
+.preview-links { margin-top: 1rem; }

@@ -1,0 +1,63 @@
+/* ===========================================================
+   Student readability
+   ===========================================================
+   Loaded LAST, and only on student pages, so teacher pages keep
+   their sizes. Body text is 1.0625rem (17px) and no text is
+   smaller than .875rem (14px). The one exception is the small
+   "FAHEEM" under the logo, which is part of the logo itself.
+   =========================================================== */
+
+body { font-size: 1.0625rem; }
+
+/* ---- labels and small print ---- */
+.eyebrow { font-size: .875rem; }
+.count { font-size: .875rem; }
+.empty-state p, .panel-note { font-size: .9375rem; }
+.field label { font-size: .9375rem; }
+.field label > :is(input, select, textarea) { font-size: 1rem; }
+.notice { font-size: .9375rem; }
+.card-placeholder { font-size: .9375rem; }
+.section-heading h2, .panel > h2:not(.eyebrow) { font-size: 1.25rem; }
+
+/* ---- top bar ---- */
+.student-nav a { font-size: .9375rem; }
+.xp-badge, .level-badge, .streak-badge { padding: .35rem .75rem; font-size: 1rem; font-weight: 700; }
+.score-badge { font-size: .875rem; }
+
+/* ---- dashboard overview ---- */
+.welcome-copy > p, .continue-panel > p { font-size: 1.0625rem; }
+.metric-row { font-size: .9375rem; }
+.metric-row span { font-size: .875rem; }
+/* The "55 / 100 XP" next to the level bar is the number students
+   watch, so it is the biggest number on the card. */
+#xp-this-level { color: var(--brand); font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+.mastery-ring span, .mastery-summary p { font-size: .875rem; }
+.mastery-summary h2, .mastery-summary h3 { font-size: 1rem; font-weight: 600; }
+
+/* Progress bars: 1rem tall so they read at a glance. */
+.student-workspace progress { height: 1rem; }
+
+/* ---- lists and cards ---- */
+.quiz-result strong, .subject-topic strong { font-size: 1rem; }
+.quiz-result time { font-size: .875rem; }
+.subject-name { font-size: 1.0625rem; }
+.subject-description, .subject-count, .subject-topic p { font-size: .9375rem; }
+
+/* ---- My Progress chart ---- */
+.school-progress .section-heading p { font-size: .9375rem; }
+.month-chart li { font-size: .875rem; }
+/* Wider month columns so "100%" still fits at 14px; the chart
+   scrolls sideways on narrow screens, as before. */
+.month-chart ol { grid-template-columns: repeat(12, minmax(2.75rem, 1fr)); min-width: 36rem; }
+
+/* ---- AI Tutor ---- */
+.chat-message strong { font-size: .875rem; }
+
+/* ---- Learning path ---- */
+.learning-heading p, .step-card p { font-size: 1rem; }
+.path-progress { font-size: .875rem; }
+.step-number { font-size: .875rem; }
+
+/* ---- Theme picker ---- */
+.theme-name { font-size: 1rem; }
+.theme-blurb, .theme-state { font-size: .875rem; }

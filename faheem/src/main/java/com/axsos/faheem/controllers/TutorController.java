@@ -13,7 +13,9 @@ import com.axsos.faheem.repositories.StudentRepository;
 import com.axsos.faheem.repositories.SubjectRepository;
 import com.axsos.faheem.repositories.TopicRepository;
 import com.axsos.faheem.services.AiText;
+import com.axsos.faheem.models.ShopItem;
 import com.axsos.faheem.services.StudentPrincipal;
+import com.axsos.faheem.services.StudentRewardsService;
 import com.axsos.faheem.services.TutorService;
 
 @Controller
@@ -23,8 +25,11 @@ public class TutorController {
     private final StudentRepository students;
     private final SubjectRepository subjects;
     private final TopicRepository topics;
+    private final StudentRewardsService rewards;
 
-    public TutorController(TutorService tutor, StudentRepository students, SubjectRepository subjects, TopicRepository topics) {
+    public TutorController(TutorService tutor, StudentRepository students, SubjectRepository subjects, TopicRepository topics,
+            StudentRewardsService rewards) {
+        this.rewards = rewards;
         this.tutor = tutor;
         this.students = students;
         this.subjects = subjects;
@@ -35,7 +40,12 @@ public class TutorController {
     public String tutor(Authentication authentication, @RequestParam(required = false) Long subjectId,
             @RequestParam(required = false) Long topicId, Model model) {
         Long studentId = StudentPrincipal.idOf(authentication);
-        if (!students.existsById(studentId)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found.");
+        var student = students.findById(studentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found."));
+        // The skin the tutor wears (null = classic) and the ones the student can switch to.
+        model.addAttribute("skin", ShopItem.fromCode(student.getTutorSkin()));
+        model.addAttribute("ownedSkins", java.util.Arrays.stream(ShopItem.values())
+                .filter(rewards.ownedSkins(studentId)::contains).toList());
         var assigned = subjects.findByStudentsIdOrderByNameAsc(studentId);
         model.addAttribute("subjects", assigned);
         model.addAttribute("geminiConfigured", tutor.configured());

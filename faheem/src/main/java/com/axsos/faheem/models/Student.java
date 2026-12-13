@@ -71,6 +71,32 @@ public class Student {
 	@Column(nullable=false, updatable=false)
 	private LocalDateTime createdAt;
 
+	// Gold, like the Ninja Gold assignment: earned from chests and gold packs,
+	// spent in the shop. It is never taken away.
+	@Column(nullable=false)
+	private int gold = 0;
+
+	// Days in a row the student opened Faheem. Missing a calendar day resets it.
+	@Column(nullable=false)
+	private int loginStreak = 0;
+	private LocalDate lastSeenDate;
+
+	// The day the daily quest chest was last opened, so it gives gold once a day.
+	private LocalDate chestDate;
+
+	// The AI tutor skin the student is wearing (a ShopItem code), or null for the classic one.
+	@Column(length=30)
+	private String tutorSkin;
+
+	// XP earned this week and this month, for the teacher's weekly or monthly rewards.
+	// Each starts again from 0 when a new week (Monday) or month begins.
+	@Column(nullable=false)
+	private int weekXp = 0;
+	private LocalDate weekStart;
+	@Column(nullable=false)
+	private int monthXp = 0;
+	private LocalDate monthStart;
+
 	/*
 	 * The theme this student picked, stored as the enum's id ("forest").
 	 *
@@ -137,6 +163,59 @@ public class Student {
 	public int getLevel() {
 		return (totalXp / 100) + 1;
 	}
+
+	// A friendly name for the level, shown next to it on the dashboard.
+	// Worked out from the level, so it is not stored either.
+	@Transient
+	public String getLevelTitle() {
+		String[] titles = {"Newcomer", "Explorer", "Learner", "Thinker", "Scholar", "Achiever", "Expert"};
+		int level = getLevel();
+		return level <= titles.length ? titles[level - 1] : "Master";
+	}
+
+	// Every XP award goes through here, so the weekly and monthly totals stay in step.
+	public void addXp(int xp, LocalDate today) {
+		totalXp += xp;
+		weekXp = weekXpOn(today) + xp;
+		weekStart = today.with(java.time.DayOfWeek.MONDAY);
+		monthXp = monthXpOn(today) + xp;
+		monthStart = today.withDayOfMonth(1);
+	}
+
+	public int weekXpOn(LocalDate today) {
+		return today.with(java.time.DayOfWeek.MONDAY).equals(weekStart) ? weekXp : 0;
+	}
+
+	public int monthXpOn(LocalDate today) {
+		return today.withDayOfMonth(1).equals(monthStart) ? monthXp : 0;
+	}
+
+	// Called on each visit: yesterday keeps the streak going, an older day starts it again.
+	// Returns true when something changed and needs saving.
+	public boolean markSeen(LocalDate today) {
+		if (today.equals(lastSeenDate)) return false;
+		loginStreak = today.minusDays(1).equals(lastSeenDate) ? loginStreak + 1 : 1;
+		lastSeenDate = today;
+		return true;
+	}
+
+	// The streak to show today: it is lost once a whole calendar day was missed.
+	public int streakOn(LocalDate today) {
+		return lastSeenDate != null && !lastSeenDate.isBefore(today.minusDays(1)) ? loginStreak : 0;
+	}
+
+	public boolean chestOpenedOn(LocalDate today) { return today.equals(chestDate); }
+
+	public void openChest(LocalDate today, int reward) {
+		chestDate = today;
+		gold += reward;
+	}
+
+	public int getGold() { return gold; }
+	public void setGold(int gold) { this.gold = gold; }
+
+	public String getTutorSkin() { return tutorSkin; }
+	public void setTutorSkin(String tutorSkin) { this.tutorSkin = tutorSkin; }
 
 	public Long getId() { return id; }
 	public void setId(Long id) { this.id = id; }
