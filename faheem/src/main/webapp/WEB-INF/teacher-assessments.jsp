@@ -62,13 +62,13 @@
                         <section class="panel">
                             <h2>Write a manual assessment</h2>
                             <p class="panel-note">Add each question as you finish it. You need ${questionLimit} distinct questions to publish.</p>
-                            <form id="manual-assessment" class="stack-form" method="post" action="<c:url value='/teacher/assessments/subject/${subject.id}/manual'/>" data-question-limit="${questionLimit}">
+                            <form id="manual-assessment" class="stack-form" method="post" action="<c:url value='/teacher/assessments/subject/${subject.id}/manual'/>" data-question-limit="${questionLimit}" data-exact>
                                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                                 <div class="field"><label>Assessment title<input name="title" maxlength="100" required value="<c:out value='${manualTitle}'/>"></label></div>
                                 <div class="field"><label>Topic<select name="topicId" required>
                                     <c:forEach var="topic" items="${topics}"><option value="${topic.id}"<c:if test="${topic.id eq (empty manualTopicId ? selectedTopicId : manualTopicId)}"> selected</c:if>><c:out value="${topic.name}"/></option></c:forEach>
                                 </select></label></div>
-                                <div id="manual-questions">
+                                <div id="manual-questions" data-questions>
                                     <c:forEach var="row" items="${manualRows}" varStatus="step">
                                         <details class="author-question" name="manual-question"${step.first ? ' open' : ''}>
                                             <summary>Question ${step.count}</summary>
@@ -89,10 +89,10 @@
                                         </details>
                                     </c:forEach>
                                 </div>
-                                <p id="question-count" class="panel-note" role="status"></p>
+                                <p id="question-count" class="panel-note" role="status" data-question-count></p>
                                 <div class="actions">
-                                    <button class="button button-outline" id="add-question" type="button">Add next question</button>
-                                    <button class="button" type="submit" id="publish-manual">Publish manual assessment</button>
+                                    <button class="button button-outline" id="add-question" type="button" data-add-question>Add next question</button>
+                                    <button class="button" type="submit" id="publish-manual" data-publish>Publish manual assessment</button>
                                 </div>
                             </form>
                         </section>

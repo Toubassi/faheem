@@ -6,12 +6,15 @@
     <title>Practice | Faheem</title>
     <%@ include file="student-head.jspf" %>
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink lg:pl-64">
-<c:set var="studentSection" value="path"/>
+<body class="min-h-screen bg-canvas font-sans text-ink lg:pl-[var(--sidebar-w)]">
+<%-- Opened from a subject page (?from=subjects): stay on the Subjects tab and go back there. --%>
+<c:set var="fromSubjects" value="${param.from == 'subjects' or empty topic}"/>
+<c:set var="studentSection" value="${fromSubjects ? 'subjects' : 'path'}"/>
 <%@ include file="student-classroom-nav.jspf" %>
 <main class="mx-auto w-[min(100%-1.5rem,48rem)] py-7">
     <header class="mb-5">
-        <a class="inline-flex min-h-[2.75rem] items-center gap-1 rounded-full px-3 font-semibold text-brand no-underline hover:bg-brand-tint hover:text-brand-hover" href="<c:url value='/student/learning-path'/>?subjectId=${subject.id}"><span aria-hidden="true">&larr;</span> Back to learning path</a>
+        <c:url var="backUrl" value="${fromSubjects ? '/student/subjects/' : '/student/learning-path'}${fromSubjects ? subject.id : ''}"><c:if test="${not fromSubjects}"><c:param name="subjectId" value="${subject.id}"/></c:if></c:url>
+        <a class="inline-flex min-h-[2.75rem] items-center gap-1 rounded-full px-3 font-semibold text-brand no-underline hover:bg-brand-tint hover:text-brand-hover" href="${backUrl}"><span aria-hidden="true">&larr;</span> Back to <c:out value="${fromSubjects ? subject.name : 'learning path'}"/></a>
         <h1 class="mt-2 font-fun text-[2rem] font-extrabold leading-tight">Practice</h1>
         <p class="text-[17px] text-muted"><c:out value="${subject.name}"/><c:if test="${not empty topic}"> &middot; <c:out value="${topic.name}"/></c:if></p>
     </header>

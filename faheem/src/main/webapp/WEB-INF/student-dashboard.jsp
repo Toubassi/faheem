@@ -6,14 +6,14 @@
     <title>Student dashboard | Faheem</title>
     <%@ include file="student-head.jspf" %>
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink lg:pl-64">
+<body class="min-h-screen bg-canvas font-sans text-ink lg:pl-[var(--sidebar-w)]">
 <c:set var="studentSection" value="dashboard"/>
 <%@ include file="student-classroom-nav.jspf" %>
 
 <%-- The student's home page: "what do I do now?" first. The teacher's
      read-only view of a student is teacher-student-progress.jsp. --%>
-<c:set var="card" value="rounded-3xl border-2 border-line bg-card p-5 shadow-[0_6px_0_var(--line)] sm:p-6"/>
-<main class="mx-auto grid w-[min(100%-1.5rem,80rem)] gap-6 py-7">
+<c:set var="card" value="rounded-3xl border-2 border-line bg-card p-4 shadow-[0_6px_0_var(--line)] sm:p-5"/>
+<main class="mx-auto grid w-[min(100%-1.5rem,80rem)] gap-5 py-5">
 
     <%-- Greeting and the bar to the next level. It shows once per sign-in
          and fades away after 30 seconds (js/level-card.js); the XP stays on
@@ -40,7 +40,8 @@
     <section aria-labelledby="continue-title">
         <h2 id="continue-title" class="mb-3 font-fun text-2xl font-bold">Continue learning</h2>
         <div class="grid gap-5 md:grid-cols-2">
-            <article class="relative overflow-hidden rounded-3xl bg-brand p-6 text-white shadow-[0_6px_0_var(--brand-hover)]">
+            <%-- Both halves the same size, content centred top to bottom. --%>
+            <article class="relative flex flex-col justify-center overflow-hidden rounded-3xl bg-brand p-5 text-white shadow-[0_6px_0_var(--brand-hover)]">
                 <span class="absolute -right-4 -top-4 grid h-28 w-28 place-items-center rounded-full bg-white/15 text-5xl" aria-hidden="true">&#x1F4D6;</span>
                 <p class="text-sm font-bold uppercase tracking-widest text-white/80">Right now</p>
                 <c:choose>
@@ -48,12 +49,12 @@
                         <h3 class="mt-1 max-w-[80%] font-fun text-2xl font-bold leading-tight"><c:out value="${upNext.subjectName()}"/>: <c:out value="${upNext.topicName()}"/></h3>
                         <p class="mt-1 text-white/85">Page <c:out value="${upNext.stepNumber()}"/> of <c:out value="${upNext.stepCount()}"/> on your learning path</p>
                         <c:url var="upNextUrl" value="/student/learning-path"><c:param name="subjectId" value="${upNext.subjectId()}"/></c:url>
-                        <a class="mt-5 inline-flex min-h-[3rem] items-center gap-2 rounded-full bg-white px-6 font-fun text-lg font-bold text-brand no-underline shadow-[0_4px_0_rgba(0,0,0,.2)] transition hover:-translate-y-0.5 hover:text-brand-hover active:translate-y-0.5 active:shadow-none" href="<c:out value='${upNextUrl}'/>">Continue <span aria-hidden="true">&rarr;</span></a>
+                        <a class="mt-4 inline-flex min-h-[3rem] self-start items-center gap-2 rounded-full bg-white px-6 font-fun text-lg font-bold text-brand no-underline shadow-[0_4px_0_rgba(0,0,0,.2)] transition hover:-translate-y-0.5 hover:text-brand-hover active:translate-y-0.5 active:shadow-none" href="<c:out value='${upNextUrl}'/>">Continue <span aria-hidden="true">&rarr;</span></a>
                     </c:when>
                     <c:when test="${not empty focusTopic}">
                         <h3 class="mt-1 max-w-[80%] font-fun text-2xl font-bold leading-tight">Review <c:out value="${focusTopic.name}"/></h3>
                         <p class="mt-1 text-white/85"><c:out value="${focusTopic.subjectName}"/> &middot; a little more practice will help here</p>
-                        <a class="mt-5 inline-flex min-h-[3rem] items-center gap-2 rounded-full bg-white px-6 font-fun text-lg font-bold text-brand no-underline shadow-[0_4px_0_rgba(0,0,0,.2)] transition hover:-translate-y-0.5 hover:text-brand-hover" href="<c:url value='/student/subjects/${focusTopic.subjectId}'/>">Let's go <span aria-hidden="true">&rarr;</span></a>
+                        <a class="mt-4 inline-flex min-h-[3rem] self-start items-center gap-2 rounded-full bg-white px-6 font-fun text-lg font-bold text-brand no-underline shadow-[0_4px_0_rgba(0,0,0,.2)] transition hover:-translate-y-0.5 hover:text-brand-hover" href="<c:url value='/student/subjects/${focusTopic.subjectId}'/>">Let's go <span aria-hidden="true">&rarr;</span></a>
                     </c:when>
                     <c:otherwise>
                         <h3 class="mt-1 font-fun text-2xl font-bold leading-tight">You're all caught up!</h3>
@@ -62,7 +63,7 @@
                 </c:choose>
             </article>
 
-            <article class="${card}">
+            <article class="${card} flex flex-col justify-center">
                 <p class="text-sm font-bold uppercase tracking-widest text-faint">Study new subjects</p>
                 <c:set var="newCount" value="0"/>
                 <ul class="mt-3 grid gap-2.5">
@@ -82,7 +83,7 @@
                         <c:when test="${empty subjects}">Your subjects will appear here once your teacher adds you to one.</c:when>
                         <c:otherwise>&#x1F389; You've started every subject. Keep it up!</c:otherwise>
                     </c:choose></p>
-                    <a class="mt-4 inline-flex min-h-[2.75rem] items-center rounded-full border-2 border-brand px-5 font-semibold text-brand no-underline hover:bg-brand-tint" href="<c:url value='/student/subjects'/>">See all subjects</a>
+                    <a class="mt-4 inline-flex min-h-[2.75rem] self-start items-center rounded-full border-2 border-brand px-5 font-semibold text-brand no-underline hover:bg-brand-tint" href="<c:url value='/student/subjects'/>">See all subjects</a>
                 </c:if>
             </article>
         </div>
@@ -109,7 +110,7 @@
         <noscript><p>Turn on JavaScript to answer the daily challenge.</p></noscript>
     </section>
 
-    <div class="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+    <div class="grid gap-5 lg:grid-cols-2">
         <%-- Daily quests: three goals that reset every day, checked against
              today's saved activity. Finishing all three opens a gold chest. --%>
         <section id="quests" class="${card} scroll-mt-28" aria-labelledby="quests-title">
@@ -156,26 +157,30 @@
             <%-- Monday to Sunday: days with practice, an assessment or a daily challenge are lit up. --%>
             <ol class="mt-4 grid grid-cols-7 gap-1.5" aria-label="This week">
                 <c:forEach var="day" items="${week}">
-                    <li class="grid aspect-square place-items-center rounded-xl font-fun text-lg font-bold ${day.active() ? 'bg-good text-white' : 'bg-canvas text-faint'} ${day.today() ? 'ring-2 ring-brand ring-offset-2 ring-offset-card' : ''}"${day.today() ? ' data-week-today' : ''}>
+                    <li class="grid h-11 place-items-center rounded-xl font-fun text-lg font-bold ${day.active() ? 'bg-good text-white' : 'bg-canvas text-faint'} ${day.today() ? 'ring-2 ring-brand ring-offset-2 ring-offset-card' : ''}"${day.today() ? ' data-week-today' : ''}>
                         <span aria-hidden="true"><c:out value="${day.letter()}"/></span>
                         <span class="sr-only"><c:out value="${day.name()}"/>: <c:out value="${day.active() ? 'studied' : 'not yet'}"/></span>
                     </li>
                 </c:forEach>
             </ol>
             <div class="mt-5 border-t border-line pt-4">
-                <h3 class="flex items-center justify-between font-semibold">Next badge <span class="text-sm text-faint"><c:out value="${earnedBadgeCount}"/> of <c:out value="${badges.size()}"/> earned</span></h3>
+                <h3 class="flex items-center justify-between font-semibold">Next badges <span class="text-sm text-faint"><c:out value="${earnedBadgeCount}"/> of <c:out value="${badges.size()}"/> earned</span></h3>
                 <c:choose>
-                    <c:when test="${not empty nextBadge}">
-                        <div class="mt-2 flex items-center gap-3">
-                            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-tint text-2xl" aria-hidden="true"><c:out value="${nextBadge.icon()}"/></span>
-                            <div class="flex-1">
-                                <div class="flex justify-between gap-2 text-[15px]">
-                                    <label class="font-semibold" for="next-badge-progress"><c:out value="${nextBadge.name()}"/></label>
-                                    <span class="text-muted"><c:out value="${nextBadge.progressText()}"/></span>
-                                </div>
-                                <progress id="next-badge-progress" class="mt-1 w-full" value="${nextBadge.percent()}" max="100"></progress>
-                            </div>
-                        </div>
+                    <c:when test="${not empty nextBadges}">
+                        <ul class="mt-2 grid gap-2.5">
+                            <c:forEach var="goal" items="${nextBadges}" varStatus="row">
+                                <li class="flex items-center gap-3">
+                                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-tint text-xl" aria-hidden="true"><c:out value="${goal.icon()}"/></span>
+                                    <div class="flex-1">
+                                        <div class="flex justify-between gap-2 text-[15px]">
+                                            <label class="font-semibold" for="badge-goal-${row.index}"><c:out value="${goal.name()}"/></label>
+                                            <span class="text-muted"><c:out value="${goal.progressText()}"/></span>
+                                        </div>
+                                        <progress id="badge-goal-${row.index}" class="mt-1 w-full" value="${goal.percent()}" max="100"></progress>
+                                    </div>
+                                </li>
+                            </c:forEach>
+                        </ul>
                     </c:when>
                     <c:otherwise><p class="mt-2 text-muted">You've earned every badge. Amazing!</p></c:otherwise>
                 </c:choose>

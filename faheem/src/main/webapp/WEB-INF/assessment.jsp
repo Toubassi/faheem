@@ -6,7 +6,7 @@
     <title><c:out value="${assessmentTitle}"/> | Faheem</title>
     <%@ include file="student-head.jspf" %>
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink lg:pl-64">
+<body class="min-h-screen bg-canvas font-sans text-ink lg:pl-[var(--sidebar-w)]">
 <c:set var="studentSection" value="assessments"/>
 <%@ include file="student-classroom-nav.jspf" %>
 <c:set var="card" value="rounded-3xl border-2 border-line bg-card p-5 shadow-[0_6px_0_var(--line)] outline-none sm:p-7"/>

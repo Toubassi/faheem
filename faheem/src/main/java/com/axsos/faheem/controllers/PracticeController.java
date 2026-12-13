@@ -131,7 +131,7 @@ public class PracticeController {
     @PostMapping("/topic/{topicId}/finish")
     public String finish(@PathVariable Long topicId, @RequestParam(defaultValue = "continue") String action,
             @RequestParam(name = "report", required = false) List<Integer> report,
-            Authentication auth, HttpSession session,
+            @RequestParam(defaultValue = "") String from, Authentication auth, HttpSession session,
             org.springframework.web.servlet.mvc.support.RedirectAttributes redirect) {
         Long studentId = StudentPrincipal.idOf(auth);
         var topic = paths.practiceTopic(studentId, topicId);
@@ -153,11 +153,14 @@ public class PracticeController {
                 } else if ("review".equals(action)) {
                     redirect.addFlashAttribute("status", "Tick the questions you think are wrong, then press Send for review.");
                     redirect.addAttribute("subjectId", topic.getSubject().getId());
+                    if ("subjects".equals(from)) redirect.addAttribute("from", from);
                     return "redirect:/student/practice/topic/" + topicId;
                 }
                 session.removeAttribute(key);
             }
         }
+        // Started from a subject page: go back there, not to the learning path.
+        if ("subjects".equals(from)) return "redirect:/student/subjects/" + topic.getSubject().getId();
         redirect.addAttribute("subjectId", topic.getSubject().getId());
         return "redirect:/student/learning-path";
     }

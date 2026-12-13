@@ -62,11 +62,15 @@ public class StudentActivityService {
         return xp;
     }
 
-    // Every day the student practised, finished an assessment or answered a daily challenge.
+    // Every day the student practised, finished an assessment, answered a
+    // daily challenge, or just opened Faheem (the current run of visits).
+    // The streak number and the "Your week" days both use this one list, so
+    // they always agree.
     private Set<LocalDate> activeDates(Long studentId) {
         var dates = new HashSet<>(practice.activeDates(studentId));
         dates.addAll(exams.activeDates(studentId));
         dates.addAll(students.challengeDates(studentId));
+        students.findById(studentId).ifPresent(student -> dates.addAll(student.visitDays()));
         return dates;
     }
 

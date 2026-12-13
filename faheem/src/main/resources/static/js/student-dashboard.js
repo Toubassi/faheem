@@ -26,7 +26,7 @@
         option.required = true;
         option.className = "peer sr-only";
         const text = document.createElement("span");
-        text.className = `answer-tile answer-${index} flex min-h-[5rem] items-center gap-3 rounded-2xl px-5 py-4 text-lg font-bold shadow-[0_5px_0_rgba(0,0,0,.25)] transition hover:brightness-110 peer-checked:ring-4 peer-checked:ring-ink peer-checked:ring-offset-2 peer-checked:ring-offset-card peer-focus-visible:ring-4 peer-focus-visible:ring-brand`;
+        text.className = `answer-tile answer-${index} flex min-h-[3.5rem] items-center gap-3 rounded-2xl px-5 py-2.5 text-lg font-bold shadow-[0_5px_0_rgba(0,0,0,.25)] transition hover:brightness-110 peer-checked:ring-4 peer-checked:ring-ink peer-checked:ring-offset-2 peer-checked:ring-offset-card peer-focus-visible:ring-4 peer-focus-visible:ring-brand`;
         text.textContent = choice;
         const label = document.createElement("label");
         label.className = "block cursor-pointer";
