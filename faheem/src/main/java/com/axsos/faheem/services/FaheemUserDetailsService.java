@@ -1,5 +1,7 @@
 package com.axsos.faheem.services;
 
+import com.axsos.faheem.config.StudentPrincipal;
+
 import java.util.List;
 import java.util.Locale;
 
@@ -25,16 +27,16 @@ import com.axsos.faheem.repositories.TeacherRepository;
 @Service
 public class FaheemUserDetailsService implements UserDetailsService {
 
-	private final AdminRepository adminRepository;
-	private final TeacherRepository teacherRepository;
-	private final StudentRepository studentRepository;
+	private final AdminRepository adminRepo;
+	private final TeacherRepository teacherRepo;
+	private final StudentRepository studentRepo;
 
-	public FaheemUserDetailsService(AdminRepository adminRepository,
-	                                TeacherRepository teacherRepository,
-	                                StudentRepository studentRepository) {
-		this.adminRepository = adminRepository;
-		this.teacherRepository = teacherRepository;
-		this.studentRepository = studentRepository;
+	public FaheemUserDetailsService(AdminRepository adminRepo,
+	                                TeacherRepository teacherRepo,
+	                                StudentRepository studentRepo) {
+		this.adminRepo = adminRepo;
+		this.teacherRepo = teacherRepo;
+		this.studentRepo = studentRepo;
 	}
 
 	@Override
@@ -46,7 +48,7 @@ public class FaheemUserDetailsService implements UserDetailsService {
 
 			// An email is never both an admin and a teacher: creating either
 			// one refuses an email the other already uses.
-			Admin admin = adminRepository.findByEmail(email).orElse(null);
+			Admin admin = adminRepo.findByEmail(email).orElse(null);
 			if (admin != null) {
 				return org.springframework.security.core.userdetails.User
 					.withUsername(admin.getEmail())
@@ -55,7 +57,7 @@ public class FaheemUserDetailsService implements UserDetailsService {
 					.build();
 			}
 
-			Teacher teacher = teacherRepository.findByEmail(email)
+			Teacher teacher = teacherRepo.findByEmail(email)
 				.orElseThrow(() -> new UsernameNotFoundException("No teacher with that email"));
 
 			return org.springframework.security.core.userdetails.User
@@ -67,7 +69,7 @@ public class FaheemUserDetailsService implements UserDetailsService {
 				.build();
 		}
 
-		Student student = studentRepository.findByUsername(normalizedLogin)
+		Student student = studentRepo.findByUsername(normalizedLogin)
 			.orElseThrow(() -> new UsernameNotFoundException("No student with that username"));
 
 		return new StudentPrincipal(student);

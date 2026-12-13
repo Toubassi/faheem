@@ -1,101 +1,180 @@
 package com.axsos.faheem.services;
 
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
-import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.ui.Model;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.axsos.faheem.dto.Badge;
 import com.axsos.faheem.models.Student;
+import com.axsos.faheem.models.StudentProgress;
 import com.axsos.faheem.models.Subject;
+import com.axsos.faheem.models.Theme;
+import com.axsos.faheem.repositories.StudentProgressRepository;
 import com.axsos.faheem.repositories.StudentRepository;
-import com.axsos.faheem.repositories.StudentRepository.DashboardTopic;
-
-
+import com.axsos.faheem.repositories.StudentRepository.DashboardSubject;
+import com.axsos.faheem.repositories.SubjectRepository;
 
 /*
- * Looks a student up by id. Controllers get the id from
- * StudentPrincipal.idOf(authentication), never from a request parameter,
- * so a student cannot ask for somebody else's record.
+ * Everything a signed-in student sees about themselves: the dashboard, the
+ * Subjects pages and the Leaderboards page.
  *
- * NOTE: @Service was missing on this class when it was written. Without
- * it Spring never creates the bean and injection fails at startup.
+ * The page methods return a Map of "name -> value" for the JSP. The
+ * controller only copies it into the Model (model.addAllAttributes), so the
+ * rules stay here and the controller stays small.
+ *
+ * Student ids always come from StudentPrincipal.idOf(authentication), never
+ * from a request parameter, so a student can only read their own record.
  */
 @Service
 public class StudentService {
 
+	// the line between weak, growing and mastered - used by every page
+	public static final int WEAK_BELOW = 50;
+	public static final int MASTERED_FROM = 80;
+
 	private final StudentRepository studentRepo;
-	
-	private final SchoolYearProgress schoolYearProgress;
-	private final StudentRewardsService rewards;
+	private final SubjectRepository subjectRepo;
+	private final StudentProgressRepository studentProgressRepo;
+	private final StudentRewardsService rewardsService;
+	private final StudentActivityService activityService;
+	private final LearningPathService learningPathService;
 
-	public StudentService(StudentRepository studentRepo, SchoolYearProgress schoolYearProgress, StudentRewardsService rewards ) {
+	public StudentService(StudentRepository studentRepo, SubjectRepository subjectRepo,
+			StudentProgressRepository studentProgressRepo, StudentRewardsService rewardsService,
+			StudentActivityService activityService, LearningPathService learningPathService) {
 		this.studentRepo = studentRepo;
-		this.schoolYearProgress = schoolYearProgress;
-		this.rewards = rewards;
+		this.subjectRepo = subjectRepo;
+		this.studentProgressRepo = studentProgressRepo;
+		this.rewardsService = rewardsService;
+		this.activityService = activityService;
+		this.learningPathService = learningPathService;
 	}
 
-	public Student findById(Long id) {
-		return studentRepo.findById(id).orElse(null);
-	}
-	
-	public void render(Student student, Integer schoolYear, Model model) {
-		List<DashboardTopic> topics = studentRepo.findDashboardTopics(student.getId());
-
-		var measuredMastery = topics.stream()
-				.map(DashboardTopic::getMastery)
-				.filter(Objects::nonNull)
-				.mapToInt(Integer::intValue)
-				.summaryStatistics();
-
-		List<DashboardTopic> topicsToReview = topics.stream()
-				.filter(topic -> topic.getMastery() != null && topic.getMastery() < 75)
-				.sorted(Comparator.comparingInt(DashboardTopic::getMastery))
-				.limit(3)
-				.toList();
-
-		var subjects = student.getAssignedSubjects().stream()
-				.sorted(Comparator.comparing(Subject::getName, String.CASE_INSENSITIVE_ORDER))
-				.toList();
-
-		var subjectTopics = topics.stream().collect(Collectors.groupingBy(DashboardTopic::getSubjectId));
-
-		model.addAttribute("firstName", student.getFirstName());
-		model.addAttribute("subjects", subjects);
-		model.addAttribute("schoolChart", schoolYearProgress.chart(student.getId(), subjects, schoolYear));
-		model.addAttribute("totalXp", student.getTotalXp());
-		model.addAttribute("level", student.getLevel());
-		model.addAttribute("xpThisLevel", student.getTotalXp() % 100);
-
-		// mastery is accuracy; curriculumProgress is how much has been attempted
-		model.addAttribute("mastery", measuredMastery.getCount() == 0 ? null : Math.round(measuredMastery.getAverage()));
-		model.addAttribute("measuredTopicCount", measuredMastery.getCount());
-		model.addAttribute("curriculumTopicCount", topics.size());
-		model.addAttribute("curriculumProgress",
-				topics.isEmpty() ? 0 : Math.round(measuredMastery.getCount() * 100.0 / topics.size()));
-
-		model.addAttribute("subjectTopics", subjectTopics);
-		model.addAttribute("subjectCoverage", subjectTopics.entrySet().stream().collect(Collectors.toMap(
-				Map.Entry::getKey,
-				entry -> Math.round(entry.getValue().stream()
-						.filter(topic -> topic.getMastery() != null).count() * 100.0 / entry.getValue().size()))));
-		// Subject tiles: how many of a subject's topics the student has practised or been tested on.
-		model.addAttribute("subjectDone", subjectTopics.entrySet().stream().collect(Collectors.toMap(
-				Map.Entry::getKey,
-				entry -> entry.getValue().stream().filter(topic -> topic.getMastery() != null).count())));
-
-		model.addAttribute("topicsToReview", topicsToReview);
-		model.addAttribute("focusTopic", topicsToReview.isEmpty() ? null : topicsToReview.getFirst());
-		model.addAttribute("recentQuizzes", studentRepo.findRecentQuizzes(student.getId(), PageRequest.of(0, 3)));
-		var badges = rewards.badges(student);
-		model.addAttribute("badges", badges);
-		model.addAttribute("earnedBadgeCount", badges.stream().filter(Badge::earned).count());
-		model.addAttribute("nextBadges", rewards.nextBadges(badges, 4));
+	public Student find(Long id) {
+		return studentRepo.findWithDashboardDetailsById(id)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."));
 	}
 
+	// ---- dashboard ----
+
+	@Transactional(readOnly = true)
+	public Map<String, Object> dashboard(Long studentId, boolean showLevelCard) {
+		Student student = find(studentId);
+		Map<String, Object> page = new HashMap<>();
+		List<DashboardSubject> measured = studentRepo.findDashboardSubjects(studentId);
+		List<Subject> subjects = student.getAssignedSubjects().stream()
+				.sorted(Comparator.comparing(Subject::getName, String.CASE_INSENSITIVE_ORDER)).toList();
+
+		// subject id -> 1 when the student has started it (practice or assessment), else 0
+		Map<Long, Integer> subjectDone = new HashMap<>();
+		DashboardSubject focus = null;
+		for (DashboardSubject row : measured) {
+			subjectDone.put(row.getSubjectId(), row.getMastery() == null ? 0 : 1);
+			if (row.getMastery() != null && row.getMastery() < 75
+					&& (focus == null || row.getMastery() < focus.getMastery())) {
+				focus = row;
+			}
+		}
+		page.put("showLevelCard", showLevelCard);
+		page.put("firstName", student.getFirstName());
+		page.put("subjects", subjects);
+		page.put("subjectDone", subjectDone);
+		page.put("focusSubject", focus);
+		page.put("totalXp", student.getTotalXp());
+		page.put("level", student.getLevel());
+		page.put("xpThisLevel", student.getTotalXp() % 100);
+		page.put("upNext", learningPathService.upNext(studentId));
+		page.put("streak", activityService.streak(studentId));
+		page.put("challengeAnswered", student.dailyChallengeResult(rewardsService.today()) != null);
+		page.put("chestOpened", student.chestOpenedOn(rewardsService.today()));
+		page.put("chestGold", StudentRewardsService.CHEST_GOLD);
+		page.put("week", activityService.thisWeek(studentId));
+		page.put("levelTitle", student.getLevelTitle());
+		var quests = rewardsService.dailyQuests(studentId);
+		page.put("quests", quests);
+		page.put("questsDone", quests.stream().filter(StudentRewardsService.Quest::done).count());
+		page.put("xpToNextLevel", 100 - student.getTotalXp() % 100);
+		String first = student.getFirstName() == null ? "" : student.getFirstName().strip();
+		page.put("initial", first.isEmpty() ? "?" : first.substring(0, 1).toUpperCase());
+		List<Badge> badges = rewardsService.badges(student);
+		page.put("badges", badges);
+		page.put("earnedBadgeCount", badges.stream().filter(Badge::earned).count());
+		page.put("nextBadges", rewardsService.nextBadges(badges, 4));
+		return page;
+	}
+
+	// ---- leaderboards ----
+
+	@Transactional(readOnly = true)
+	public Map<String, Object> leaderboards(Long studentId) {
+		Student student = find(studentId);
+		var rewardTeacher = rewardsService.rewardTeacher(studentId);
+		boolean monthly = rewardTeacher != null && "MONTHLY".equals(rewardTeacher.getRewardPeriod());
+		Map<String, Object> page = new HashMap<>();
+		page.put("reward", rewardTeacher);
+		page.put("monthly", monthly);
+		page.put("leaderboard", rewardsService.leaderboard(student, monthly));
+		List<Badge> badges = rewardsService.badges(student);
+		page.put("badges", badges);
+		page.put("earnedBadgeCount", badges.stream().filter(Badge::earned).count());
+		return page;
+	}
+
+	// ---- subjects ----
+
+	// subject id -> mastery 0-100 (0 when never measured)
+	public Map<Long, Integer> masteryBySubject(Long studentId) {
+		Map<Long, Integer> mastery = new HashMap<>();
+		for (StudentProgress progress : studentProgressRepo.findByStudentId(studentId)) {
+			mastery.put(progress.getSubject().getId(), progress.getMasteryPercentage());
+		}
+		return mastery;
+	}
+
+	public Map<String, Object> subjects(Long studentId) {
+		Map<String, Object> page = new LinkedHashMap<>();
+		List<Subject> subjects = subjectRepo.findByStudentsIdOrderByNameAsc(studentId);
+		Map<Long, Integer> mastery = masteryBySubject(studentId);
+		Map<Long, Integer> masteryBySubject = new HashMap<>();
+		for (Subject subject : subjects) masteryBySubject.put(subject.getId(), mastery.getOrDefault(subject.getId(), 0));
+		page.put("student", find(studentId));
+		page.put("subjects", subjects);
+		page.put("masteryBySubject", masteryBySubject);
+		page.put("weakBelow", WEAK_BELOW);
+		page.put("masteredFrom", MASTERED_FROM);
+		return page;
+	}
+
+	// One assigned subject, or 404 - a student cannot open a subject that is not theirs.
+	public Subject assignedSubject(Long studentId, Long subjectId) {
+		return subjectRepo.findDistinctByIdAndStudentsId(subjectId, studentId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject not found."));
+	}
+
+	public Map<String, Object> subjectDetails(Long studentId, Long subjectId) {
+		Subject subject = assignedSubject(studentId, subjectId);
+		var progress = studentProgressRepo.findByStudentIdAndSubjectId(studentId, subjectId).orElse(null);
+		Map<String, Object> page = new LinkedHashMap<>();
+		page.put("student", find(studentId));
+		page.put("subject", subject);
+		page.put("overallMastery", progress == null ? 0 : progress.getMasteryPercentage());
+		page.put("activityCount", progress == null ? 0 : progress.getCompletedActivities());
+		page.put("weakBelow", WEAK_BELOW);
+		page.put("masteredFrom", MASTERED_FROM);
+		return page;
+	}
+
+	// ---- theme ----
+
+	@Transactional
+	public void setTheme(Long studentId, String theme) {
+		find(studentId).setTheme(Theme.fromId(theme).getId());
+	}
 }

@@ -34,16 +34,13 @@
 .roster-table .actions { flex-wrap: nowrap; }
 /* Usernames stay whole ("yalla_ya_yousef", not "yalla_ya_you / sef"). */
 .student-table .username { white-space: nowrap; overflow-wrap: normal; }
-#my-students, #add-student, #create-subject, #subject-topics, #subject-curriculum { scroll-margin-top: 6rem; }
+#my-students, #add-student, #create-subject, #subject-curriculum { scroll-margin-top: 6rem; }
 .field select, .field textarea { width: 100%; min-height: 2.75rem; padding: .45rem .8rem; border: var(--border-w) solid var(--line); border-radius: var(--radius-sm); background: var(--paper); color: var(--ink); font: inherit; }
 .field textarea { resize: vertical; }
 .field :is(select, textarea):focus { border-color: var(--brand); }
 .field label > :is(input, select, textarea) { display: block; margin-top: .25rem; font-size: .9rem; font-weight: 400; }
 .assessment-authoring { margin-top: 1.25rem; }
 #assessment-authoring { scroll-margin-top: 6rem; }
-.topic-row-actions { flex-basis: 100%; display: grid; gap: 1rem; margin-top: .5rem; }
-.teacher-path-topics { margin-top: 2rem; }
-.teacher-path-topics + p { margin-top: .4rem; }
 /* Student details: teacher name on the left, Remove button on the right. */
 .teacher-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
 .option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
@@ -58,11 +55,22 @@ button:disabled { opacity: .6; cursor: default; }
 .review-questions ol { margin-block: .5rem; }
 .tutor-layout { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.5fr); align-items: start; gap: 1.2rem; }
 .tutor-options p { margin-top: .8rem; }
-.tutor-messages { display: grid; gap: .75rem; list-style: none; margin: 1rem 0; padding: 0 .25rem 0 0; max-height: 29rem; overflow-y: auto; }
-.chat-message { width: fit-content; max-width: 88%; padding: .7rem 1rem; background: var(--canvas); border-radius: var(--radius); overflow-wrap: anywhere; }
-.chat-message strong { font-size: .77rem; color: var(--muted); }
+/* The chat. It was a grid with a minimum height, so its rows stretched and
+   a short chat had tall bubbles sitting at the top. Now it is a column:
+   the first message is pushed down (margin-top: auto), so messages sit at
+   the bottom in the order they were sent, and each bubble is only as wide
+   as its text. The student's bubbles go to the right. */
+.tutor-messages {
+    display: flex; flex-direction: column; align-items: flex-start; gap: .75rem;
+    list-style: none; margin: 1rem 0; padding: 0 .25rem 0 0;
+    height: clamp(16rem, calc(100vh - 21rem), 40rem); overflow-y: auto;
+}
+.tutor-messages > :first-child { margin-top: auto; }
+.tutor-messages > li { max-width: 88%; }
+.chat-message { width: fit-content; max-width: 100%; padding: .7rem 1rem; background: var(--canvas); border-radius: 1.25rem 1.25rem 1.25rem .35rem; overflow-wrap: anywhere; }
+.chat-message strong { display: block; font-size: .8rem; color: var(--muted); }
 .chat-message p { white-space: pre-wrap; }
-.chat-user { justify-self: end; background: var(--brand-tint); }
+.chat-user { align-self: flex-end; background: var(--brand-tint); border-radius: 1.25rem 1.25rem .35rem 1.25rem; }
 .tutor-prompts { margin-block: .8rem; }
 .practice-question { margin-block: .75rem; }
 .school-progress { display: grid; gap: 1rem; }

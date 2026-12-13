@@ -6,7 +6,8 @@ import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.util.List;
 
-import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DataAccessException;
+import org.springframework.transaction.TransactionException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -20,25 +21,25 @@ import com.axsos.faheem.repositories.StudentRepository;
 @Service
 public class DailyChallengeService {
     private static final int BONUS_XP = 10;
-    private final StudentRepository students;
-    private final DailyTriviaQuestionRepository questions;
-    private final OpenTriviaService trivia;
-    private final StudentActivityService activity;
+    private final StudentRepository studentRepo;
+    private final DailyTriviaQuestionRepository dailyTriviaQuestionRepo;
+    private final OpenTriviaService triviaService;
+    private final StudentActivityService activityService;
     private final TransactionTemplate transaction;
     private final Clock clock;
 
-    public DailyChallengeService(StudentRepository students, DailyTriviaQuestionRepository questions,
-            OpenTriviaService trivia, StudentActivityService activity, TransactionTemplate transaction, Clock clock) {
-        this.students = students;
-        this.questions = questions;
-        this.trivia = trivia;
-        this.activity = activity;
+    public DailyChallengeService(StudentRepository studentRepo, DailyTriviaQuestionRepository dailyTriviaQuestionRepo,
+            OpenTriviaService triviaService, StudentActivityService activityService, TransactionTemplate transaction, Clock clock) {
+        this.studentRepo = studentRepo;
+        this.dailyTriviaQuestionRepo = dailyTriviaQuestionRepo;
+        this.triviaService = triviaService;
+        this.activityService = activityService;
         this.transaction = transaction;
         this.clock = clock;
     }
 
     public Challenge today(Long studentId) {
-        Student student = students.findById(studentId).orElseThrow(() -> new ResponseStatusException(
+        Student student = studentRepo.findById(studentId).orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Student not found."));
         ZonedDateTime now = ZonedDateTime.now(clock);
         return view(student, now, question(now.toLocalDate()));
@@ -53,7 +54,7 @@ public class DailyChallengeService {
         DailyTriviaQuestion question = question(today);
         // Commit the first answer and XP together under the same lock used by practice and assessments.
         Challenge result = transaction.execute(status -> {
-            Student student = students.findLockedById(studentId).orElseThrow(() -> new ResponseStatusException(
+            Student student = studentRepo.findLockedById(studentId).orElseThrow(() -> new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "Student not found."));
             if (!LocalDate.now(clock).equals(today)) return null;
             if (today.toString().equals(date) && student.dailyChallengeResult(today) == null) {
@@ -70,25 +71,28 @@ public class DailyChallengeService {
         LocalDate today = openedAt.toLocalDate();
         long refreshAfterMs = Duration.between(ZonedDateTime.now(clock), today.plusDays(1).atStartOfDay(clock.getZone())).toMillis();
         return new Challenge(today.toString(), question.prompt(), question.choices(), student.dailyChallengeResult(today),
-                BONUS_XP, student.getTotalXp(), student.getLevel(), activity.streak(student.getId()), refreshAfterMs);
+                BONUS_XP, student.getTotalXp(), student.getLevel(), activityService.streak(student.getId()), refreshAfterMs);
     }
 
     private synchronized DailyTriviaQuestion question(LocalDate date) {
-        var existing = questions.findById(date);
+        var existing = dailyTriviaQuestionRepo.findById(date);
         if (existing.isPresent()) return existing.get();
 
-        String previous = questions.findById(date.minusDays(1)).map(DailyTriviaQuestion::prompt).orElse("");
-        var next = trivia.next();
+        String previous = dailyTriviaQuestionRepo.findById(date.minusDays(1)).map(DailyTriviaQuestion::prompt).orElse("");
+        var next = triviaService.next();
         while (next.isPresent() && next.get().prompt().equalsIgnoreCase(previous)) {
-            next = trivia.next();
+            next = triviaService.next();
         }
         var item = next.orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.SERVICE_UNAVAILABLE, "Today's trivia question is temporarily unavailable."));
         try {
-            return questions.saveAndFlush(new DailyTriviaQuestion(date, item.prompt(), item.choices(), item.correctIndex()));
-        } catch (DataIntegrityViolationException race) {
+            // Saved in its own small transaction, so the INSERT reaches MySQL
+            // (and a clash fails) right here, inside the try.
+            return transaction.execute(status -> dailyTriviaQuestionRepo.save(
+                    new DailyTriviaQuestion(date, item.prompt(), item.choices(), item.correctIndex())));
+        } catch (DataAccessException | TransactionException race) {
             // A second server can win the date's primary-key insert while this server is fetching trivia.
-            return questions.findById(date).orElseThrow(() -> race);
+            return dailyTriviaQuestionRepo.findById(date).orElseThrow(() -> race);
         }
     }
 

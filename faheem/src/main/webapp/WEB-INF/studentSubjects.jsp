@@ -35,7 +35,7 @@
 	<main class="mx-auto max-w-6xl px-6 py-9">
 
 		<h1 class="font-fun text-[2rem] font-extrabold leading-tight">My subjects</h1>
-		<p class="mt-1.5 text-sm text-muted">Open a subject to see your topics and where you stand.</p>
+		<p class="mt-1.5 text-sm text-muted">Open a subject to practise and see where you stand.</p>
 
 		<c:choose>
 			<c:when test="${empty subjects}">
@@ -54,8 +54,6 @@
 
 						<%-- pull this subject's numbers out of the Maps once --%>
 						<c:set var="mastery"   value="${masteryBySubject[subject.id]}" />
-						<c:set var="topicNum"  value="${topicCountBySubject[subject.id]}" />
-						<c:set var="weakNum"   value="${weakCountBySubject[subject.id]}" />
 
 						<%-- band the bar: weak / growing / mastered --%>
 						<c:choose>
@@ -94,14 +92,12 @@
 									</c:choose>
 								</div>
 								</div>
-								<c:if test="${weakNum > 0}">
-									<span class="rounded-full bg-warn-tint px-2.5 py-1 text-[14px] font-semibold text-warn-text">
-										${weakNum} weak
-									</span>
+								<c:if test="${mastery lt weakBelow}">
+									<span class="rounded-full bg-warn-tint px-2.5 py-1 text-[14px] font-semibold text-warn-text">Needs work</span>
 								</c:if>
 							</div>
 
-							<h2 class="mt-3.5 font-display text-lg font-semibold"><c:out value="${subject.name}"/></h2>
+							<h2 class="mt-3.5 font-fun text-xl font-bold"><c:out value="${subject.name}"/></h2>
 							<p class="mt-1 line-clamp-2 text-[15px] text-muted"><c:out value="${subject.description}"/></p>
 
 							<div class="mt-4">
@@ -112,7 +108,7 @@
 								<div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-canvas">
 									<div class="h-full rounded-full ${barFill}" style="width: ${mastery}%"></div>
 								</div>
-								<p class="mt-1.5 text-[14px] text-faint">${bandLabel} &middot; ${topicNum} topics</p>
+								<p class="mt-1.5 text-[14px] text-faint">${bandLabel}</p>
 							</div>
 
 							<a href="<c:url value='/student/subjects/${subject.id}'/>"

@@ -54,4 +54,6 @@ public class Assessment {
     public List<Question> getQuestions() { return questions; }
 
     public void publish() { published = true; }
+    public void setTitle(String title) { this.title = title; }
+    public void setSubject(Subject subject) { this.subject = subject; }
 }

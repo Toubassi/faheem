@@ -18,8 +18,6 @@
         </div>
         <span class="inline-flex items-center gap-2 rounded-full bg-xp-tint px-5 py-2 font-fun text-2xl font-extrabold text-xp-text ring-2 ring-inset ring-xp"><span aria-hidden="true">&#x1FA99;</span> <c:out value="${navGold}"/> <span class="text-base">gold</span></span>
     </header>
-    <c:if test="${not empty status}"><p class="rounded-2xl border-2 border-good-border bg-good-tint px-4 py-3 font-semibold text-good-text" role="status"><c:out value="${status}"/></p></c:if>
-    <c:if test="${not empty error}"><p class="rounded-2xl border-2 border-warn-border bg-warn-tint px-4 py-3 font-semibold text-warn-text" role="alert"><c:out value="${error}"/></p></c:if>
 
     <c:forEach var="group" items="${['class', 'skin']}">
         <section aria-labelledby="shop-${group}">

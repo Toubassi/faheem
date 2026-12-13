@@ -9,11 +9,11 @@ import com.axsos.faheem.models.QuestionReport;
 
 public interface QuestionReportRepository extends CrudRepository<QuestionReport, Long> {
 
-	// Open reports on this teacher's own subjects.
+	// Open reports on this teacher's own subjects, oldest first.
 	@Query("""
 			select report from QuestionReport report join fetch report.student
-			join fetch report.topic topic
-			where topic.subject.teacher.id = :teacherId and report.resolved = false
+			join fetch report.subject subject
+			where subject.teacher.id = :teacherId and report.resolved = false
 			order by report.createdAt
 			""")
 	List<QuestionReport> findOpenForTeacher(Long teacherId);

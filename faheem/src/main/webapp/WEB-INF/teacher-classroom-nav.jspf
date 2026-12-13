@@ -1,31 +1,5 @@
-<%-- Teacher top bar: brand, section links, dark/light switch, sign out. --%>
-<c:set var="navBack" value="${requestScope['jakarta.servlet.forward.request_uri']}${empty requestScope['jakarta.servlet.forward.query_string'] ? '' : '?'}${requestScope['jakarta.servlet.forward.query_string']}"/>
-<c:set var="navLink" value="rounded-lg px-3 py-2 text-[15px] font-semibold text-muted no-underline transition-colors hover:bg-canvas hover:text-ink aria-[current=page]:bg-brand-tint aria-[current=page]:text-brand"/>
-<header class="sticky top-0 z-40 border-b border-line bg-card/95 backdrop-blur">
-    <div class="mx-auto flex min-h-16 w-[min(100%-1.5rem,77rem)] flex-wrap items-center gap-x-6 gap-y-2 py-2">
-        <a class="flex shrink-0 items-center gap-2.5 font-display text-lg font-semibold text-ink no-underline hover:text-ink hover:opacity-80" href="<c:url value='/teacher/dashboard'/>"<c:if test="${teacherDashboard}"> aria-current="page"</c:if>>
-            <img class="h-8 w-8" src="<c:url value='/images/faheem-mark.svg'/>" alt=""> Faheem
-        </a>
-        <nav class="order-3 flex w-full flex-wrap gap-1 md:order-none md:w-auto md:flex-1" aria-label="Teacher workspace">
-            <%-- Each teacher page sets teacherSection to highlight its link. --%>
-            <a class="${navLink}" href="<c:url value='/teacher/dashboard'/>"<c:if test="${teacherDashboard}"> aria-current="page"</c:if>>Dashboard</a>
-            <a class="${navLink}" href="<c:url value='/teacher/students'/>"<c:if test="${teacherSection eq 'students'}"> aria-current="page"</c:if>>Students</a>
-            <a class="${navLink}" href="<c:url value='/teacher/subjects'/>"<c:if test="${teacherSection eq 'subjects'}"> aria-current="page"</c:if>>Subjects</a>
-            <a class="${navLink}" href="<c:url value='/teacher/assessments'/>"<c:if test="${teacherSection eq 'assessments'}"> aria-current="page"</c:if>>Assessments</a>
-        </nav>
-        <div class="ml-auto flex items-center gap-2">
-            <%-- Dark / light switch; nav-menu.js sets the label to match the screen. --%>
-            <form method="post" action="<c:url value='/teacher/theme'/>">
-                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
-                <input type="hidden" name="back" value="<c:out value='${navBack}'/>">
-                <input type="hidden" name="theme" value="${currentTheme eq 'dark' ? 'light' : 'dark'}" data-theme-next>
-                <button class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-2 rounded-[.625rem] border border-line bg-card px-4 text-[15px] font-semibold text-ink transition hover:bg-canvas" type="submit" data-theme-toggle><span aria-hidden="true">&#x1F319;</span> Dark mode</button>
-            </form>
-            <form method="post" action="<c:url value='/logout'/>">
-                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
-                <button class="inline-flex min-h-[2.5rem] cursor-pointer items-center rounded-[.625rem] border border-line bg-card px-4 text-[15px] font-semibold text-ink transition hover:bg-canvas" type="submit">Sign out</button>
-            </form>
-        </div>
-    </div>
-</header>
-<script src="<c:url value='/js/nav-menu.js'/>" defer></script>
+<%-- Teacher menu: the shared staff sidebar. Each teacher page sets
+     teacherSection (dashboard, students, subjects, assessments, paths)
+     with <c:set> to highlight its link. --%>
+<c:set var="staffArea" value="teacher"/>
+<%@ include file="staff-sidebar.jspf" %>

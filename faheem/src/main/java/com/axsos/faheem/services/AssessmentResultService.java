@@ -3,159 +3,72 @@ package com.axsos.faheem.services;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
-import com.axsos.faheem.dto.TopicPerformance;
 import com.axsos.faheem.models.QuizAttempt;
 import com.axsos.faheem.models.StudentAnswer;
-import com.axsos.faheem.models.Topic;
+import com.axsos.faheem.repositories.QuizAttemptRepository;
+import com.axsos.faheem.repositories.StudentAnswerRepository;
 
+// The result page of one try: answers, score and feedback.
 @Service
 public class AssessmentResultService {
-	private final QuizAttemptService quizAttemptService;
-    private final StudentAnswerService studentAnswerService;
+
+    private final QuizAttemptRepository quizAttemptRepo;
+    private final StudentAnswerRepository studentAnswerRepo;
     private final AssessmentFeedbackService feedbackService;
 
-    public AssessmentResultService(
-            QuizAttemptService quizAttemptService,
-            StudentAnswerService studentAnswerService,
+    public AssessmentResultService(QuizAttemptRepository quizAttemptRepo, StudentAnswerRepository studentAnswerRepo,
             AssessmentFeedbackService feedbackService) {
-
-        this.quizAttemptService = quizAttemptService;
-        this.studentAnswerService = studentAnswerService;
+        this.quizAttemptRepo = quizAttemptRepo;
+        this.studentAnswerRepo = studentAnswerRepo;
         this.feedbackService = feedbackService;
     }
-    
- // Retrieve the student's assessment
-    public QuizAttempt getResult(Long id, Long studentId) {
 
-        return quizAttemptService
-                .findStudentAttempt(id, studentId);
+    // Only the student's own try.
+    public QuizAttempt getResult(Long attemptId, Long studentId) {
+        return quizAttemptRepo.findByIdAndStudentId(attemptId, studentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Assessment result not found."));
     }
 
-    // Retrieve the assessment answers
-    public List<StudentAnswer> getAnswers(
-            QuizAttempt attempt) {
-
-        return studentAnswerService
-                .findAttemptAnswers(attempt.getId());
+    public List<StudentAnswer> getAnswers(QuizAttempt attempt) {
+        return studentAnswerRepo.findByQuizAttemptId(attempt.getId());
     }
 
-    // Calculate performance by topic
-    public List<TopicPerformance> getTopicPerformance(
-            List<StudentAnswer> answers) {
-
-        List<TopicPerformance> performances =
-                new ArrayList<>();
-
-        for (StudentAnswer answer : answers) {
-
-            Topic topic = answer.getQuestion().getTopic();
-
-            TopicPerformance performance = null;
-
-            // Check if the topic already exists in the list
-            for (TopicPerformance item : performances) {
-
-                if (item.getTopicId().equals(topic.getId())) {
-
-                    performance = item;
-                    break;
-                }
-            }
-
-            // If the topic does not exist, create it
-            if (performance == null) {
-
-                performance = new TopicPerformance(
-                        topic.getId(),
-                        topic.getName());
-
-                performances.add(performance);
-            }
-
-            // Count the answer
-            performance.addAnswer(answer.isCorrect());
-        }
-
-        return performances;
+    // Plain feedback worked out from the score, used when Gemini is not available.
+    public String fallbackFeedback(QuizAttempt attempt) {
+        String name = attempt.getStudent().getFirstName();
+        if (attempt.getTotalQuestions() == 0) return "There are no answers to look at yet.";
+        if (attempt.getScore() >= 80) return "Great work, " + name + "! You know " + attempt.getSubject().getName() + " well.";
+        if (attempt.getScore() >= 60) return "Good progress, " + name + ". Look again at the questions you missed below.";
+        return name + ", go over the questions you missed below and practise " + attempt.getSubject().getName() + " a little more.";
     }
 
-    // Use topic scores when Gemini feedback is unavailable.
-    public String generateFallbackAssessment(
-            List<TopicPerformance> performances) {
-
-        if (performances.isEmpty()) {
-            return "There are no answers available to analyze.";
-        }
-
-        String feedback = "Your assessment is complete. ";
-
-        for (TopicPerformance topic : performances) {
-
-            if (topic.getPercentage() >= 80) {
-
-                feedback += "You performed well in "
-                        + topic.getTopicName() + ". ";
-
-            } else if (topic.getPercentage() >= 60) {
-
-                feedback += "You are making progress in "
-                        + topic.getTopicName()
-                        + ", but more practice would help. ";
-
-            } else {
-
-                feedback += "We recommend focusing on "
-                        + topic.getTopicName() + ". ";
-            }
-        }
-
-        return feedback;
+    // The feedback shown on the page: saved Gemini feedback, or the plain one.
+    public String feedback(QuizAttempt attempt) {
+        String saved = attempt.getAiAssessment();
+        return AiTextService.readable(saved == null || saved.isBlank() ? fallbackFeedback(attempt) : saved);
     }
-    
-    public String generateAiAssessment(
-            QuizAttempt attempt,
-            List<TopicPerformance> performances) {
 
-        // Reuse saved generated feedback for this attempt.
-        if (attempt.isGeneratedFeedback()) {
-
-            return attempt.getAiAssessment();
+    // Asks Gemini once per try and saves the answer, so the page never asks twice.
+    public String generateAiFeedback(QuizAttempt attempt) {
+        if (attempt.isGeneratedFeedback()) return AiTextService.readable(attempt.getAiAssessment());
+        List<String> missed = new ArrayList<>();
+        for (StudentAnswer answer : getAnswers(attempt)) {
+            if (!answer.isCorrect()) missed.add(answer.getQuestion().getQuestionText());
         }
-
-        // Empty assessments use the local score summary.
-        if (performances.isEmpty()) {
-
-            return generateFallbackAssessment(performances);
-        }
-
         try {
-
-            String feedback = feedbackService.generateAssessment(
-                    attempt, performances);
-
-            if (feedback == null || feedback.isBlank()) {
-
-                throw new IllegalStateException(
-                        "Gemini returned an empty response");
-            }
-
+            String feedback = feedbackService.generateAssessment(attempt, missed);
+            if (feedback == null || feedback.isBlank()) throw new IllegalStateException("Gemini returned an empty response");
             attempt.setAiAssessment(feedback);
             attempt.setAnalysisSource("GEMINI");
-
-        } catch (org.springframework.web.server.ResponseStatusException exception) {
-
-            String feedback =
-                    generateFallbackAssessment(performances);
-
-            attempt.setAiAssessment(feedback);
+        } catch (ResponseStatusException | IllegalStateException exception) {
+            attempt.setAiAssessment(fallbackFeedback(attempt));
             attempt.setAnalysisSource("FALLBACK");
         }
-
-        quizAttemptService.saveAttempt(attempt);
-
-        return attempt.getAiAssessment();
+        quizAttemptRepo.save(attempt);
+        return AiTextService.readable(attempt.getAiAssessment());
     }
-    
 }

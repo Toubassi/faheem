@@ -62,12 +62,19 @@ public class QuizAttempt {
 	@Column(unique = true, length = 36)
 	private String submissionToken;
 
-	// Teacher review. Every new attempt starts as WAITING; the teacher then
-	// marks it PASSED or NOT_PASSED. Nullable on purpose: attempts saved
-	// before reviews existed stay null, which means "no review needed", so
-	// MySQL can add the column to a table that already has rows.
+	/*
+	 * Teacher review. Every new try starts as WAITING; the teacher who owns
+	 * the subject then marks it PASSED or RETAKE.
+	 *   PASSED  - the XP is given and the learning path step is completed.
+	 *   RETAKE  - exactly ONE new try opens for this assessment.
+	 * NOT_PASSED was used before Retake existed and is read like RETAKE.
+	 * Nullable on purpose: attempts saved before reviews existed stay null,
+	 * which means "no review needed", so MySQL can add the column to a table
+	 * that already has rows.
+	 */
 	public static final String WAITING = "WAITING";
 	public static final String PASSED = "PASSED";
+	public static final String RETAKE = "RETAKE";
 	public static final String NOT_PASSED = "NOT_PASSED";
 
 	@Column(length = 20)
@@ -75,6 +82,23 @@ public class QuizAttempt {
 
 	// When the teacher marked it; null until then.
 	private LocalDateTime reviewedAt;
+
+	// The published assessment this try was for. Null only for very old
+	// attempts that SubjectMigration could not match to one assessment.
+	@ManyToOne(fetch=FetchType.EAGER)
+	@JoinColumn(name="assessment_id")
+	private Assessment assessment;
+
+	// 1 for the first try, 2 after the first Retake, and so on. Every try is
+	// its own row and is never overwritten. Null for old attempts.
+	private Integer attemptNumber;
+
+	// True once the XP of this try was added to the student (only on PASSED).
+	// OUTSIDE THE BASICS: @ColumnDefault, same reason as Teacher.disabled -
+	// a NOT NULL column added to a table with rows needs a default value.
+	@org.hibernate.annotations.ColumnDefault("false")
+	@Column(nullable = false)
+	private boolean xpAwarded = false;
 
 	public QuizAttempt() {}
 
@@ -154,8 +178,29 @@ public class QuizAttempt {
 	public LocalDateTime getReviewedAt() { return reviewedAt; }
 	public void setReviewedAt(LocalDateTime reviewedAt) { this.reviewedAt = reviewedAt; }
 
-	// Read by the JSPs: ${attempt.waitingForReview}, ${attempt.passed}, ${attempt.notPassed}
+	// Read by the JSPs: ${attempt.waitingForReview}, ${attempt.passed}, ${attempt.retake}
 	public boolean isWaitingForReview() { return WAITING.equals(reviewStatus); }
+	// The teacher can still decide: waiting, or an old try from before reviews existed.
+	public boolean isReviewable() { return reviewStatus == null || WAITING.equals(reviewStatus); }
 	public boolean isPassed() { return PASSED.equals(reviewStatus); }
-	public boolean isNotPassed() { return NOT_PASSED.equals(reviewStatus); }
+	public boolean isRetake() { return RETAKE.equals(reviewStatus) || NOT_PASSED.equals(reviewStatus); }
+	// For the pages: the review state in words, and the day it was sent.
+	public String getStatusLabel() {
+		if (isPassed()) return "Passed";
+		if (isRetake()) return "Retake";
+		if (isWaitingForReview()) return "Waiting for review";
+		return "Done";
+	}
+	public java.time.LocalDate getCompletedDay() { return completedAt == null ? null : completedAt.toLocalDate(); }
+	// The assessment's title, or the subject for an old try that has no assessment.
+	public String getTitle() {
+		if (assessment != null) return assessment.getTitle();
+		return subject == null ? "Assessment" : subject.getName() + " assessment";
+	}
+	public Assessment getAssessment() { return assessment; }
+	public void setAssessment(Assessment assessment) { this.assessment = assessment; }
+	public Integer getAttemptNumber() { return attemptNumber; }
+	public void setAttemptNumber(Integer attemptNumber) { this.attemptNumber = attemptNumber; }
+	public boolean isXpAwarded() { return xpAwarded; }
+	public void setXpAwarded(boolean xpAwarded) { this.xpAwarded = xpAwarded; }
 }

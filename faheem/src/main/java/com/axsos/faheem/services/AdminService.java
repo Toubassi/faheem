@@ -21,23 +21,23 @@ import com.axsos.faheem.repositories.StudentRepository;
 import com.axsos.faheem.repositories.TeacherRepository;
 
 /**
- * The admin Overview, the Admins page, and creating the starting admins.
+ * The admin Overview, the Admins page, and creating the starting adminRepo.
  */
 @Service
 public class AdminService {
 
-	private final AdminRepository admins;
-	private final TeacherRepository teachers;
-	private final StudentRepository students;
-	private final QuizAttemptRepository attempts;
+	private final AdminRepository adminRepo;
+	private final TeacherRepository teacherRepo;
+	private final StudentRepository studentRepo;
+	private final QuizAttemptRepository quizAttemptRepo;
 	private final PasswordEncoder passwordEncoder;
 
-	public AdminService(AdminRepository admins, TeacherRepository teachers, StudentRepository students,
-			QuizAttemptRepository attempts, PasswordEncoder passwordEncoder) {
-		this.admins = admins;
-		this.teachers = teachers;
-		this.students = students;
-		this.attempts = attempts;
+	public AdminService(AdminRepository adminRepo, TeacherRepository teacherRepo, StudentRepository studentRepo,
+			QuizAttemptRepository quizAttemptRepo, PasswordEncoder passwordEncoder) {
+		this.adminRepo = adminRepo;
+		this.teacherRepo = teacherRepo;
+		this.studentRepo = studentRepo;
+		this.quizAttemptRepo = quizAttemptRepo;
 		this.passwordEncoder = passwordEncoder;
 	}
 
@@ -64,15 +64,15 @@ public class AdminService {
 			return log;
 		}
 		for (String email : emails) {
-			if (admins.existsByEmail(email)) {
+			if (adminRepo.existsByEmail(email)) {
 				log.add("admin " + email + " already exists, left unchanged");
-			} else if (teachers.existsByEmail(email)) {
+			} else if (teacherRepo.existsByEmail(email)) {
 				log.add(email + " is a teacher's email, admin NOT created");
 			} else {
 				Admin admin = new Admin();
 				admin.setEmail(email);
 				admin.setPassword(passwordEncoder.encode(password));
-				admins.save(admin);
+				adminRepo.save(admin);
 				log.add("admin " + email + " created");
 			}
 		}
@@ -82,7 +82,7 @@ public class AdminService {
 	// ---- Admins page ----
 
 	public List<Admin> allAdmins() {
-		return admins.findAllByOrderByEmailAsc();
+		return adminRepo.findAllByOrderByEmailAsc();
 	}
 
 	// The checks bean validation cannot do. Empty list = OK.
@@ -95,9 +95,9 @@ public class AdminService {
 			problems.add("The password must be at most 72 bytes.");
 		}
 		String email = form.getEmail() == null ? "" : form.getEmail().toLowerCase(Locale.ROOT);
-		if (admins.existsByEmail(email)) {
+		if (adminRepo.existsByEmail(email)) {
 			problems.add("An admin with this email already exists.");
-		} else if (teachers.existsByEmail(email)) {
+		} else if (teacherRepo.existsByEmail(email)) {
 			problems.add("A teacher already uses this email. Use a different email for the admin.");
 		}
 		return problems;
@@ -109,27 +109,27 @@ public class AdminService {
 		Admin admin = new Admin();
 		admin.setEmail(form.getEmail().toLowerCase(Locale.ROOT));
 		admin.setPassword(passwordEncoder.encode(form.getPassword()));
-		return admins.save(admin);
+		return adminRepo.save(admin);
 	}
 
 	// ---- Overview ----
 
-	public long teacherCount() { return teachers.count(); }
-	public long studentCount() { return students.count(); }
+	public long teacherCount() { return teacherRepo.count(); }
+	public long studentCount() { return studentRepo.count(); }
 
-	public List<QuizAttempt> recentResults() { return attempts.findTop5ByOrderByCompletedAtDesc(); }
-	public List<Student> newestStudents() { return students.findTop5ByOrderByCreatedAtDesc(); }
-	public List<Teacher> newestTeachers() { return teachers.findTop5ByOrderByCreatedAtDesc(); }
+	public List<QuizAttempt> recentResults() { return quizAttemptRepo.findTop5ByOrderByCompletedAtDesc(); }
+	public List<Student> newestStudents() { return studentRepo.findTop5ByOrderByCreatedAtDesc(); }
+	public List<Teacher> newestTeachers() { return teacherRepo.findTop5ByOrderByCreatedAtDesc(); }
 
 	// ---- Students ----
 
 	// every student with their teachers (and the teachers' schools) already loaded, A-Z
 	public List<Student> allStudents() {
-		return students.findAllByOrderByFirstNameAscLastNameAsc();
+		return studentRepo.findAllByOrderByFirstNameAscLastNameAsc();
 	}
 
 	// every teacher A-Z, for the "teachers" checkboxes on student forms
 	public List<Teacher> allTeachers() {
-		return teachers.findAllByOrderByFirstNameAscLastNameAsc();
+		return teacherRepo.findAllByOrderByFirstNameAscLastNameAsc();
 	}
 }

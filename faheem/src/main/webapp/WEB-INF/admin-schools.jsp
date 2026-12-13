@@ -7,7 +7,7 @@
     <title>Schools | Faheem admin</title>
     <%@ include file="teacher-head.jspf" %>
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink">
+<body class="min-h-screen bg-canvas font-sans text-ink staff-ui lg:pl-[var(--sidebar-w)]">
 <%@ include file="admin-nav.jspf" %>
 <main class="workspace">
     <div class="workspace-title">
@@ -16,7 +16,6 @@
         <p>Each school has a subscription plan. Teachers belong to a school; students belong to their teachers' school.</p>
     </div>
 
-    <%@ include file="classroom-messages.jspf" %>
 
     <div class="grid gap-5">
         <details class="group panel"${not empty error ? ' open' : ''}>

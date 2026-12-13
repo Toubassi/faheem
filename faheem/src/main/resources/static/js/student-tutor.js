@@ -1,6 +1,6 @@
 (() => {
     // OUTSIDE BASICS: fetch + DOMParser + history.pushState. Choosing a
-    // subject, topic, tutor or look loads the same page in the background and
+    // subject, tutor or look loads the same page in the background and
     // swaps only <main>, so the page and the sidebar do not reload.
     // The listeners sit on document, so they keep working after a swap.
     const notice = () => document.getElementById("tutor-notice");
