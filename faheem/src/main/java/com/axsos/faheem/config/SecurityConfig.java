@@ -4,6 +4,7 @@ import jakarta.servlet.DispatcherType;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationTrustResolverImpl;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -39,6 +40,7 @@ public class SecurityConfig {
 	public static String homePath(Authentication authentication) {
 		if (authentication != null && authentication.isAuthenticated()) {
 			for (var authority : authentication.getAuthorities()) {
+				if ("ROLE_ADMIN".equals(authority.getAuthority())) return "/admin";
 				if ("ROLE_TEACHER".equals(authority.getAuthority())) return "/teacher/dashboard";
 				if ("ROLE_STUDENT".equals(authority.getAuthority())) return "/student/dashboard";
 			}
@@ -52,7 +54,8 @@ public class SecurityConfig {
 		var paths = PathPatternRequestMatcher.withDefaults();
 		var teacherPages = paths.matcher("/teacher/**");
 		var studentPages = paths.matcher("/student/**");
-		var privatePages = new OrRequestMatcher(teacherPages, studentPages);
+		var adminPages = paths.matcher("/admin/**");
+		var privatePages = new OrRequestMatcher(teacherPages, studentPages, adminPages);
 		var viewForward = new AndRequestMatcher(new DispatcherTypeRequestMatcher(DispatcherType.FORWARD),
 				paths.matcher("/WEB-INF/**"));
 		var trust = new AuthenticationTrustResolverImpl();
@@ -72,10 +75,15 @@ public class SecurityConfig {
 			.authorizeHttpRequests(auth -> auth
 				// JSP rendering uses a forward. Controller forwards still need session and role checks.
 				.requestMatchers(viewForward).permitAll()
-				.requestMatchers("/", "/login", "/register", "/error",
+				.requestMatchers("/", "/login", "/error",
 				                 "/css/**", "/js/**", "/images/**").permitAll()
+				// Registration is closed: GET only shows "ask your admin". There is
+				// no POST /register any more, and it is not public either.
+				.requestMatchers(HttpMethod.GET, "/register").permitAll()
 				.requestMatchers(teacherPages).hasRole("TEACHER")
 				.requestMatchers(studentPages).hasRole("STUDENT")
+				// admins sign in on the same /login page; FaheemUserDetailsService gives them ROLE_ADMIN
+				.requestMatchers(adminPages).hasRole("ADMIN")
 				.anyRequest().authenticated()
 			)
 			.formLogin(form -> form
@@ -90,7 +98,8 @@ public class SecurityConfig {
 			)
 			.logout(logout -> logout
 				.logoutUrl("/logout")
-				.logoutSuccessUrl("/login?logout")
+				// plain /login: no "You have been signed out." message any more
+				.logoutSuccessUrl("/login")
 				.permitAll()
 			);
 

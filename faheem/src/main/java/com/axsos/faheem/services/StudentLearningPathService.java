@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
@@ -111,6 +112,25 @@ public class StudentLearningPathService {
 		path.getItems().stream().filter(step -> Objects.equals(step.getId(), itemId)).findFirst()
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Learning path step not found."))
 				.setCompleted(completed);
+	}
+
+	// Called by AssessmentReviewService when a teacher passes an assessment:
+	// marks complete every step of the student's path in this subject whose
+	// topic is in topicIds. Returns how many steps were newly completed.
+	// No path for the subject means nothing to complete.
+	@Transactional
+	public int completeSteps(Long studentId, Long subjectId, Set<Long> topicIds) {
+		lockStudent(studentId);
+		var path = assignedPath(studentId, subjectId).orElse(null);
+		if (path == null) return 0;
+		int count = 0;
+		for (LearningPathItem step : path.getItems()) {
+			if (!step.isCompleted() && topicIds.contains(step.getTopic().getId())) {
+				step.setCompleted(true);
+				count++;
+			}
+		}
+		return count;
 	}
 
 	private Student lockStudent(Long studentId) {

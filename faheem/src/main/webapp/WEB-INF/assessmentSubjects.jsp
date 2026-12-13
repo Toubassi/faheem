@@ -44,6 +44,26 @@
             </section>
         </c:forEach>
     </div>
+
+    <%-- Newest results with the teacher's review. Each opens its result page. --%>
+    <c:if test="${not empty recentAttempts}">
+        <section class="${card} mt-6" aria-labelledby="recent-heading">
+            <h2 id="recent-heading" class="font-fun text-2xl font-bold">Your recent results</h2>
+            <ul class="mt-4 grid gap-3">
+                <c:forEach var="attempt" items="${recentAttempts}">
+                    <li><a class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-line bg-canvas px-4 py-3 text-ink no-underline transition hover:border-brand hover:text-ink" href="<c:url value='/student/assessment/${attempt.id}/result'/>">
+                        <span><strong class="font-fun text-lg"><c:out value="${attempt.subject.name}"/></strong>
+                            <span class="text-muted"> &middot; <c:out value="${attempt.score}"/>% &middot; <c:out value="${attempt.completedAt.toLocalDate()}"/></span></span>
+                        <c:choose>
+                            <c:when test="${attempt.waitingForReview}"><span class="rounded-full border-2 border-xp bg-xp-tint px-3 py-1 text-sm font-bold text-xp-text">Waiting for review</span></c:when>
+                            <c:when test="${attempt.passed}"><span class="rounded-full bg-good-tint px-3 py-1 text-sm font-bold text-good-text">Passed</span></c:when>
+                            <c:when test="${attempt.notPassed}"><span class="rounded-full bg-warn-tint px-3 py-1 text-sm font-bold text-warn-text">Not passed</span></c:when>
+                        </c:choose>
+                    </a></li>
+                </c:forEach>
+            </ul>
+        </section>
+    </c:if>
 </main>
 </body>
 </html>

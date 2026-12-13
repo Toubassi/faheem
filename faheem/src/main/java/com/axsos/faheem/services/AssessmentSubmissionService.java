@@ -66,6 +66,8 @@ public class AssessmentSubmissionService {
         attempt.setStudent(student);
         attempt.setSubject(subject);
         attempt.setSubmissionToken(token);
+        // Every assessment now waits for the teacher (AssessmentReviewService).
+        attempt.setReviewStatus(QuizAttempt.WAITING);
         List<StudentAnswer> answers = new ArrayList<>();
         for (Long id : questionIds) {
             Question question = questions.findById(id)

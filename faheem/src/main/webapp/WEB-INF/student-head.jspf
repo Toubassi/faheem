@@ -15,3 +15,5 @@
 <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
 <link rel="stylesheet" href="<c:url value='/css/student-readability.css'/>">
 <link rel="stylesheet" href="<c:url value='/css/student-game.css'/>">
+<%-- Asks before any button marked data-confirm (every delete button) sends its form. --%>
+<script src="<c:url value='/js/confirm-delete.js'/>" defer></script>

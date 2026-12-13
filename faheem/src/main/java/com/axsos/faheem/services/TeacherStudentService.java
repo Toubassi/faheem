@@ -34,7 +34,7 @@ public class TeacherStudentService {
 
 	@Transactional
 	public boolean update(Long id, Long teacherId, StudentEditForm form) {
-		Student student = lockStudent(id);
+		Student student = ownStudent(id, teacherId);
 		if (students.existsByUsernameAndIdNot(form.getUsername(), id)) {
 			return false;
 		}
@@ -74,38 +74,60 @@ public class TeacherStudentService {
 	}
 
 	@Transactional
-	public void delete(Long id) {
-		students.delete(lockStudent(id));
+	public void delete(Long id, Long actingTeacherId) {
+		students.delete(ownStudent(id, actingTeacherId));
 	}
 
 	/**
 	 * Links a student to another teacher.
+	 *
+	 * Only a teacher who already teaches the student may do this
+	 * (actingTeacherId). Otherwise any teacher could add themselves to any
+	 * student and then edit or delete them.
 	 *
 	 * Student is the owning side of the many-to-many, so adding to
 	 * student.getTeachers() is what writes the student_teachers row.
 	 * Adding to teacher.getStudents() would change nothing.
 	 */
 	@Transactional
-	public void addTeacher(Long studentId, Long teacherId) {
-		Student student = lockStudent(studentId);
+	public void addTeacher(Long studentId, Long actingTeacherId, Long teacherId) {
+		Student student = ownStudent(studentId, actingTeacherId);
 		if (student.isTaughtBy(teacherId)) {
 			return;   // already linked, nothing to do
 		}
 		student.getTeachers().add(teacher(teacherId));
 	}
 
+	// Only a teacher of this student may unlink a teacher (themselves or a colleague).
 	@Transactional
-	public void removeTeacher(Long studentId, Long teacherId) {
-		Student student = lockStudent(studentId);
+	public void removeTeacher(Long studentId, Long actingTeacherId, Long teacherId) {
+		Student student = ownStudent(studentId, actingTeacherId);
 		student.getTeachers().removeIf(teacher -> teacher.getId().equals(teacherId));
 	}
 
+	// Read-only check for pages that only show a form, e.g. the delete confirmation.
+	@Transactional(readOnly = true)
+	public boolean canManage(Long studentId, Long teacherId) {
+		return students.findById(studentId)
+				.map(student -> student.isTaughtBy(teacherId))
+				.orElse(false);
+	}
+
 	/*
-	 * NOTE: this no longer checks who owns the student.
+	 * Locks the student row and checks the acting teacher teaches them.
 	 *
-	 * It used to refuse any student not belonging to the acting teacher.
-	 * By design now, any teacher can edit or delete any student account.
+	 * This check had been removed ("any teacher can edit or delete any
+	 * student"). It is back: a teacher may only change their OWN students.
+	 * Opening another teacher's student is still allowed (read-only).
 	 */
+	private Student ownStudent(Long id, Long teacherId) {
+		Student student = lockStudent(id);
+		if (!student.isTaughtBy(teacherId)) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only change your own students.");
+		}
+		return student;
+	}
+
 	private Student lockStudent(Long id) {
 		return students.findLockedById(id)
 				.orElseThrow(() -> new ResponseStatusException(

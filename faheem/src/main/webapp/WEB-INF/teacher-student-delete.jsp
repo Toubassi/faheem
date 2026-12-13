@@ -18,7 +18,7 @@
         <form class="actions" method="post" action="<c:url value='/teacher/students/${student.id}/delete'/>">
             <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
             <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}'/>">Cancel</a>
-            <button class="button button-danger" type="submit">Permanently delete student</button>
+            <button class="button button-danger" type="submit" data-confirm="Delete this student for good?">Permanently delete student</button>
         </form>
     </section>
 </main>

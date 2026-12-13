@@ -26,7 +26,11 @@
             <ul><c:forEach var="error" items="${errors}"><li><c:out value="${error}"/></li></c:forEach></ul>
         </div>
     </c:if>
+    <c:if test="${not canManage}">
+        <div class="notice" role="status">You do not teach this student, so you can only view their account. One of their teachers can add you.</div>
+    </c:if>
     <div class="teacher-grid student-details-grid">
+        <c:if test="${canManage}">
         <section class="panel" aria-labelledby="edit-title">
             <h2 id="edit-title">Edit account</h2>
             <form method="post" action="<c:url value='/teacher/students/${student.id}'/>" class="stack-form">
@@ -61,6 +65,7 @@
                 <div class="actions"><button class="button" type="submit">Save changes</button></div>
             </form>
         </section>
+        </c:if>
         <div class="details-sidebar">
             <section class="panel" aria-labelledby="summary-title">
                 <h2 id="summary-title">Student overview</h2>
@@ -90,18 +95,20 @@
                                     <strong><c:out value="${teacher.firstName}"/> <c:out value="${teacher.lastName}"/></strong>
                                     <%-- POST, not a link: it changes data, and Spring Security
                                          only accepts a POST carrying the CSRF token. --%>
+                                    <c:if test="${canManage}">
                                     <form class="actions" method="post" action="<c:url value='/teacher/students/${student.id}/teachers/${teacher.id}/remove'/>">
                                         <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
                                         <button type="submit" class="button button-outline"
                                                 aria-label="Remove <c:out value='${teacher.firstName}'/> <c:out value='${teacher.lastName}'/> from this student">Remove</button>
                                     </form>
+                                    </c:if>
                                 </li>
                             </c:forEach>
                         </ul>
                     </c:otherwise>
                 </c:choose>
 
-                <c:if test="${not empty addableTeachers}">
+                <c:if test="${canManage and not empty addableTeachers}">
                     <h3>Add a teacher</h3>
                     <form method="post" action="<c:url value='/teacher/students/${student.id}/teachers'/>" class="stack-form">
                         <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
@@ -117,6 +124,7 @@
                     </form>
                 </c:if>
             </section>
+            <c:if test="${canManage}">
             <section class="panel" aria-labelledby="delete-title">
                 <h2 id="delete-title">Delete account</h2>
                 <p class="panel-note">This permanently removes the account and its learning history.</p>
@@ -124,6 +132,7 @@
                     <a class="button button-danger-outline" href="<c:url value='/teacher/students/${student.id}/delete'/>">Delete student</a>
                 </div>
             </section>
+            </c:if>
         </div>
     </div>
 </main>
