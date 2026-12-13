@@ -3,17 +3,10 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="${currentTheme}">
 <head>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/themes.css">
-    <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Teacher assessments | Faheem</title>
-    <link rel="icon" href="<c:url value='/images/faheem-mark.svg'/>">
-    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
-    <link rel="stylesheet" href="<c:url value='/css/classroom.css'/>">
-    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
+    <%@ include file="teacher-head.jspf" %>
 </head>
-<body>
+<body class="min-h-screen bg-canvas font-sans text-ink">
 <c:set var="teacherSection" value="assessments"/>
 <%@ include file="teacher-classroom-nav.jspf" %>
 <main class="workspace">

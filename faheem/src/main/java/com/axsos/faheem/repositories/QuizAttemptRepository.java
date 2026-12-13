@@ -13,6 +13,12 @@ import com.axsos.faheem.models.QuizAttempt;
 public interface QuizAttemptRepository extends CrudRepository<QuizAttempt, Long>{
 
     Optional<QuizAttempt> findByIdAndStudentId(Long id, Long studentId);
+
+    List<QuizAttempt> findByStudentId(Long studentId);
+
+    // Daily quest: an assessment scored at least minScore between these two times.
+    boolean existsByStudentIdAndScoreGreaterThanEqualAndCompletedAtBetween(Long studentId, int minScore,
+            LocalDateTime start, LocalDateTime end);
     
     Optional<QuizAttempt> findBySubmissionTokenAndStudentId(String submissionToken, Long studentId);
 

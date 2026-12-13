@@ -28,6 +28,7 @@ import com.axsos.faheem.repositories.QuestionRepository;
 import com.axsos.faheem.services.AssessmentSitting;
 import com.axsos.faheem.services.AssessmentSubmissionService;
 import com.axsos.faheem.services.StudentPrincipal;
+import com.axsos.faheem.services.StudentRewardsService;
 
 @Controller
 public class AssessmentController {
@@ -35,12 +36,14 @@ public class AssessmentController {
     private final AssessmentSubmissionService assessments;
     private final AssessmentRepository tests;
     private final QuestionRepository questions;
+    private final StudentRewardsService rewards;
 
     public AssessmentController(AssessmentSubmissionService assessments, AssessmentRepository tests,
-            QuestionRepository questions) {
+            QuestionRepository questions, StudentRewardsService rewards) {
         this.assessments = assessments;
         this.tests = tests;
         this.questions = questions;
+        this.rewards = rewards;
     }
 
     // Publish only subject assessments that the current student is allowed to open.
@@ -48,8 +51,13 @@ public class AssessmentController {
     public String subjects(Authentication auth, Model model) {
         Long student = StudentPrincipal.idOf(auth);
         model.addAttribute("subjects", assessments.getAssignedSubjects(student));
-        model.addAttribute("publishedTests", tests.findDistinctBySubjectStudentsIdAndPublishedTrueOrderByIdDesc(student)
-                .stream().collect(Collectors.groupingBy(test -> test.getSubject().getId())));
+        var published = tests.findDistinctBySubjectStudentsIdAndPublishedTrueOrderByIdDesc(student);
+        model.addAttribute("publishedTests", published.stream().collect(Collectors.groupingBy(test -> test.getSubject().getId())));
+        // Best score on each assessment button, and the most XP one sitting can earn.
+        var best = rewards.bestScores(student, published);
+        model.addAttribute("bestScores", best.byAssessment());
+        model.addAttribute("subjectBestScores", best.otherBySubject());
+        model.addAttribute("maxXp", AssessmentSitting.QUESTION_COUNT * AssessmentSubmissionService.XP_PER_CORRECT);
         model.addAttribute("legacySubjects", questions.findLegacyAssessmentSubjectIds(student));
         return "assessmentSubjects";
     }

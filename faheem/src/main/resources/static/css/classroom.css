@@ -26,6 +26,14 @@
 .dashboard-roster-search .field { min-width: 0; }
 .dashboard-roster-search > a { grid-column: 1 / -1; justify-self: start; }
 .student-table .actions { gap: .6rem; }
+/* Column headings never break mid-word ("Userna / me"). */
+.student-table th { white-space: nowrap; }
+/* My students tables (Students page and dashboard): the row buttons stay
+   on one line. If the panel is ever too narrow, .table-wrap scrolls
+   sideways instead of wrapping the buttons. */
+.roster-table .actions { flex-wrap: nowrap; }
+/* Usernames stay whole ("yalla_ya_yousef", not "yalla_ya_you / sef"). */
+.student-table .username { white-space: nowrap; overflow-wrap: normal; }
 #my-students, #add-student, #create-subject, #subject-topics, #subject-curriculum { scroll-margin-top: 6rem; }
 .field select, .field textarea { width: 100%; min-height: 2.75rem; padding: .45rem .8rem; border: var(--border-w) solid var(--line); border-radius: var(--radius-sm); background: var(--paper); color: var(--ink); font: inherit; }
 .field textarea { resize: vertical; }

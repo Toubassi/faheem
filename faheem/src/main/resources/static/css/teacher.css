@@ -1,0 +1,55 @@
+/* ===========================================================
+   Teacher pages: one calm, professional look
+   ===========================================================
+   Layout and new panels use Tailwind in the JSPs. This file only holds
+   the shared controls that appear on every teacher page, so every
+   button, dropdown, field, table and link has the same size and padding.
+   =========================================================== */
+
+/* One control size: buttons, dropdowns and fields are all 2.5rem tall
+   with the same side padding, so a row of them lines up. */
+.button, .field input, .field select, .field textarea, select, details.dropdown > summary {
+    min-height: 2.5rem; padding: .5rem 1rem; border-radius: .625rem; font-size: .9375rem;
+}
+.button { font-weight: 600; box-shadow: 0 1px 2px var(--shadow); transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
+.button:hover { box-shadow: 0 2px 6px var(--shadow); }
+.button:focus-visible, select:focus-visible, .field input:focus-visible, .field textarea:focus-visible {
+    outline: 2px solid var(--brand); outline-offset: 2px;
+}
+
+/* A <details> used as a dropdown button ("Delete subject", "Add questions"...). */
+details.dropdown > summary, .panel details > summary {
+    display: inline-flex; align-items: center; gap: .5rem; list-style: none; border: 1px solid var(--brand-lavender);
+    border-radius: .625rem; background: var(--paper); color: var(--brand-hover); padding: .5rem 1rem; min-height: 2.5rem;
+}
+.panel details > summary::-webkit-details-marker { display: none; }
+.panel details > summary::after { content: "\25BE"; font-size: .8em; transition: transform 150ms ease; }
+.panel details[open] > summary::after { transform: rotate(180deg); }
+.panel details > summary:hover { background: var(--canvas); }
+/* The tutor-style question boxes keep their full-width header. */
+.author-question > summary { display: block; width: 100%; border: 0; border-radius: 0; }
+.author-question > summary::after { content: none; }
+
+/* Tables: quiet header, row hover, aligned cells, compact row buttons. */
+.student-table { font-size: .9375rem; }
+.student-table thead th { padding: .65rem .9rem; background: var(--canvas); color: var(--muted); font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.student-table thead th:first-child { border-top-left-radius: .5rem; }
+.student-table thead th:last-child { border-top-right-radius: .5rem; }
+.student-table td { padding: .75rem .9rem; vertical-align: middle; }
+.student-table tbody tr { transition: background-color 120ms ease; }
+.student-table tbody tr:hover { background: var(--canvas); }
+.student-table .actions { gap: .5rem; }
+.student-table .button { min-height: 2.25rem; padding: .375rem .85rem; font-size: .875rem; }
+
+/* Links: never plain browser links. Text links are brand-coloured and
+   underline on hover; a username links to that student's profile. */
+a:not([class]), .user-link {
+    color: var(--brand); font-weight: 600; text-decoration: none; border-radius: .25rem;
+    transition: color 150ms ease;
+}
+a:not([class]):hover, .user-link:hover { color: var(--brand-hover); text-decoration: underline; text-underline-offset: 3px; }
+.user-link { font-family: var(--mono); font-size: .875rem; }
+
+/* Panels: a little more air and a softer edge. */
+.panel { border-radius: .875rem; box-shadow: 0 1px 3px var(--shadow); }
+.section-heading h2, .panel > h2:not(.eyebrow) { font-weight: 600; }

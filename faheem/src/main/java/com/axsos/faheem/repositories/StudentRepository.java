@@ -116,6 +116,14 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 			""")
 	List<TopRosterStudent> findTopRosterStudents(Long teacherId, Pageable page);
 
+	// Leaderboard: every student who shares at least one teacher with this student
+	// (the student included, if they have a teacher).
+	@Query("""
+			select distinct classmate from Student classmate join classmate.teachers teacher
+			where teacher.id in (select myTeacher.id from Student me join me.teachers myTeacher where me.id = :studentId)
+			""")
+	List<Student> findClassmates(Long studentId);
+
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select student from Student student where student.id = :id")
 	Optional<Student> findLockedById(@Param("id") Long id);

@@ -3,41 +3,42 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="${currentTheme}">
 <head>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/themes.css">
-    <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Assessments | Faheem</title>
-    <link rel="icon" href="<c:url value='/images/faheem-mark.svg'/>">
-    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
-    <link rel="stylesheet" href="<c:url value='/css/classroom.css'/>">
-    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
+    <%@ include file="student-head.jspf" %>
 </head>
-<body>
+<body class="min-h-screen bg-canvas font-sans text-ink lg:pl-64">
 <c:set var="studentSection" value="assessments"/>
 <%@ include file="student-classroom-nav.jspf" %>
-<main class="workspace">
-    <header class="workspace-title">
-        <h1>Choose an assessment</h1>
-        <p>Take a published test for one of your assigned subjects.</p>
+<c:set var="card" value="rounded-3xl border-2 border-line bg-card p-5 shadow-[0_6px_0_var(--line)] sm:p-6"/>
+<main class="mx-auto w-[min(100%-1.5rem,80rem)] py-7">
+    <header class="mb-5">
+        <h1 class="font-fun text-[2rem] font-extrabold leading-tight">Choose an assessment</h1>
+        <p class="text-[17px] text-muted">Take a published test for one of your subjects. Every right answer earns XP.</p>
     </header>
-    <%-- Explain when a subject lacks the distinct published questions required for a retry. --%>
-    <%@ include file="classroom-messages.jspf" %>
-    <c:if test="${empty subjects}"><section class="panel empty-state"><h2>No subjects assigned yet</h2></section></c:if>
-    <div class="classroom-cards">
+    <%-- Explains when a subject lacks the distinct published questions needed for a retry. --%>
+    <c:if test="${not empty status}"><p class="mb-4 rounded-2xl border-2 border-good-border bg-good-tint px-4 py-3 font-semibold text-good-text" role="status"><c:out value="${status}"/></p></c:if>
+    <c:if test="${not empty error}"><p class="mb-4 rounded-2xl border-2 border-warn-border bg-warn-tint px-4 py-3 font-semibold text-warn-text" role="alert"><c:out value="${error}"/></p></c:if>
+    <c:if test="${empty subjects}"><section class="${card} text-center"><h2 class="font-fun text-2xl font-bold">No subjects yet</h2><p class="text-muted">Your teacher adds you to subjects.</p></section></c:if>
+    <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         <c:forEach var="subject" items="${subjects}">
-            <section id="subject-${subject.id}" class="panel">
-                <h2><c:out value="${subject.name}"/></h2>
-                <p class="panel-note"><c:out value="${subject.description}"/></p>
+            <section id="subject-${subject.id}" class="${card}">
+                <h2 class="font-fun text-2xl font-bold"><c:out value="${subject.name}"/></h2>
+                <p class="text-muted"><c:out value="${subject.description}"/></p>
                 <c:set var="tests" value="${publishedTests[subject.id]}"/>
                 <c:set var="hasLegacy" value="${legacySubjects.contains(subject.id)}"/>
-                <c:if test="${empty tests and not hasLegacy}"><p class="panel-note">No published assessments yet.</p></c:if>
-                <ul class="classroom-list">
+                <c:if test="${empty tests and not hasLegacy}"><p class="mt-3 text-muted">No published assessments yet.</p></c:if>
+                <ul class="mt-4 grid gap-3">
                     <c:forEach var="test" items="${tests}">
-                        <li><a class="button button-outline" href="<c:url value='/student/assessment/test/${test.id}'/>"><c:out value="${test.title}"/></a></li>
+                        <c:set var="best" value="${bestScores[test.id]}"/>
+                        <c:set var="testName" value="${test.title}"/>
+                        <c:url var="testUrl" value="/student/assessment/test/${test.id}"/>
+                        <%@ include file="student-assessment-tile.jspf" %>
                     </c:forEach>
                     <c:if test="${hasLegacy}">
-                        <li><a class="button button-outline" href="<c:url value='/student/assessment/start/${subject.id}'/>">Start subject assessment</a></li>
+                        <c:set var="best" value="${subjectBestScores[subject.id]}"/>
+                        <c:set var="testName" value="Start subject assessment"/>
+                        <c:url var="testUrl" value="/student/assessment/start/${subject.id}"/>
+                        <%@ include file="student-assessment-tile.jspf" %>
                     </c:if>
                 </ul>
             </section>

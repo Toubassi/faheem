@@ -61,6 +61,15 @@ public class Teacher {
 	@Column(length=20, nullable=false)
 	private String theme = "auto";
 
+	// The reward the teacher offers the top student on the leaderboard,
+	// e.g. "WEEKLY", "🍪", "A cookie". Null until the teacher picks one.
+	@Column(length=10)
+	private String rewardPeriod;
+	@Column(length=16)
+	private String rewardEmoji;
+	@Column(length=60)
+	private String rewardName;
+
 	@OneToMany(mappedBy="teacher", cascade=CascadeType.ALL)
 	private List<Subject> subjects = new ArrayList<>();
 
@@ -103,6 +112,13 @@ public class Teacher {
 
 	public LocalDateTime getCreatedAt() { return createdAt; }
 	public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+	public String getRewardPeriod() { return rewardPeriod; }
+	public void setRewardPeriod(String rewardPeriod) { this.rewardPeriod = rewardPeriod; }
+	public String getRewardEmoji() { return rewardEmoji; }
+	public void setRewardEmoji(String rewardEmoji) { this.rewardEmoji = rewardEmoji; }
+	public String getRewardName() { return rewardName; }
+	public void setRewardName(String rewardName) { this.rewardName = rewardName; }
 
 	public String getTheme() { return theme; }
 	public void setTheme(String theme) { this.theme = theme; }

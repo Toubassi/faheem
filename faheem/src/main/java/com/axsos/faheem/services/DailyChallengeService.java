@@ -59,7 +59,7 @@ public class DailyChallengeService {
             if (today.toString().equals(date) && student.dailyChallengeResult(today) == null) {
                 boolean correct = choice == question.correctIndex();
                 student.recordDailyChallenge(today, correct);
-                if (correct) student.setTotalXp(student.getTotalXp() + BONUS_XP);
+                if (correct) student.addXp(BONUS_XP, today);
             }
             return view(student, now, question);
         });
@@ -70,7 +70,7 @@ public class DailyChallengeService {
         LocalDate today = openedAt.toLocalDate();
         long refreshAfterMs = Duration.between(ZonedDateTime.now(clock), today.plusDays(1).atStartOfDay(clock.getZone())).toMillis();
         return new Challenge(today.toString(), question.prompt(), question.choices(), student.dailyChallengeResult(today),
-                BONUS_XP, student.getTotalXp(), student.getLevel(), activity.streak(student.getId()), refreshAfterMs);
+                BONUS_XP, student.getTotalXp(), student.getLevel(), student.streakOn(today), refreshAfterMs);
     }
 
     private synchronized DailyTriviaQuestion question(LocalDate date) {

@@ -40,15 +40,31 @@ public class CurriculumService {
         this.assessments = assessments;
     }
 
+    // Restored from master (88fe7b0): merge b15be04 had left create() half
+    // merged and dropped reuse(), edit(), availableName() and delete(),
+    // which TeacherCurriculumController still calls. Difficulty is left out,
+    // since fce8313 removed it.
     @Transactional
     public Subject create(Long teacherId, String name, String description, List<MultipartFile> uploads) {
-        name = required(name, 80, "Subject name");
-        description = optional(description, 500, "Description");
-        var teacher = teachers.findLockedById(teacherId).orElseThrow();
-        String subjectName = name;
-        if (subjects.findByTeacherIdOrderByNameAsc(teacherId).stream()
-                .anyMatch(subject -> subject.getName().equalsIgnoreCase(subjectName))) {
-            throw new IllegalArgumentException("You already have a subject with that name.");
+        Subject subject = newSubject(teacherId, name, description);
+        // The curriculum is optional when creating a subject.
+        if (uploads.stream().anyMatch(file -> !file.isEmpty())) saveUploads(subject, uploads);
+        return subject;
+    }
+
+    // Copies another teacher's subject name and topic names into a new
+    // subject owned by this teacher.
+    @Transactional
+    public Subject reuse(Long teacherId, Long sourceId) {
+        Subject source = subjects.findById(sourceId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject not found."));
+        Subject subject = newSubject(teacherId, source.getName(), "");
+        for (Topic sourceTopic : topics.findBySubjectIdOrderByIdAsc(sourceId)) {
+            Topic topic = new Topic();
+            topic.setSubject(subject);
+            topic.setName(sourceTopic.getName());
+            topic.setDescription("");
+            topics.save(topic);
         }
         return subject;
     }
@@ -59,9 +75,38 @@ public class CurriculumService {
         subject.useTeacherScopedName(availableName(teacherId, null, name));
         subject.setDescription(optional(description, 500, "Description"));
         subject.setTeacher(teacher);
-        subjects.save(subject);
-        saveUploads(subject, uploads);
-        return subject;
+        return subjects.save(subject);
+    }
+
+    @Transactional
+    public void edit(Long teacherId, Long subjectId, String name, String description) {
+        teachers.findLockedById(teacherId).orElseThrow();
+        Subject subject = ownedSubject(teacherId, subjectId);
+        subject.setDisplayName(availableName(teacherId, subjectId, name));
+        subject.setDescription(optional(description, 500, "Description"));
+    }
+
+    // A teacher cannot have two subjects with the same name. subjectId is
+    // the subject being renamed (null for a new one), so it is not compared
+    // with itself.
+    private String availableName(Long teacherId, Long subjectId, String name) {
+        String cleaned = required(name, 80, "Subject name");
+        if (subjects.findByTeacherIdOrderByNameAsc(teacherId).stream().anyMatch(subject ->
+                !subject.getId().equals(subjectId) && subject.getName().equalsIgnoreCase(cleaned))) {
+            throw new IllegalArgumentException("You already have a subject with that name.");
+        }
+        return cleaned;
+    }
+
+    @Transactional
+    public void delete(Long teacherId, Long subjectId) {
+        teachers.findLockedById(teacherId).orElseThrow();
+        Subject subject = ownedSubject(teacherId, subjectId);
+        if (!subject.getStudents().isEmpty() || assessments.existsBySubjectId(subjectId)) {
+            throw new IllegalArgumentException("Subjects with student assignments or assessments cannot be deleted.");
+        }
+        files.deleteAll(files.findBySubjectIdOrderByIdAsc(subjectId));
+        subjects.delete(subject);
     }
 
     @Transactional
