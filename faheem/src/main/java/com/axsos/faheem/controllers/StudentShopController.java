@@ -1,6 +1,8 @@
 package com.axsos.faheem.controllers;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -27,7 +29,10 @@ public class StudentShopController {
 	@GetMapping("/student/shop")
 	public String shop(Authentication authentication, Model model) {
 		Long studentId = StudentPrincipal.idOf(authentication);
-		model.addAttribute("items", List.of(ShopItem.values()));
+		var items = List.of(ShopItem.values());
+		model.addAttribute("classroomItems", items.stream().filter(item -> !item.isSkin()).toList());
+		model.addAttribute("tutorSkins", items.stream().filter(ShopItem::isSkin)
+				.collect(Collectors.groupingBy(ShopItem::getTutor, () -> new EnumMap<>(Tutor.class), Collectors.toList())));
 		model.addAttribute("owned", rewardsService.ownedSkins(studentId));
 		model.addAttribute("unlockedTutors", rewardsService.tutorLook(studentId).unlocked());
 		model.addAttribute("purchases", rewardsService.purchases(studentId));
@@ -46,7 +51,7 @@ public class StudentShopController {
 			redirect.addFlashAttribute("error", problem);
 		} else {
 			redirect.addFlashAttribute("status", chosen.isSkin()
-					? "Your AI tutor is wearing the " + chosen.getTitle() + " now."
+					? "Your AI tutor is now wearing the " + chosen.getLookName() + " look."
 					: "Your teacher will see your request for " + chosen.getTitle() + ".");
 			redirect.addFlashAttribute("goldPop", -chosen.getCost());
 		}

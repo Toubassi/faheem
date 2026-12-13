@@ -1,0 +1,18 @@
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header">
+    <div class="site-bar">
+        <a class="brand" href="<c:url value='/admin/dashboard'/>">
+            <img class="brand-mark" src="<c:url value='/images/faheem-mark.svg'/>" alt="" width="32" height="32"> Faheem Admin
+        </a>
+        <div class="flex flex-wrap items-center justify-end gap-2">
+            <c:set var="themeAction" value="/admin/theme"/>
+            <c:set var="themeButtonClass" value="button button-outline min-h-11"/>
+            <%@ include file="staff-theme-toggle.jspf" %>
+            <form action="<c:url value='/logout'/>" method="post">
+                <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
+                <button type="submit" class="button button-outline">Sign out</button>
+            </form>
+        </div>
+    </div>
+</header>
+<script src="<c:url value='/js/nav-menu.js'/>" defer></script>

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -28,6 +29,18 @@ class AdminTests extends FaheemTestSupport {
 		}
 		Long lina = studentRepo.findByUsername("lina").orElseThrow().getId();
 		mvc.perform(get("/admin/students/" + lina).session(admin)).andExpect(view().name("admin-student"));
+	}
+
+	@Test
+	void adminThemeFollowsTheSessionAcrossPages() throws Exception {
+		var admin = signIn(ADMIN_EMAIL, ADMIN_PASSWORD, "/admin");
+		mvc.perform(form("/admin/theme", admin).param("theme", "light").param("back", "/admin/schools"))
+				.andExpect(redirectedUrl("/admin/schools"));
+		mvc.perform(get("/admin/schools").session(admin)).andExpect(model().attribute("currentTheme", "light"));
+		mvc.perform(get("/admin").session(admin)).andExpect(model().attribute("currentTheme", "light"));
+		mvc.perform(form("/admin/theme", admin).param("theme", "dark").param("back", "//example.test"))
+				.andExpect(redirectedUrl("/admin"));
+		mvc.perform(get("/admin").session(admin)).andExpect(model().attribute("currentTheme", "dark"));
 	}
 
 	@Test

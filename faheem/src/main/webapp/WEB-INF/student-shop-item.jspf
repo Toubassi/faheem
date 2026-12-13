@@ -1,0 +1,27 @@
+<c:set var="isOwned" value="${item.skin and owned.contains(item)}"/>
+<li class="${card} flex flex-col">
+    <c:choose>
+        <c:when test="${item.skin}">
+            <img class="h-20 w-20 rounded-full object-cover ring-4 ring-brand-tint ${isLocked ? 'grayscale' : ''}" src="<c:url value='${item.image}'/>" alt="" width="80" height="80" loading="lazy">
+            <h4 class="mt-3 font-fun text-xl font-bold"><c:out value="${item.lookName}"/></h4>
+        </c:when>
+        <c:otherwise>
+            <span class="grid h-20 w-20 place-items-center rounded-3xl bg-brand-tint text-5xl" aria-hidden="true"><c:out value="${item.emoji}"/></span>
+            <h3 class="mt-3 font-fun text-xl font-bold"><c:out value="${item.title}"/></h3>
+        </c:otherwise>
+    </c:choose>
+    <p class="flex-1 text-muted"><c:out value="${item.description}"/></p>
+    <c:choose>
+        <c:when test="${isOwned}"><span class="mt-4 inline-flex min-h-[3rem] w-fit items-center gap-2 rounded-full bg-good-tint px-5 font-fun text-lg font-bold text-good-text">&#x2714; You own this</span></c:when>
+        <c:when test="${not isLocked}">
+            <form class="mt-4" method="post" action="<c:url value='/student/shop'/>">
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                <input type="hidden" name="item" value="${item.code}">
+                <button class="inline-flex min-h-[3rem] cursor-pointer items-center gap-2 rounded-full px-6 font-fun text-lg font-bold transition active:translate-y-1 active:shadow-none ${navGold ge item.cost ? 'bg-xp text-[#3b2300] shadow-[0_4px_0_var(--amber-text)] hover:brightness-105' : 'cursor-not-allowed bg-canvas text-faint'}" type="submit"${navGold ge item.cost ? '' : ' disabled'}>
+                    <span aria-hidden="true">&#x1FA99;</span> <c:out value="${item.cost}"/> <span class="sr-only">gold</span> &middot; Buy
+                </button>
+                <c:if test="${navGold lt item.cost}"><p class="mt-1 text-sm font-semibold text-faint"><c:out value="${item.cost - navGold}"/> more gold to go</p></c:if>
+            </form>
+        </c:when>
+    </c:choose>
+</li>

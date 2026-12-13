@@ -60,6 +60,8 @@ class RoleAccessTests extends FaheemTestSupport {
 		mvc.perform(get("/admin/teachers").session(teacher)).andExpect(status().isForbidden());
 		mvc.perform(get("/teacher/dashboard").session(admin)).andExpect(status().isForbidden());
 		mvc.perform(get("/student/dashboard").session(admin)).andExpect(status().isForbidden());
+		mvc.perform(get("/admin/dashboard").session(admin)).andExpect(status().isForbidden());
+		mvc.perform(get("/admin/data").param("dataset", "STUDENTS").session(admin)).andExpect(status().isForbidden());
 
 		// Every teacher GET page, found from the controllers, is closed to a student.
 		var mappings = webContext.getBean("requestMappingHandlerMapping", RequestMappingHandlerMapping.class);

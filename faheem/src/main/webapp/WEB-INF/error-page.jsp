@@ -57,6 +57,9 @@
 				<p class="mx-auto mt-2.5 max-w-xs text-[13.5px] leading-relaxed text-muted">
 					<c:out value="${message}"/>
 				</p>
+				<c:if test="${not empty reference}">
+					<p class="mt-2 break-words text-sm text-muted">Error reference <c:out value="${reference}"/></p>
+				</c:if>
 
 				<%-- homeUrl is worked out per person in CustomErrorViewResolver:
 				     a student goes to their dashboard, a teacher to their

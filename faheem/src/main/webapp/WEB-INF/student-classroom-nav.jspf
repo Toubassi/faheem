@@ -83,7 +83,7 @@
                     <input type="hidden" name="back" value="<c:out value='${navBack}'/>">
                     <input type="hidden" name="theme" value="${currentTheme eq 'dark' ? 'light' : 'dark'}" data-theme-next>
                     <button class="w-full cursor-pointer rounded-lg px-3 py-2.5 text-left font-semibold text-ink hover:bg-brand-tint hover:text-brand" type="submit" data-theme-toggle>
-                        <span aria-hidden="true">&#x1F319;</span> Dark mode
+                        <span class="w-6 text-center text-xl" aria-hidden="true" data-theme-icon>&#x1F319;</span><span class="sidebar-label" data-theme-label>Dark mode</span>
                     </button>
                 </form>
                 <form method="post" action="<c:url value='/logout'/>">
