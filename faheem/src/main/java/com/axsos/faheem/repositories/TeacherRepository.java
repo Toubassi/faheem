@@ -44,4 +44,42 @@ public interface TeacherRepository extends CrudRepository<Teacher, Long> {
 	 * in a single query - MultipleBagFetchException. The caller sorts.
 	 */
 	List<Teacher> findDistinctByStudentsId(Long studentId);
+
+	// admin overview: the five newest teacher accounts
+	List<Teacher> findTop5ByOrderByCreatedAtDesc();
+
+	/*
+	 * admin Teachers page: one row per teacher with their school (if any) and
+	 * how many subjects and students they have. "left join" keeps teachers
+	 * who have no school; a plain join would drop them. The counts are sub-queries, so the database does
+	 * the counting instead of loading every subject and student.
+	 */
+	@Query("""
+			select teacher.id as id, teacher.firstName as firstName, teacher.lastName as lastName,
+			       teacher.email as email, teacher.disabled as disabled, teacher.createdAt as createdAt,
+			       school.id as schoolId, school.name as schoolName,
+			       (select count(subject) from Subject subject where subject.teacher = teacher) as subjectCount,
+			       (select count(student) from Student student join student.teachers link where link = teacher) as studentCount
+			from Teacher teacher left join teacher.school school
+			order by lower(teacher.firstName), lower(teacher.lastName), teacher.id
+			""")
+	List<AdminTeacherRow> findAdminRows();
+
+	// the teachers of one school, A-Z
+	List<Teacher> findBySchoolIdOrderByFirstNameAscLastNameAsc(Long schoolId);
+
+	long countBySchoolId(Long schoolId);
+
+	interface AdminTeacherRow {
+		Long getId();
+		String getFirstName();
+		String getLastName();
+		String getEmail();
+		boolean isDisabled();
+		java.time.LocalDateTime getCreatedAt();
+		Long getSchoolId();        // null when the teacher has no school
+		String getSchoolName();
+		long getSubjectCount();
+		long getStudentCount();
+	}
 }

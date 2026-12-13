@@ -1,0 +1,7 @@
+<%-- A school's payment status as a coloured badge. Expects ${account}. --%>
+<c:choose>
+    <c:when test="${account.status eq 'OVERDUE'}"><span class="rounded-md bg-red-100 px-2 py-0.5 text-sm font-semibold text-red-700">Overdue <c:out value="${account.daysOverdue}"/>d</span></c:when>
+    <c:when test="${account.status eq 'DUE'}"><span class="rounded-md bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-800">Due soon</span></c:when>
+    <c:when test="${account.status eq 'UPCOMING'}"><span class="rounded-md bg-slate-100 px-2 py-0.5 text-sm font-semibold text-slate-700">Not started</span></c:when>
+    <c:otherwise><span class="rounded-md bg-green-100 px-2 py-0.5 text-sm font-semibold text-green-700">Paid up</span></c:otherwise>
+</c:choose>

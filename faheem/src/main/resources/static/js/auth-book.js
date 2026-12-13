@@ -7,7 +7,9 @@
     );
     const narrow = matchMedia("(max-width: 720px)");
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const registerPath = new URL(pages.register.querySelector("form").action).pathname;
+    // The register page no longer has a form (registration is closed), so the
+    // path comes from the "How to get one" link instead.
+    const registerPath = new URL(pages.login.querySelector('[data-auth-page="register"]').href).pathname;
     let frame;
     let current = book.dataset.currentPage;
 
@@ -104,7 +106,7 @@
         settle();
         current = next;
         const registering = current === "register";
-        document.title = (registering ? "Teacher registration" : "Sign in") + " | Faheem";
+        document.title = (registering ? "Teacher accounts" : "Sign in") + " | Faheem";
         if (reducedMotion.matches) settle(true);
         else turn(registering);
     }

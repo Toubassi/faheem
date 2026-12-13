@@ -48,6 +48,20 @@
 		<h1 class="mt-1.5 font-display text-[26px] font-semibold">Assessment complete</h1>
 		<p class="mt-1.5 text-sm text-muted">Where you are strong, and what to work on next.</p>
 
+		<%-- Teacher review: orange while waiting, then green (passed) or red
+		     (not passed). Attempts from before reviews existed show nothing. --%>
+		<c:choose>
+			<c:when test="${attempt.waitingForReview}">
+				<p class="mt-4 rounded-xl border-2 border-xp bg-xp-tint px-4 py-3 font-semibold text-xp-text" role="status"><span aria-hidden="true">&#x23F3;</span> Waiting for review. Your teacher will mark this assessment passed or not passed.</p>
+			</c:when>
+			<c:when test="${attempt.passed}">
+				<p class="mt-4 rounded-xl border-2 border-good-border bg-good-tint px-4 py-3 font-semibold text-good-text" role="status"><span aria-hidden="true">&#x2714;</span> Passed! Your teacher reviewed this assessment.</p>
+			</c:when>
+			<c:when test="${attempt.notPassed}">
+				<p class="mt-4 rounded-xl border-2 border-warn-border bg-warn-tint px-4 py-3 font-semibold text-warn-text" role="status">Not passed. Your teacher reviewed this assessment. Practise the topics below and try again.</p>
+			</c:when>
+		</c:choose>
+
 		<%-- ---------- overall score ---------- --%>
 		<section class="mt-7 rounded-xl border border-line bg-card p-7">
 			<div class="flex flex-col items-center gap-7 md:flex-row">
@@ -64,6 +78,8 @@
 				<div class="text-center md:text-left">
 					<h2 class="font-display text-2xl font-semibold">
 						<c:choose>
+							<%-- No "Excellent work" before the teacher has decided. --%>
+							<c:when test="${attempt.waitingForReview}">Thanks for finishing,</c:when>
 							<c:when test="${attempt.score >= 80}">Excellent work,</c:when>
 							<c:when test="${attempt.score >= 60}">Good work,</c:when>
 							<c:otherwise>Keep learning,</c:otherwise>

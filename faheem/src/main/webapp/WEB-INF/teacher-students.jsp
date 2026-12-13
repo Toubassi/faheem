@@ -130,7 +130,7 @@
             <div class="section-heading">
                 <div>
                     <h2>Other students</h2>
-                    <p class="panel-note">Students you do not teach. Add one to your own list.</p>
+                    <p class="panel-note">Students you do not teach. To teach one, ask one of their teachers to add you.</p>
                 </div>
                 <span class="count"><c:out value="${otherStudents.size()}"/> total</span>
             </div>
@@ -155,15 +155,14 @@
                             <c:forEach var="student" items="${otherStudents}">
                                 <tr>
                                     <td><c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/></td>
-                                    <td class="username"><c:out value="${student.username}"/></td>
+                                    <td class="username"><a class="user-link" href="<c:url value='/teacher/students/${student.id}'/>"><c:out value="${student.username}"/></a></td>
                                     <td>
-                                        <%-- POST, not a link: this changes data, and Spring Security
-                                             only accepts a POST carrying the CSRF token. --%>
+                                        <%-- Teachers can no longer add themselves to someone else's
+                                             student: one of the student's own teachers adds them
+                                             from the student's details page. --%>
                                         <div class="actions">
-                                            <form method="post" action="<c:url value='/teacher/students/${student.id}/roster'/>">
-                                                <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
-                                                <button type="submit" class="button button-outline">Add to my students</button>
-                                            </form>
+                                            <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}'/>"
+                                               aria-label="View details for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">View</a>
                                         </div>
                                     </td>
                                 </tr>

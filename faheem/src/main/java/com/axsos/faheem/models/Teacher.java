@@ -9,14 +9,19 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+
+import org.hibernate.annotations.ColumnDefault;
 
 
 
@@ -52,6 +57,32 @@ public class Teacher {
 
 	@Column(nullable=false, updatable=false)
 	private LocalDateTime createdAt;
+
+	/*
+	 * Set by the admin. A disabled teacher cannot sign in, but their
+	 * subjects, students and questions stay as they are.
+	 *
+	 * "disabled" (default false) rather than "enabled" (default true), so
+	 * every existing teacher stays active when the column is added.
+	 *
+	 * OUTSIDE THE BOOTCAMP BASICS: @ColumnDefault (a Hibernate annotation).
+	 * It makes Hibernate write "default false" into the ALTER TABLE. Without
+	 * it, adding a NOT NULL column to a table that already has rows fails on
+	 * strict databases (H2 refused it in testing). MySQL fills old rows with
+	 * 0 anyway, but this way it works on every database.
+	 */
+	@ColumnDefault("false")
+	@Column(nullable=false)
+	private boolean disabled = false;
+
+	/*
+	 * The school this teacher works at, set by the admin. OPTIONAL: null
+	 * means "no school" (the column allows NULL), so existing teachers
+	 * simply have none after Hibernate adds the column.
+	 */
+	@ManyToOne(fetch=FetchType.LAZY)
+	@JoinColumn(name="school_id")
+	private School school;
 
 	/*
 	 * The theme this teacher picked, stored as the enum's id ("dark").
@@ -119,6 +150,12 @@ public class Teacher {
 	public void setRewardEmoji(String rewardEmoji) { this.rewardEmoji = rewardEmoji; }
 	public String getRewardName() { return rewardName; }
 	public void setRewardName(String rewardName) { this.rewardName = rewardName; }
+
+	public School getSchool() { return school; }
+	public void setSchool(School school) { this.school = school; }
+
+	public boolean isDisabled() { return disabled; }
+	public void setDisabled(boolean disabled) { this.disabled = disabled; }
 
 	public String getTheme() { return theme; }
 	public void setTheme(String theme) { this.theme = theme; }

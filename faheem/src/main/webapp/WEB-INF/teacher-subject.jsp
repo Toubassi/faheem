@@ -60,7 +60,7 @@
                             <form class="stack-form" method="post" action="<c:url value='/teacher/subjects/${subject.id}/topics/${topic.id}/delete'/>">
                                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                                 <p class="panel-note">Permanently delete <c:out value="${topic.name}"/>? Topics with questions or student work are protected.</p>
-                                <div class="actions"><button class="button button-danger-outline" type="submit">Confirm deletion</button></div>
+                                <div class="actions"><button class="button button-danger-outline" type="submit" data-confirm="Delete this topic for good?">Confirm deletion</button></div>
                             </form>
                         </details>
                     </div>
@@ -98,7 +98,7 @@
                     <p class="panel-note">Permanently delete this subject, its topics, and curriculum. Subjects linked to student work or assessments must be kept.</p>
                     <form class="actions" method="post" action="<c:url value='/teacher/subjects/${subject.id}/delete'/>">
                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
-                        <button class="button button-danger-outline" type="submit">Confirm deletion</button>
+                        <button class="button button-danger-outline" type="submit" data-confirm="Delete this subject for good?">Confirm deletion</button>
                     </form>
                 </details>
             </section>

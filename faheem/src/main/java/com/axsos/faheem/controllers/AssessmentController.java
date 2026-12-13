@@ -25,6 +25,7 @@ import com.axsos.faheem.models.Question;
 import com.axsos.faheem.models.QuizAttempt;
 import com.axsos.faheem.repositories.AssessmentRepository;
 import com.axsos.faheem.repositories.QuestionRepository;
+import com.axsos.faheem.services.AssessmentReviewService;
 import com.axsos.faheem.services.AssessmentSitting;
 import com.axsos.faheem.services.AssessmentSubmissionService;
 import com.axsos.faheem.services.StudentPrincipal;
@@ -37,13 +38,15 @@ public class AssessmentController {
     private final AssessmentRepository tests;
     private final QuestionRepository questions;
     private final StudentRewardsService rewards;
+    private final AssessmentReviewService reviews;
 
     public AssessmentController(AssessmentSubmissionService assessments, AssessmentRepository tests,
-            QuestionRepository questions, StudentRewardsService rewards) {
+            QuestionRepository questions, StudentRewardsService rewards, AssessmentReviewService reviews) {
         this.assessments = assessments;
         this.tests = tests;
         this.questions = questions;
         this.rewards = rewards;
+        this.reviews = reviews;
     }
 
     // Publish only subject assessments that the current student is allowed to open.
@@ -59,6 +62,8 @@ public class AssessmentController {
         model.addAttribute("subjectBestScores", best.otherBySubject());
         model.addAttribute("maxXp", AssessmentSitting.QUESTION_COUNT * AssessmentSubmissionService.XP_PER_CORRECT);
         model.addAttribute("legacySubjects", questions.findLegacyAssessmentSubjectIds(student));
+        // Newest results with the teacher's review: waiting, passed or not passed.
+        model.addAttribute("recentAttempts", reviews.recentForStudent(student));
         return "assessmentSubjects";
     }
 

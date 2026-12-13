@@ -133,13 +133,17 @@ public class TeacherStudentController {
 
 	@GetMapping("/{id}/delete")
 	public String confirmDelete(@PathVariable Long id, Authentication authentication, Model model) {
-		model.addAttribute("student", findStudent(id));
+		Student student = findStudent(id);
+		if (!studentService.canManage(id, currentTeacher(authentication).getId())) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only delete your own students.");
+		}
+		model.addAttribute("student", student);
 		return "teacher-student-delete";
 	}
 
 	@PostMapping("/{id}/delete")
 	public String delete(@PathVariable Long id, Authentication authentication, RedirectAttributes redirect) {
-		studentService.delete(id);
+		studentService.delete(id, currentTeacher(authentication).getId());
 		redirect.addFlashAttribute("status", "Student account deleted.");
 		return "redirect:/teacher/students";
 	}
@@ -148,7 +152,9 @@ public class TeacherStudentController {
 
 	@PostMapping("/{id}/roster")
 	public String addToRoster(@PathVariable Long id, Authentication authentication, RedirectAttributes redirect) {
-		studentService.addTeacher(id, currentTeacher(authentication).getId());
+		// Refused unless this teacher already teaches the student - see TeacherStudentService.
+		Long me = currentTeacher(authentication).getId();
+		studentService.addTeacher(id, me, me);
 		redirect.addFlashAttribute("status", "Student added to My students.");
 		return "redirect:/teacher/students#my-students";
 	}
@@ -158,7 +164,8 @@ public class TeacherStudentController {
 			@RequestParam(defaultValue = "false") boolean fromDashboard, @RequestParam(required = false) String search,
 			@RequestParam(required = false) Long subjectId, @RequestParam(defaultValue = "false") boolean leastFirst,
 			RedirectAttributes redirect) {
-		studentService.removeTeacher(id, currentTeacher(authentication).getId());
+		Long me = currentTeacher(authentication).getId();
+		studentService.removeTeacher(id, me, me);
 		redirect.addFlashAttribute("status", "Student removed from My students.");
 		if (fromDashboard) {
 			if (search != null && !search.isBlank()) redirect.addAttribute("search", search);
@@ -172,8 +179,8 @@ public class TeacherStudentController {
 	@PostMapping("/{id}/teachers")
 	public String addTeacher(@PathVariable Long id,
 			@RequestParam("teacherId") Long teacherId,
-			RedirectAttributes redirect) {
-		studentService.addTeacher(id, teacherId);
+			Authentication authentication, RedirectAttributes redirect) {
+		studentService.addTeacher(id, currentTeacher(authentication).getId(), teacherId);
 		redirect.addFlashAttribute("status", "Teacher added to this student.");
 		return "redirect:/teacher/students/" + id;
 	}
@@ -181,8 +188,8 @@ public class TeacherStudentController {
 	@PostMapping("/{id}/teachers/{teacherId}/remove")
 	public String removeTeacher(@PathVariable Long id,
 			@PathVariable Long teacherId,
-			RedirectAttributes redirect) {
-		studentService.removeTeacher(id, teacherId);
+			Authentication authentication, RedirectAttributes redirect) {
+		studentService.removeTeacher(id, currentTeacher(authentication).getId(), teacherId);
 		redirect.addFlashAttribute("status", "Teacher removed from this student.");
 		return "redirect:/teacher/students/" + id;
 	}
@@ -198,6 +205,8 @@ public class TeacherStudentController {
 				.sorted(Comparator.comparing(Teacher::getFirstName, String.CASE_INSENSITIVE_ORDER)).toList();
 		var linkedTeacherIds = studentTeachers.stream().map(Teacher::getId).collect(Collectors.toSet());
 		model.addAttribute("canViewProgress", linkedTeacherIds.contains(teacher.getId()));
+		// same rule as TeacherStudentService: only the student's own teachers may change them
+		model.addAttribute("canManage", linkedTeacherIds.contains(teacher.getId()));
 		model.addAttribute("studentTeachers", studentTeachers);
 		model.addAttribute("addableTeachers", teacherRepository.findAllByOrderByFirstNameAscLastNameAsc().stream()
 				.filter(candidate -> !linkedTeacherIds.contains(candidate.getId()))
@@ -206,8 +215,8 @@ public class TeacherStudentController {
 	}
 
 	/*
-	 * NOTE: by design, any teacher may open any student. This used to be
-	 * ownedStudent(), which refused students belonging to someone else.
+	 * Any teacher may OPEN any student (read-only). Changing one is checked
+	 * in TeacherStudentService: only the student's own teachers may.
 	 */
 	private Student findStudent(Long id) {
 		return studentRepository.findWithSubjectsById(id)

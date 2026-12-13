@@ -10,7 +10,7 @@
     <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><c:choose><c:when test="${currentPage eq 'register'}">Teacher registration</c:when><c:otherwise>Sign in</c:otherwise></c:choose> | Faheem</title>
+    <title><c:choose><c:when test="${currentPage eq 'register'}">Teacher accounts</c:when><c:otherwise>Sign in</c:otherwise></c:choose> | Faheem</title>
     <%-- was layout/head.jspf --%>
     <link rel="icon" type="image/svg+xml" href="<c:url value='/images/faheem-mark.svg'/>">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Poppins:wght@600;700&amp;display=swap">
@@ -33,7 +33,7 @@
             <div>
                 <p class="eyebrow">For teachers</p>
                 <p class="leaf-title">Make room for every student to grow.</p>
-                <p class="leaf-text">Create your account and give your students a place to learn at their own pace.</p>
+                <p class="leaf-text">Your admin creates your account, then you give your students a place to learn at their own pace.</p>
             </div>
             <div class="notebook-art" aria-hidden="true"><span></span></div>
         </div>
@@ -49,21 +49,11 @@
                 </a>
                 <p class="eyebrow auth-kicker">Welcome back</p>
                 <h1 id="login-title" tabindex="-1" class="auth-title">Sign in to your account</h1>
-                <p class="auth-description">Use your teacher email or student username.</p>
+                <p class="auth-description">Teachers and admins use their email, students their username.</p>
 
                 <c:if test="${param.error != null}">
                     <div role="alert" class="notice notice-error">
                         The username or password you entered is incorrect.
-                    </div>
-                </c:if>
-                <c:if test="${param.registered != null}">
-                    <div role="status" class="notice">
-                        Teacher account created. Sign in to continue.
-                    </div>
-                </c:if>
-                <c:if test="${param.logout != null}">
-                    <div role="status" class="notice">
-                        You have been signed out.
                     </div>
                 </c:if>
 
@@ -83,8 +73,8 @@
                     </button>
                 </form>
                 <p class="auth-switch">
-                    Are you a teacher?
-                    <a data-auth-page="register" href="${pageContext.request.contextPath}/register">Create an account</a>
+                    Are you a teacher without an account?
+                    <a data-auth-page="register" href="${pageContext.request.contextPath}/register">How to get one</a>
                 </p>
             </div>
         </section>
@@ -99,50 +89,21 @@
                     </span>
                 </a>
                 <p class="eyebrow auth-kicker">Teacher account</p>
-                <h1 id="register-title" tabindex="-1" class="auth-title">Create your account</h1>
-                <p class="auth-description">Set up your account, then add student accounts for your class.</p>
+                <h1 id="register-title" tabindex="-1" class="auth-title">Need a teacher account?</h1>
+                <p class="auth-description">Your admin sets it up, then you add student accounts for your class.</p>
 
-                <c:if test="${not empty errors}">
-                    <div role="alert" class="notice notice-error">
-                        <ul>
-                            <c:forEach var="error" items="${errors}">
-                                <li><c:out value="${error}"/></li>
-                            </c:forEach>
-                        </ul>
-                    </div>
-                </c:if>
-
-                <form method="post" action="${pageContext.request.contextPath}/register" class="stack-form">
-                    <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
-                    <div class="name-fields">
-                        <div class="field">
-                            <label for="firstName">First name</label>
-                            <input id="firstName" name="firstName" type="text" required minlength="2" maxlength="50" autocomplete="given-name"
-                                   value="<c:out value='${form.firstName}'/>">
-                        </div>
-                        <div class="field">
-                            <label for="lastName">Last name</label>
-                            <input id="lastName" name="lastName" type="text" required minlength="2" maxlength="50" autocomplete="family-name"
-                                   value="<c:out value='${form.lastName}'/>">
-                        </div>
-                    </div>
-                    <div class="field">
-                        <label for="email">Teacher email</label>
-                        <input id="email" name="email" type="email" required maxlength="120" autocomplete="email"
-                               value="<c:out value='${form.email}'/>">
-                    </div>
-                    <div class="field">
-                        <label for="register-password">Password</label>
-                        <input id="register-password" name="password" type="password" required minlength="8" maxlength="100" autocomplete="new-password">
-                    </div>
-                    <div class="field">
-                        <label for="confirmPassword">Confirm password</label>
-                        <input id="confirmPassword" name="confirmPassword" type="password" required minlength="8" maxlength="100" autocomplete="new-password">
-                    </div>
-                    <button type="submit" class="button">
-                        Create teacher account
-                    </button>
-                </form>
+                <%-- Registration is closed: only the admin creates teacher accounts. --%>
+                <div role="status" class="notice">
+                    Teacher accounts are created by your school's Faheem admin.
+                    Ask them for an account, then sign in with the email and password they give you.
+                </div>
+                <%-- A plain mailto: link opens the visitor's own email app, addressed to
+                     the contact inbox with the three Faheem admins copied in. Nothing is
+                     sent by the server. --%>
+                <p class="auth-switch">
+                    No admin at your school yet?
+                    <a href="mailto:contact@faheem.com?cc=emil@faheem.com,bashar@faheem.com,yousef@faheem.com&amp;subject=Faheem%20teacher%20account" data-contact-us>Contact us</a>
+                </p>
                 <p class="auth-switch">
                     Already have an account?
                     <a data-auth-page="login" href="${pageContext.request.contextPath}/login">Sign in</a>

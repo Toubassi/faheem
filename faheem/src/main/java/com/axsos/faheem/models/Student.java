@@ -272,6 +272,21 @@ public class Student {
 		return false;
 	}
 
+	/*
+	 * The schools this student belongs to, A-Z, with no repeats.
+	 * Students have no school column: their school is their teachers'
+	 * school. A teacher with no school adds nothing; an empty list means
+	 * "no school".
+	 */
+	@Transient
+	public List<String> getSchoolNames() {
+		java.util.TreeSet<String> names = new java.util.TreeSet<>();
+		for (Teacher teacher : teachers) {
+			if (teacher.getSchool() != null) names.add(teacher.getSchool().getName());
+		}
+		return new ArrayList<>(names);
+	}
+
 	public List<Subject> getAssignedSubjects() { return assignedSubjects; }
 	public void setAssignedSubjects(List<Subject> assignedSubjects) { this.assignedSubjects = assignedSubjects; }
 
