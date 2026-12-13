@@ -1,3 +1,5 @@
+<%-- Shared by the Students page and the teacher dashboard. Short button
+     text keeps each row on one line; the aria-labels keep the full wording. --%>
 <form method="post" action="<c:url value='/teacher/students/${student.id}/roster/remove'/>">
     <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
     <c:if test="${teacherDashboard}">
@@ -6,7 +8,7 @@
         <input type="hidden" name="subjectId" value="<c:out value='${selectedSubject}'/>">
         <input type="hidden" name="leastFirst" value="${leastFirst}">
     </c:if>
-    <button type="submit" class="button button-outline" aria-label="Remove from my students: <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Remove from my students</button>
+    <button type="submit" class="button button-outline" aria-label="Remove from my students: <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Remove</button>
 </form>
 <a class="button button-danger-outline" href="<c:url value='/teacher/students/${student.id}/delete'/>"
-   aria-label="Delete student: <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Delete student</a>
+   aria-label="Delete student: <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Delete</a>

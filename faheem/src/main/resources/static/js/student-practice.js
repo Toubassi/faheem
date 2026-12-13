@@ -27,13 +27,9 @@
             const panel = result.getElementById("practice-panel");
             if (!panel) throw new Error();
             practice.replaceChildren(panel);
-            for (const [selector, value] of [
-                [".student-account .xp-badge", `${panel.dataset.xp} XP`],
-                [".student-account .level-badge", `Level ${panel.dataset.level}`],
-                [".student-account .streak-badge", `${panel.dataset.streak}-day streak`]
-            ]) {
-                const badge = document.querySelector(selector);
-                if (badge) badge.textContent = value;
+            // Top bar numbers and XP ring; also shows the level-up confetti.
+            if (window.updateNav) {
+                window.updateNav({ totalXp: panel.dataset.xp, level: panel.dataset.level, streak: panel.dataset.streak });
             }
             panel.focus();
         } catch {
@@ -47,8 +43,11 @@
     }
 
     practice.addEventListener("submit", event => {
-        event.preventDefault();
         const form = event.target;
+        // The end-of-set form (Continue / Send for review) is a normal post
+        // that goes back to the learning path.
+        if (form.hasAttribute("data-practice-plain")) return;
+        event.preventDefault();
         update(form.action, new URLSearchParams(new FormData(form)));
     });
 

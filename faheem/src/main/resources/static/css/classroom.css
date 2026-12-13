@@ -1,5 +1,5 @@
 .classroom-nav { flex-wrap: wrap; padding-block: .5rem; }
-.classroom-nav nav, .dashboard-actions { display: flex; flex-wrap: wrap; gap: .6rem 1.1rem; }
+.classroom-nav nav { display: flex; flex-wrap: wrap; gap: .6rem 1.1rem; }
 .classroom-nav nav a { font-weight: 600; text-decoration: none; padding-block: .35rem; }
 .classroom-nav nav a:hover { text-decoration: underline; }
 .classroom-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
@@ -21,12 +21,19 @@
 .subject-directory li > div { flex: 1 1 12rem; min-width: 0; }
 .subject-directory h3 { font-size: 1rem; }
 .subject-directory li:last-child { padding-bottom: 0; }
-.subject-header-actions { margin-top: .85rem; }
+.subject-header-actions { margin-top: 1rem; }
 .dashboard-roster-search { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 13rem)) auto; align-items: end; gap: .65rem; margin-top: .85rem; }
 .dashboard-roster-search .field { min-width: 0; }
 .dashboard-roster-search > a { grid-column: 1 / -1; justify-self: start; }
-.roster-actions { align-items: center; }
-.student-table .roster-actions .button { min-height: 2.25rem; padding: .3rem .55rem; font-size: .8rem; }
+.student-table .actions { gap: .6rem; }
+/* Column headings never break mid-word ("Userna / me"). */
+.student-table th { white-space: nowrap; }
+/* My students tables (Students page and dashboard): the row buttons stay
+   on one line. If the panel is ever too narrow, .table-wrap scrolls
+   sideways instead of wrapping the buttons. */
+.roster-table .actions { flex-wrap: nowrap; }
+/* Usernames stay whole ("yalla_ya_yousef", not "yalla_ya_you / sef"). */
+.student-table .username { white-space: nowrap; overflow-wrap: normal; }
 #my-students, #add-student, #create-subject, #subject-topics, #subject-curriculum { scroll-margin-top: 6rem; }
 .field select, .field textarea { width: 100%; min-height: 2.75rem; padding: .45rem .8rem; border: var(--border-w) solid var(--line); border-radius: var(--radius-sm); background: var(--paper); color: var(--ink); font: inherit; }
 .field textarea { resize: vertical; }
@@ -34,9 +41,11 @@
 .field label > :is(input, select, textarea) { display: block; margin-top: .25rem; font-size: .9rem; font-weight: 400; }
 .assessment-authoring { margin-top: 1.25rem; }
 #assessment-authoring { scroll-margin-top: 6rem; }
-.topic-row-actions { flex-basis: 100%; display: grid; gap: .5rem; }
-.topic-row-actions > .button { justify-self: start; }
-.topic-row-actions summary { cursor: pointer; }
+.topic-row-actions { flex-basis: 100%; display: grid; gap: 1rem; margin-top: .5rem; }
+.teacher-path-topics { margin-top: 2rem; }
+.teacher-path-topics + p { margin-top: .4rem; }
+/* Student details: teacher name on the left, Remove button on the right. */
+.teacher-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
 .option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 #manual-questions { display: grid; gap: .75rem; }
 .author-question { min-width: 0; border: 1px solid var(--line); border-radius: .5rem; }

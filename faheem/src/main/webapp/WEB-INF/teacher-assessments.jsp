@@ -3,17 +3,10 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="${currentTheme}">
 <head>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/themes.css">
-    <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Teacher assessments | Faheem</title>
-    <link rel="icon" href="<c:url value='/images/faheem-mark.svg'/>">
-    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
-    <link rel="stylesheet" href="<c:url value='/css/classroom.css'/>">
-    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
+    <%@ include file="teacher-head.jspf" %>
 </head>
-<body>
+<body class="min-h-screen bg-canvas font-sans text-ink">
 <c:set var="teacherSection" value="assessments"/>
 <%@ include file="teacher-classroom-nav.jspf" %>
 <main class="workspace">
@@ -61,7 +54,7 @@
                                             <c:forEach var="topic" items="${topics}"><option value="${topic.id}"<c:if test="${topic.id eq selectedTopicId}"> selected</c:if>><c:out value="${topic.name}"/></option></c:forEach>
                                         </select></label></div>
                                         <p class="panel-note">Generates ten questions with one minute per question.</p>
-                                        <button class="button" type="submit">Generate draft</button>
+                                        <div class="actions"><button class="button" type="submit">Generate draft</button></div>
                                     </form>
                                 </c:otherwise>
                             </c:choose>
@@ -97,7 +90,7 @@
                                     </c:forEach>
                                 </div>
                                 <p id="question-count" class="panel-note" role="status"></p>
-                                <div class="form-actions">
+                                <div class="actions">
                                     <button class="button button-outline" id="add-question" type="button">Add next question</button>
                                     <button class="button" type="submit" id="publish-manual">Publish manual assessment</button>
                                 </div>

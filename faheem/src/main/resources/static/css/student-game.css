@@ -1,0 +1,214 @@
+/* ===========================================================
+   Student game feel
+   ===========================================================
+   Streak flame, XP bar, "+XP" pops, badges and assessment
+   scores. Loaded on student pages after student-readability.css.
+   =========================================================== */
+
+/* Text for screen readers only (e.g. "-day streak" after the flame). */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- top bar: XP, level and streak ---- */
+.xp-badge strong, .level-badge strong, .streak-badge strong { font-size: 1.25rem; line-height: 1; }
+.streak-badge { display: inline-flex; align-items: center; gap: .3rem; }
+.streak-badge .flame { font-size: 1.25rem; line-height: 1; }
+
+/* ---- XP bar on the dashboard ---- */
+/* Thicker than the other bars and in the XP colour (amber), so it
+   matches the XP pill in the top bar. */
+#level-progress { height: 1.5rem; --progress-fill: var(--amber); }
+
+/* ---- badges ---- */
+.badge-row { display: flex; flex-wrap: wrap; gap: .75rem; margin: .85rem 0 0; padding: 0; list-style: none; }
+.earned-badge { display: flex; align-items: center; gap: .65rem; padding: .6rem .9rem .6rem .7rem; border: var(--border-w) solid var(--brand-lavender); border-radius: 2rem; background: var(--brand-tint); }
+.badge-icon { font-size: 1.6rem; line-height: 1; }
+.earned-badge strong { display: block; font-size: 1rem; }
+.badge-note { display: block; color: var(--muted); font-size: .875rem; }
+
+/* ---- My Progress: every badge, with progress for the unearned ones ---- */
+.badge-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .75rem; margin: .85rem 0 0; padding: 0; list-style: none; }
+.badge-item { display: flex; align-items: center; gap: .75rem; padding: .75rem .9rem; border: var(--border-w) solid var(--brand-lavender); border-radius: var(--radius); background: var(--brand-tint); }
+.badge-item strong, .badge-item .badge-note, .badge-status { display: block; }
+.badge-status { margin-top: .2rem; color: var(--brand-hover); font-size: .875rem; font-weight: 700; }
+.badge-item.is-locked { border-style: dashed; background: transparent; }
+.badge-item.is-locked .badge-status { color: var(--muted); }
+/* OUTSIDE COURSE BASICS: the CSS filter property, used to grey out the icon. */
+.badge-item.is-locked .badge-icon { filter: grayscale(1); opacity: .45; }
+
+/* ---- assessment buttons: name on top, best score and XP below ---- */
+.assessment-button { flex-direction: column; align-items: flex-start; gap: .45rem; width: 100%; padding-block: .75rem; white-space: normal; text-align: left; }
+.assessment-name { font-size: 1rem; }
+.assessment-meta { display: flex; flex-wrap: wrap; gap: .45rem; }
+.score-new { color: var(--muted); background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* ---- "+XP" and "Step complete!" pops ---- */
+/* OUTSIDE COURSE BASICS: @keyframes animations. They only move and
+   fade the pop; the page works the same without them. */
+.xp-pop {
+    position: fixed; z-index: 20; transform: translate(-50%, -50%);
+    padding: .3rem .8rem; border-radius: 2rem; background: var(--amber); color: #3b2300;
+    font: 700 1.5rem/1.2 var(--mono); pointer-events: none;
+    animation: xp-float 1.5s ease-out forwards;
+}
+@keyframes xp-float {
+    0%   { opacity: 0; transform: translate(-50%, -20%) scale(.7); }
+    15%  { opacity: 1; transform: translate(-50%, -60%) scale(1.15); }
+    70%  { opacity: 1; transform: translate(-50%, -160%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -220%) scale(1); }
+}
+.xp-bump { animation: xp-bump .6s ease-out; }
+@keyframes xp-bump {
+    30% { transform: scale(1.2); }
+}
+.step-pop {
+    position: fixed; top: 5.5rem; left: 50%; z-index: 20;
+    padding: .7rem 1.4rem; border-radius: 2rem; background: var(--teal-text); color: white;
+    font: 700 1.25rem/1.2 var(--display); box-shadow: 0 6px 20px var(--shadow);
+    pointer-events: none;
+    animation: step-pop 2.2s ease-out forwards;
+}
+@keyframes step-pop {
+    0%   { opacity: 0; transform: translate(-50%, 1rem) scale(.8); }
+    12%  { opacity: 1; transform: translate(-50%, 0) scale(1.08); }
+    20%  { transform: translate(-50%, 0) scale(1); }
+    80%  { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, -1rem); visibility: hidden; }
+}
+/* Students who turn motion off in their device settings see the pops
+   briefly without movement. */
+@keyframes fade-out { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+    .xp-pop, .step-pop { animation-name: fade-out; animation-timing-function: steps(1, end); }
+    .xp-bump { animation: none; }
+}
+
+/* ---- My Progress: classroom leaderboard ---- */
+.leaderboard { display: grid; gap: .5rem; margin: .85rem 0 0; padding: 0; list-style: none; }
+.leader-row {
+    display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto auto; align-items: center; gap: .85rem;
+    padding: .65rem 1rem; border-radius: var(--radius); background: var(--canvas);
+}
+.leader-rank { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--paper); font: 700 1rem/1 var(--display); }
+.top-1 .leader-rank { background: var(--amber); color: #3b2300; }
+.top-2 .leader-rank { background: #d9d9e3; color: #33334d; }
+.top-3 .leader-rank { background: #e7b98a; color: #4a2a0c; }
+.leader-name { font-weight: 600; overflow-wrap: anywhere; }
+.leader-level { color: var(--muted); font-size: .9375rem; }
+.leader-xp { color: var(--amber-text); font: 700 1rem var(--mono); white-space: nowrap; }
+/* The student's own row stands out. */
+.leader-row.is-me { background: var(--brand-tint); box-shadow: inset 0 0 0 2px var(--brand); }
+.leader-you { color: var(--brand); font-weight: 700; }
+.leader-gap { color: var(--muted); text-align: center; letter-spacing: .2em; }
+
+/* ---- Level up: card and confetti (made by level-up.js) ---- */
+.level-up {
+    position: fixed; top: 50%; left: 50%; z-index: 40; transform: translate(-50%, -50%);
+    display: grid; justify-items: center; gap: .6rem; width: min(90vw, 22rem); padding: 2rem 1.75rem 1.5rem;
+    border-radius: var(--radius-lg); background: var(--paper); text-align: center;
+    box-shadow: 0 0 0 100vmax #24204466, 0 12px 40px var(--shadow);
+}
+.level-up-medal {
+    display: grid; place-items: center; width: 5rem; height: 5rem; border-radius: 50%;
+    background: var(--brand); color: white; font: 700 2.25rem/1 var(--display);
+    box-shadow: inset 0 0 0 .35rem #ffffff55;
+}
+.level-up h2 { color: var(--brand); font: 700 2rem/1.2 var(--display); }
+/* OUTSIDE COURSE BASICS: @keyframes animations for the card and the confetti. */
+.level-up { animation: level-up-in .5s ease-out; }
+@keyframes level-up-in {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(.7); }
+    to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+.confetti {
+    position: fixed; top: -1rem; z-index: 41; width: .6rem; height: 1rem; border-radius: 2px;
+    pointer-events: none; animation: confetti-fall 3s linear forwards;
+}
+@keyframes confetti-fall {
+    to { transform: translateY(105vh) rotate(720deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .level-up { animation: none; }
+    .confetti { display: none; }
+}
+
+/* ---------- Profile circle: the gold XP ring ----------
+   OUTSIDE COURSE BASICS: @property and conic-gradient. @property tells the
+   browser --xp is a number, so it can animate it: the ring grows from 0 to
+   the student's XP each time a page opens, and again when XP is earned. */
+@property --xp { syntax: "<number>"; inherits: true; initial-value: 0; }
+.xp-ring {
+    background: conic-gradient(var(--amber) calc(var(--xp) * 1%), var(--line) 0);
+    transition: --xp 900ms ease-out;
+}
+@media not (prefers-reduced-motion: reduce) {
+    .xp-ring { animation: ring-grow 1200ms ease-out; }
+}
+@keyframes ring-grow { from { --xp: 0; } }
+.profile-menu > summary::-webkit-details-marker { display: none; }
+
+/* ---------- Streak: "5 day streak" shrinks to "5" ----------
+   On the dashboard the words show first, then fold away (OUTSIDE COURSE
+   BASICS: @keyframes). Every other page shows the small badge only. */
+.streak-pill .streak-words { display: inline-block; max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; }
+@media not (prefers-reduced-motion: reduce) {
+    .streak-pill.is-intro .streak-words { animation: streak-shrink 3.2s ease-in-out forwards; }
+}
+@keyframes streak-shrink {
+    0%, 70% { max-width: 8rem; opacity: 1; }
+    100% { max-width: 0; opacity: 0; }
+}
+
+/* ---------- Gold that floats up after a chest, gold pack or purchase ---------- */
+.gold-pop {
+    position: fixed; bottom: 5rem; left: 2rem; z-index: 60; /* near the gold in the sidebar */ padding: .35rem .8rem;
+    border-radius: 2rem; background: var(--amber); color: #3b2300; font: 800 1.4rem/1 "Baloo 2", var(--display);
+    pointer-events: none; animation: gold-float 1.8s ease-out forwards;
+}
+@keyframes gold-float {
+    0% { transform: translateY(0) scale(.6); opacity: 0; }
+    20% { transform: translateY(-.5rem) scale(1.1); opacity: 1; }
+    100% { transform: translateY(-3.5rem) scale(1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .gold-pop { animation-duration: .01ms; } }
+
+/* ---------- Answer tiles (Kahoot style) ----------
+   The colour comes from Tailwind; the shape before each answer comes from
+   here, so the scripts that rewrite an answer's text keep the shape. */
+.answer-tile::before { flex: 0 0 auto; font-size: 1.35rem; line-height: 1; }
+.answer-0::before { content: "\25B2"; }
+.answer-1::before { content: "\25C6"; }
+.answer-2::before { content: "\25CF"; }
+.answer-3::before { content: "\25A0"; }
+/* Four fixed colours, the same in light and dark mode, each with text that
+   passes 4.5:1 contrast on it. */
+.answer-0 { background: #d01c3c; color: #fff; }
+.answer-1 { background: #1366c9; color: #fff; }
+.answer-2 { background: #f2b200; color: #231a00; }
+.answer-3 { background: #237f0c; color: #fff; }
+
+/* Glass sidebar. Outside the course basics: color-mix() for see-through
+   theme colours, backdrop-filter for the frosted blur, and radial-gradient
+   blobs behind it so the glass always shows colour, even with nothing
+   scrolling underneath. */
+.sidebar-glow {
+    position: fixed; inset: 0 auto 0 0; width: 16rem; z-index: 45; pointer-events: none;
+    background:
+        radial-gradient(circle at 15% 10%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 42%),
+        radial-gradient(circle at 90% 50%, color-mix(in srgb, var(--amber) 30%, transparent), transparent 38%),
+        radial-gradient(circle at 20% 92%, color-mix(in srgb, var(--brand-soft) 40%, transparent), transparent 45%);
+}
+/* Phones get the plain card colour (max-lg:bg-card); the glass is for
+   the always-open sidebar on a computer. */
+@media (min-width: 1024px) {
+    .glass-sidebar {
+        background: color-mix(in srgb, var(--card) 72%, transparent);
+        -webkit-backdrop-filter: blur(22px) saturate(170%);
+        backdrop-filter: blur(22px) saturate(170%);
+        /* the light shine: a bright line on the right and top edges */
+        box-shadow: inset -1px 0 0 rgb(255 255 255 / .7), inset 0 1px 0 rgb(255 255 255 / .5), 10px 0 32px -14px var(--shadow);
+    }
+    [data-theme="dark"] .glass-sidebar {
+        background: color-mix(in srgb, var(--card) 80%, transparent);
+        box-shadow: inset -1px 0 0 rgb(255 255 255 / .14), inset 0 1px 0 rgb(255 255 255 / .08), 10px 0 32px -14px var(--shadow);
+    }
+}
