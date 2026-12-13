@@ -1,12 +1,13 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <!DOCTYPE html>
 <html lang="en" data-theme="${currentTheme}">
 <head>
     <title>Teachers | Faheem admin</title>
     <%@ include file="teacher-head.jspf" %>
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink">
+<body class="min-h-screen bg-canvas font-sans text-ink staff-ui lg:pl-[var(--sidebar-w)]">
 <%@ include file="admin-nav.jspf" %>
 <main class="workspace">
     <div class="workspace-title">
@@ -15,7 +16,6 @@
         <p>Teachers cannot sign up themselves. Create their accounts here, with or without a school, and give them their email and password.</p>
     </div>
 
-    <%@ include file="classroom-messages.jspf" %>
     <c:if test="${not empty errors}">
         <div role="alert" class="notice notice-error">
             <ul><c:forEach var="error" items="${errors}"><li><c:out value="${error}"/></li></c:forEach></ul>
@@ -135,8 +135,12 @@
                                                 <button type="submit" class="button button-outline"
                                                         aria-label="${teacher.disabled ? 'Enable' : 'Disable'} <c:out value='${teacher.firstName}'/> <c:out value='${teacher.lastName}'/>">${teacher.disabled ? 'Enable' : 'Disable'}</button>
                                             </form>
-                                            <a class="button button-danger-outline" href="<c:url value='/admin/teachers/${teacher.id}/delete'/>"
-                                               aria-label="Delete <c:out value='${teacher.firstName}'/> <c:out value='${teacher.lastName}'/>">Delete</a>
+                                            <form method="post" action="<c:url value='/admin/teachers/${teacher.id}/delete'/>">
+                                                <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
+                                                <button type="submit" class="button button-danger-outline"
+                                                        data-confirm="Delete ${fn:escapeXml(teacher.firstName)} ${fn:escapeXml(teacher.lastName)}? Their students are kept."
+                                                        aria-label="Delete ${fn:escapeXml(teacher.firstName)} ${fn:escapeXml(teacher.lastName)}">Delete</button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>

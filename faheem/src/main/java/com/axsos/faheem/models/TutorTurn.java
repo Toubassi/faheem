@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotEmpty;
 
 @Entity
 @Table(name = "tutor_turns", indexes = {
-        @Index(name = "tutor_student_topic_time_idx", columnList = "student_id,topic_id,created_at"),
+        @Index(name = "tutor_student_subject_time_idx", columnList = "student_id,subject_id,created_at"),
         @Index(name = "tutor_expiry_idx", columnList = "created_at")
 })
 public class TutorTurn {
@@ -19,9 +19,10 @@ public class TutorTurn {
     @JoinColumn(name = "student_id", nullable = false)
     private Student student;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "topic_id", nullable = false)
-    private Topic topic;
+    // nullable in the database only so the column can be added to old rows (see SubjectMigration)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "subject_id")
+    private Subject subject;
 
     @Lob
     @Column(nullable = false)
@@ -38,9 +39,9 @@ public class TutorTurn {
 
     protected TutorTurn() {}
 
-    public TutorTurn(Student student, Topic topic, String prompt, String reply) {
+    public TutorTurn(Student student, Subject subject, String prompt, String reply) {
         this.student = student;
-        this.topic = topic;
+        this.subject = subject;
         this.prompt = prompt;
         this.reply = reply;
         this.createdAt = Instant.now();

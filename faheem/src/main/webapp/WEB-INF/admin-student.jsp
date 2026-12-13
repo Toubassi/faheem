@@ -6,7 +6,7 @@
     <title>Student | Faheem admin</title>
     <%@ include file="teacher-head.jspf" %>
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink">
+<body class="min-h-screen bg-canvas font-sans text-ink staff-ui lg:pl-[var(--sidebar-w)]">
 <%@ include file="admin-nav.jspf" %>
 <main class="workspace">
     <header class="workspace-title">
@@ -15,7 +15,6 @@
         <p>Username <strong><c:out value="${student.username}"/></strong> &middot; <c:out value="${student.totalXp}"/> XP</p>
     </header>
 
-    <%@ include file="classroom-messages.jspf" %>
     <c:if test="${not empty errors}">
         <div class="notice notice-error" role="alert">
             <ul><c:forEach var="error" items="${errors}"><li><c:out value="${error}"/></li></c:forEach></ul>
@@ -69,7 +68,10 @@
             <section class="panel" aria-labelledby="delete-title">
                 <h2 id="delete-title">Delete account</h2>
                 <p class="panel-note">Removes the account and all of its learning history.</p>
-                <div class="actions"><a class="button button-danger-outline" href="<c:url value='/admin/students/${student.id}/delete'/>">Delete student</a></div>
+                <form class="actions" method="post" action="<c:url value='/admin/students/${student.id}/delete'/>">
+                    <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
+                    <button type="submit" class="button button-danger-outline" data-confirm="Delete this student and all of their learning history?">Delete student</button>
+                </form>
             </section>
         </div>
     </div>

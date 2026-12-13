@@ -38,10 +38,10 @@ body { font-size: 1.0625rem; }
 .student-workspace progress { height: 1rem; }
 
 /* ---- lists and cards ---- */
-.quiz-result strong, .subject-topic strong { font-size: 1rem; }
+.quiz-result strong, .subject-row strong { font-size: 1rem; }
 .quiz-result time { font-size: .875rem; }
 .subject-name { font-size: 1.0625rem; }
-.subject-description, .subject-count, .subject-topic p { font-size: .9375rem; }
+.subject-description, .subject-count, .subject-row p { font-size: .9375rem; }
 
 /* ---- My Progress chart ---- */
 .school-progress .section-heading p { font-size: .9375rem; }

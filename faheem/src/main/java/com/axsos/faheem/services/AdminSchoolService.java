@@ -35,16 +35,16 @@ public class AdminSchoolService {
 	// the largest amount a DECIMAL(10,2) column can hold
 	private static final BigDecimal MAX_AMOUNT = new BigDecimal("99999999.99");
 
-	private final SchoolRepository schools;
-	private final SchoolPaymentRepository payments;
-	private final TeacherRepository teachers;
+	private final SchoolRepository schoolRepo;
+	private final SchoolPaymentRepository schoolPaymentRepo;
+	private final TeacherRepository teacherRepo;
 	private final Clock clock;
 
-	public AdminSchoolService(SchoolRepository schools, SchoolPaymentRepository payments,
-			TeacherRepository teachers, Clock clock) {
-		this.schools = schools;
-		this.payments = payments;
-		this.teachers = teachers;
+	public AdminSchoolService(SchoolRepository schoolRepo, SchoolPaymentRepository schoolPaymentRepo,
+			TeacherRepository teacherRepo, Clock clock) {
+		this.schoolRepo = schoolRepo;
+		this.schoolPaymentRepo = schoolPaymentRepo;
+		this.teacherRepo = teacherRepo;
 		this.clock = clock;
 	}
 
@@ -58,7 +58,7 @@ public class AdminSchoolService {
 	public List<SchoolAccount> accounts() {
 		LocalDate today = today();
 		List<SchoolAccount> accounts = new ArrayList<>();
-		for (SchoolRow row : schools.findAdminRows()) {
+		for (SchoolRow row : schoolRepo.findAdminRows()) {
 			accounts.add(new SchoolAccount(row.getId(), row.getName(), SubscriptionPlan.fromId(row.getPlan()),
 					row.getPrice(), row.getStartDate(), row.getTeacherCount(), row.getStudentCount(),
 					row.getTotalPaid(), row.getPaymentCount(), row.getPaidThrough(), today));
@@ -74,11 +74,11 @@ public class AdminSchoolService {
 	}
 
 	public List<School> allSchools() {
-		return schools.findAllByOrderByNameAsc();
+		return schoolRepo.findAllByOrderByNameAsc();
 	}
 
 	public School find(Long id) {
-		return schools.findById(id)
+		return schoolRepo.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "School not found."));
 	}
 
@@ -86,7 +86,7 @@ public class AdminSchoolService {
 	public School create(String name, String plan, String price, String startDate) {
 		School school = new School();
 		fill(school, null, name, plan, price, startDate);
-		return schools.save(school);
+		return schoolRepo.save(school);
 	}
 
 	@Transactional
@@ -103,29 +103,29 @@ public class AdminSchoolService {
 	@Transactional
 	public void delete(Long id) {
 		School school = find(id);
-		long teacherCount = teachers.countBySchoolId(id);
+		long teacherCount = teacherRepo.countBySchoolId(id);
 		if (teacherCount > 0) {
 			throw new IllegalArgumentException("This school still has " + teacherCount
 					+ (teacherCount == 1 ? " teacher" : " teachers") + ". Move or unassign them first.");
 		}
-		long paymentCount = payments.countBySchoolId(id);
+		long paymentCount = schoolPaymentRepo.countBySchoolId(id);
 		if (paymentCount > 0) {
 			throw new IllegalArgumentException("This school has " + paymentCount
 					+ (paymentCount == 1 ? " payment" : " payments")
 					+ " recorded. It is kept so the revenue history stays complete.");
 		}
-		schools.delete(school);
+		schoolRepo.delete(school);
 	}
 
 	// teachers of this school, and everyone else (for the "add a teacher" dropdown)
 	public List<Teacher> teachersOf(Long schoolId) {
-		return teachers.findBySchoolIdOrderByFirstNameAscLastNameAsc(schoolId);
+		return teacherRepo.findBySchoolIdOrderByFirstNameAscLastNameAsc(schoolId);
 	}
 
 	@Transactional(readOnly = true)
 	public List<Teacher> teachersNotIn(Long schoolId) {
 		List<Teacher> others = new ArrayList<>();
-		for (Teacher teacher : teachers.findAllByOrderByFirstNameAscLastNameAsc()) {
+		for (Teacher teacher : teacherRepo.findAllByOrderByFirstNameAscLastNameAsc()) {
 			if (teacher.getSchool() == null || !teacher.getSchool().getId().equals(schoolId)) {
 				others.add(teacher);
 			}
@@ -136,8 +136,8 @@ public class AdminSchoolService {
 	private void fill(School school, Long id, String name, String plan, String price, String startDate) {
 		String cleaned = CurriculumService.required(name, 100, "School name");
 		if (cleaned.length() < 2) throw new IllegalArgumentException("School name must be at least 2 characters.");
-		boolean taken = id == null ? schools.existsByNameIgnoreCase(cleaned)
-				: schools.existsByNameIgnoreCaseAndIdNot(cleaned, id);
+		boolean taken = id == null ? schoolRepo.existsByNameIgnoreCase(cleaned)
+				: schoolRepo.existsByNameIgnoreCaseAndIdNot(cleaned, id);
 		if (taken) throw new IllegalArgumentException("A school with this name already exists.");
 		SubscriptionPlan chosen = SubscriptionPlan.fromId(plan);
 		if (chosen == null) throw new IllegalArgumentException("Choose a monthly or yearly plan.");
@@ -151,7 +151,7 @@ public class AdminSchoolService {
 	// ---- payments ----
 
 	public List<SchoolPayment> paymentsOf(Long schoolId) {
-		return payments.findBySchoolIdOrderByPeriodStartDesc(schoolId);
+		return schoolPaymentRepo.findBySchoolIdOrderByPeriodStartDesc(schoolId);
 	}
 
 	/*
@@ -188,31 +188,31 @@ public class AdminSchoolService {
 			throw new IllegalArgumentException("The period must end on or after the day it starts.");
 		}
 		// two payments for the same days would make "paid through" and revenue misleading
-		if (payments.existsBySchoolIdAndPeriodStartLessThanEqualAndPeriodEndGreaterThanEqual(
+		if (schoolPaymentRepo.existsBySchoolIdAndPeriodStartLessThanEqualAndPeriodEndGreaterThanEqual(
 				schoolId, payment.getPeriodEnd(), payment.getPeriodStart())) {
 			throw new IllegalArgumentException("Another payment already covers some of these days.");
 		}
-		return payments.save(payment);
+		return schoolPaymentRepo.save(payment);
 	}
 
 	// ---- revenue ----
 
 	public BigDecimal totalRevenue() {
-		return payments.totalRevenue();
+		return schoolPaymentRepo.totalRevenue();
 	}
 
 	public BigDecimal revenueThisMonth() {
 		LocalDate today = today();
-		return payments.revenueBetween(today.withDayOfMonth(1), today);
+		return schoolPaymentRepo.revenueBetween(today.withDayOfMonth(1), today);
 	}
 
 	public BigDecimal revenueThisYear() {
 		LocalDate today = today();
-		return payments.revenueBetween(today.withDayOfYear(1), today);
+		return schoolPaymentRepo.revenueBetween(today.withDayOfYear(1), today);
 	}
 
 	public List<SchoolPayment> recentPayments() {
-		return payments.findTop10ByOrderByPaidDateDescIdDesc();
+		return schoolPaymentRepo.findTop10ByOrderByPaidDateDescIdDesc();
 	}
 
 	// schools that are overdue (longest overdue first), then due soon (soonest first)

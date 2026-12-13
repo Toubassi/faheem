@@ -7,7 +7,7 @@
     <%@ include file="teacher-head.jspf" %>
     <script src="<c:url value='/js/admin-students.js'/>" defer></script>
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink">
+<body class="min-h-screen bg-canvas font-sans text-ink staff-ui lg:pl-[var(--sidebar-w)]">
 <%@ include file="admin-nav.jspf" %>
 <main class="workspace">
     <div class="workspace-title">
@@ -16,7 +16,6 @@
         <p>Every student account, who teaches them and their school. A student's school comes from their teachers.</p>
     </div>
 
-    <%@ include file="classroom-messages.jspf" %>
     <c:if test="${not empty errors}">
         <div role="alert" class="notice notice-error">
             <ul><c:forEach var="error" items="${errors}"><li><c:out value="${error}"/></li></c:forEach></ul>

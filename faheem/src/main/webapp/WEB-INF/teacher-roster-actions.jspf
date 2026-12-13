@@ -1,14 +1,15 @@
-<%-- Shared by the Students page and the teacher dashboard. Short button
-     text keeps each row on one line; the aria-labels keep the full wording. --%>
+<%-- Shared by My Students and the teacher dashboard: take a student off
+     your list, or delete the account. Both ask first in the Faheem confirm box.
+     Needs the "fn" taglib on the page. --%>
 <form method="post" action="<c:url value='/teacher/students/${student.id}/roster/remove'/>">
-    <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
-    <c:if test="${teacherDashboard}">
-        <input type="hidden" name="fromDashboard" value="true">
-        <input type="hidden" name="search" value="<c:out value='${search}'/>">
-        <input type="hidden" name="subjectId" value="<c:out value='${selectedSubject}'/>">
-        <input type="hidden" name="leastFirst" value="${leastFirst}">
-    </c:if>
-    <button type="submit" class="button button-outline" aria-label="Remove from my students: <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Remove</button>
+    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+    <button type="submit" class="button button-outline" data-confirm-label="Remove"
+            data-confirm="Take ${fn:escapeXml(student.firstName)} off your list? The account and its work stay."
+            aria-label="Remove from my students: <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Remove</button>
 </form>
-<a class="button button-danger-outline" href="<c:url value='/teacher/students/${student.id}/delete'/>"
-   aria-label="Delete student: <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Delete</a>
+<form method="post" action="<c:url value='/teacher/students/${student.id}/delete'/>">
+    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+    <button type="submit" class="button button-danger-outline"
+            data-confirm="Delete ${fn:escapeXml(student.firstName)}'s account and all their work? This cannot be undone."
+            aria-label="Delete student: <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Delete</button>
+</form>

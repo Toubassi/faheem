@@ -48,8 +48,6 @@ public class Subject {
 	@JoinColumn(name="teacher_id", nullable=false)
 	private Teacher teacher;
 
-	@OneToMany(mappedBy="subject", cascade=CascadeType.ALL)
-	private List<Topic> topics = new ArrayList<>();
 
 	// students this subject has been assigned to
 	@ManyToMany(mappedBy="assignedSubjects")
@@ -78,8 +76,6 @@ public class Subject {
 	public Teacher getTeacher() { return teacher; }
 	public void setTeacher(Teacher teacher) { this.teacher = teacher; }
 
-	public List<Topic> getTopics() { return topics; }
-	public void setTopics(List<Topic> topics) { this.topics = topics; }
 
 	public List<Student> getStudents() { return students; }
 	public void setStudents(List<Student> students) { this.students = students; }

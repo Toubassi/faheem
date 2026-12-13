@@ -1,17 +1,23 @@
 package com.axsos.faheem.repositories;
 
+import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 
 import com.axsos.faheem.models.LearningPath;
 
 public interface LearningPathRepository extends CrudRepository<LearningPath, Long> {
-	@Query("select distinct path.subject.id from LearningPath path where path.student.id = :studentId and path.analysisSource = :source")
-	Set<Long> assignedSubjectIds(Long studentId, String source);
 
-	Optional<LearningPath> findFirstByStudentIdAndSubjectIdAndAnalysisSourceOrderByCreatedAtDescIdDesc(
-			Long studentId, Long subjectId, String analysisSource);
+	// The student's paths of one kind (always LearningPath.SUBJECTS now), oldest first.
+	List<LearningPath> findByStudentIdAndAnalysisSourceOrderByCreatedAtAscIdAsc(Long studentId, String analysisSource);
+
+	// The one path a teacher gave a student.
+	Optional<LearningPath> findFirstByStudentIdAndTeacherIdAndAnalysisSourceOrderByIdDesc(
+			Long studentId, Long teacherId, String analysisSource);
+
+	// Every path a teacher made, for the Learning Paths page.
+	List<LearningPath> findByTeacherIdAndAnalysisSourceOrderByCreatedAtDesc(Long teacherId, String analysisSource);
+
+	Optional<LearningPath> findByIdAndTeacherId(Long id, Long teacherId);
 }

@@ -37,24 +37,6 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 	List<Student> findByTeachersIdOrderByFirstNameAsc(Long teacherId);
 
 	/*
-	 * Everyone this teacher does NOT teach - the "Other students" list.
-	 *
-	 * This cannot be a derived method name. findByTeachersIdNot would mean
-	 * "has at least one teacher who is not this one", which still matches
-	 * a student of mine who also has a second teacher. We need "has NO
-	 * link to this teacher", which is what NOT EXISTS says.
-	 */
-	@Query("""
-			select student from Student student
-			where not exists (
-			    select teacher from student.teachers teacher
-			    where teacher.id = :teacherId
-			)
-			order by lower(student.firstName), student.id
-			""")
-	List<Student> findNotTaughtBy(@Param("teacherId") Long teacherId);
-
-	/*
 	 * ONE collection per fetch. Hibernate throws MultipleBagFetchException if
 	 * an @EntityGraph names two List-typed associations, because a single SQL
 	 * join cannot keep two unordered lists apart - the rows multiply and it
@@ -135,18 +117,18 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 			""")
 	List<LocalDate> challengeDates(Long studentId);
 
+	// Every subject assigned to the student with their mastery (null = never measured).
 	@Query("""
-			select subject.id as subjectId, coalesce(subject.displayName, subject.name) as subjectName, topic.name as name,
-			       topic.id as topicId, topic.description as description, max(progress.masteryPercentage) as mastery
+			select subject.id as subjectId, coalesce(subject.displayName, subject.name) as subjectName,
+			       subject.description as description, max(progress.masteryPercentage) as mastery
 			from Student student
 			join student.assignedSubjects subject
-			join subject.topics topic
-			left join StudentProgress progress on progress.student = student and progress.topic = topic
+			left join StudentProgress progress on progress.student = student and progress.subject = subject
 			where student.id = :studentId
-			group by subject.id, subject.displayName, subject.name, topic.id, topic.name, topic.description
-			order by lower(topic.name), topic.id
+			group by subject.id, subject.displayName, subject.name, subject.description
+			order by lower(coalesce(subject.displayName, subject.name)), subject.id
 			""")
-	List<DashboardTopic> findDashboardTopics(@Param("studentId") Long studentId);
+	List<DashboardSubject> findDashboardSubjects(@Param("studentId") Long studentId);
 
 	@Query("""
 			select coalesce(attempt.subject.displayName, attempt.subject.name) as subjectName,
@@ -157,11 +139,9 @@ public interface StudentRepository extends CrudRepository<Student, Long> {
 			""")
 	List<DashboardQuiz> findRecentQuizzes(@Param("studentId") Long studentId, Pageable page);
 
-	interface DashboardTopic {
+	interface DashboardSubject {
 		Long getSubjectId();
-		Long getTopicId();
 		String getSubjectName();
-		String getName();
 		String getDescription();
 		Integer getMastery();
 	}

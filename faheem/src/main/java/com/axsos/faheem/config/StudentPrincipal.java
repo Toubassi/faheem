@@ -1,4 +1,4 @@
-package com.axsos.faheem.services;
+package com.axsos.faheem.config;
 
 import java.util.List;
 

@@ -122,3 +122,23 @@
     .auth-page .brand-mark { width: 2.25rem; height: 2.25rem; }
     .leaf-title { font-size: clamp(1.8rem, 3.4vw, 3rem); }
 }
+
+/* ---------- The student look on the sign-in pages ----------
+   Rounded thick-border fields, Baloo 2 titles and pill buttons with the
+   pressed-down shadow, like the student pages. The book stays a book. */
+.auth-page .auth-title { font: 800 clamp(1.9rem, 3vw, 2.5rem)/1.1 "Baloo 2", var(--display); letter-spacing: 0; color: var(--ink); }
+.auth-page .eyebrow { font-weight: 800; letter-spacing: .14em; }
+.auth-page .field label { font-size: .95rem; font-weight: 700; color: var(--ink); }
+.auth-page .field input {
+    min-height: 3rem; padding: .55rem 1rem; border: 2px solid var(--line); border-radius: 1rem;
+    background: #fff; font-size: 1rem;
+}
+.auth-page .field input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-tint); }
+.auth-page .button {
+    min-height: 3rem; margin-top: .35rem; border-radius: 999px; font: 700 1.15rem/1 "Baloo 2", var(--display);
+    box-shadow: 0 4px 0 var(--brand-hover); transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.auth-page .button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--brand-hover); }
+.auth-page .notice { border-width: 2px; border-radius: 1rem; font-weight: 600; }
+.auth-switch a { color: var(--brand); }
+.leaf-title { font-family: "Baloo 2", var(--book-display); font-weight: 800; letter-spacing: -.01em; }

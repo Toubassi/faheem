@@ -17,7 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.axsos.faheem.models.PracticeActivity;
 import com.axsos.faheem.models.StudentProgress;
-import com.axsos.faheem.models.Topic;
+import com.axsos.faheem.models.Subject;
 import com.axsos.faheem.repositories.PracticeActivityRepository;
 import com.axsos.faheem.repositories.QuizAttemptRepository;
 import com.axsos.faheem.repositories.StudentProgressRepository;
@@ -25,40 +25,41 @@ import com.axsos.faheem.repositories.StudentRepository;
 
 @Service
 public class StudentActivityService {
-    private final StudentRepository students;
-    private final StudentProgressRepository progress;
-    private final PracticeActivityRepository practice;
-    private final QuizAttemptRepository exams;
+    // XP for one right practice answer
+    public static final int PRACTICE_XP = 5;
+
+    private final StudentRepository studentRepo;
+    private final StudentProgressRepository studentProgressRepo;
+    private final PracticeActivityRepository practiceActivityRepo;
+    private final QuizAttemptRepository quizAttemptRepo;
     private final Clock clock;
 
-    public StudentActivityService(StudentRepository students, StudentProgressRepository progress,
-            PracticeActivityRepository practice, QuizAttemptRepository exams, Clock clock) {
-        this.students = students;
-        this.progress = progress;
-        this.practice = practice;
-        this.exams = exams;
+    public StudentActivityService(StudentRepository studentRepo, StudentProgressRepository studentProgressRepo,
+            PracticeActivityRepository practiceActivityRepo, QuizAttemptRepository quizAttemptRepo, Clock clock) {
+        this.studentRepo = studentRepo;
+        this.studentProgressRepo = studentProgressRepo;
+        this.practiceActivityRepo = practiceActivityRepo;
+        this.quizAttemptRepo = quizAttemptRepo;
         this.clock = clock;
     }
 
-    // Lock the student so concurrent exams and practice cannot overwrite XP or topic statistics.
+    // Lock the student so concurrent practice answers cannot overwrite XP or subject statistics.
     @Transactional
-    public int completePractice(Long studentId, Topic topic, boolean correct) {
-        var student = students.findLockedById(studentId)
+    public int completePractice(Long studentId, Subject subject, boolean correct) {
+        var student = studentRepo.findLockedById(studentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found."));
-        if (student.getAssignedSubjects().stream().noneMatch(subject -> subject.getId().equals(topic.getSubject().getId()))) {
+        if (student.getAssignedSubjects().stream().noneMatch(item -> item.getId().equals(subject.getId()))) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject is not assigned.");
         }
-        int xp = correct ? 5 : 0;
+        int xp = correct ? PRACTICE_XP : 0;
         student.addXp(xp, java.time.LocalDate.now(clock));
-        practice.save(new PracticeActivity(student, LocalDateTime.now(clock)));
-        var record = progress.findByStudentIdAndTopicId(studentId, topic.getId()).orElseGet(StudentProgress::new);
+        practiceActivityRepo.save(new PracticeActivity(student, LocalDateTime.now(clock)));
+        StudentProgress record = studentProgressRepo.findByStudentIdAndSubjectId(studentId, subject.getId())
+                .orElseGet(StudentProgress::new);
         record.setStudent(student);
-        record.setTopic(topic);
-        int count = record.getCompletedActivities();
-        record.setMasteryPercentage((int) Math.round((record.getMasteryPercentage() * (double) count
-                + (correct ? 100 : 0)) / (count + 1)));
-        record.setCompletedActivities(count + 1);
-        progress.save(record);
+        record.setSubject(subject);
+        record.record(correct ? 100 : 0);
+        studentProgressRepo.save(record);
         return xp;
     }
 
@@ -67,10 +68,10 @@ public class StudentActivityService {
     // The streak number and the "Your week" days both use this one list, so
     // they always agree.
     private Set<LocalDate> activeDates(Long studentId) {
-        var dates = new HashSet<>(practice.activeDates(studentId));
-        dates.addAll(exams.activeDates(studentId));
-        dates.addAll(students.challengeDates(studentId));
-        students.findById(studentId).ifPresent(student -> dates.addAll(student.visitDays()));
+        var dates = new HashSet<>(practiceActivityRepo.activeDates(studentId));
+        dates.addAll(quizAttemptRepo.activeDates(studentId));
+        dates.addAll(studentRepo.challengeDates(studentId));
+        studentRepo.findById(studentId).ifPresent(student -> dates.addAll(student.visitDays()));
         return dates;
     }
 

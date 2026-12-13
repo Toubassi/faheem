@@ -8,17 +8,39 @@
 <head>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/themes.css">
     <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
+    <script src="<c:url value='/js/splash-boot.js'/>"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:choose><c:when test="${currentPage eq 'register'}">Teacher accounts</c:when><c:otherwise>Sign in</c:otherwise></c:choose> | Faheem</title>
     <%-- was layout/head.jspf --%>
     <link rel="icon" type="image/svg+xml" href="<c:url value='/images/faheem-mark.svg'/>">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Poppins:wght@600;700&amp;display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Cairo:wght@700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Poppins:wght@600;700&amp;display=swap">
     <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
     <link rel="stylesheet" href="<c:url value='/css/auth-book.css'/>">
+    <link rel="stylesheet" href="<c:url value='/css/splash.css'/>">
     <script src="<c:url value='/js/auth-book.js'/>" defer></script>
+    <script src="<c:url value='/js/splash.js'/>" defer></script>
 </head>
 <body class="auth-body">
+<%-- The opening book: once per browser session (splash-boot.js, splash.js, splash.css). --%>
+<div class="splash" aria-hidden="true" data-splash>
+    <div class="splash-glow"></div>
+    <div class="splash-book">
+        <div class="splash-back"></div>
+        <div class="splash-block"></div>
+        <div class="splash-page p3"></div>
+        <div class="splash-page p2"></div>
+        <div class="splash-page p1"></div>
+        <div class="splash-cover">
+            <div class="splash-face splash-front">
+                <img src="<c:url value='/images/faheem-mark.svg'/>" alt="">
+                <span class="splash-ar" lang="ar" dir="rtl">&#x641;&#x64E;&#x647;&#x650;&#x64A;&#x645;</span>
+                <span class="splash-en">Faheem</span>
+            </div>
+            <div class="splash-face splash-inside"></div>
+        </div>
+    </div>
+</div>
 <main class="book-scene">
     <div id="auth-book" class="book-spread" data-current-page="<c:out value='${currentPage}'/>">
         <div class="book-leaf leaf-left" aria-hidden="true">

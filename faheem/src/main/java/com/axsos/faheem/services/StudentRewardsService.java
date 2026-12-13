@@ -5,10 +5,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import org.springframework.http.HttpStatus;
@@ -17,18 +15,15 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.axsos.faheem.dto.Badge;
-import com.axsos.faheem.models.Assessment;
 import com.axsos.faheem.models.LearningPathItem;
-import com.axsos.faheem.models.Question;
 import com.axsos.faheem.models.QuestionReport;
 import com.axsos.faheem.models.ShopItem;
 import com.axsos.faheem.models.ShopPurchase;
 import com.axsos.faheem.models.Teacher;
-import com.axsos.faheem.models.Topic;
+import com.axsos.faheem.models.Subject;
 import com.axsos.faheem.models.Tutor;
 import com.axsos.faheem.models.QuizAttempt;
 import com.axsos.faheem.models.Student;
-import com.axsos.faheem.models.StudentAnswer;
 import com.axsos.faheem.repositories.PracticeActivityRepository;
 import com.axsos.faheem.repositories.LearningPathRepository;
 import com.axsos.faheem.repositories.QuestionReportRepository;
@@ -45,26 +40,26 @@ public class StudentRewardsService {
     // The gold pack waits on this step of every learning path.
     public static final int GOLD_PACK_STEP = 3;
 
-    private final QuizAttemptRepository attempts;
-    private final StudentRepository students;
-    private final StudentActivityService activity;
-    private final PracticeActivityRepository practice;
-    private final ShopPurchaseRepository purchases;
-    private final QuestionReportRepository reports;
-    private final LearningPathRepository paths;
+    private final QuizAttemptRepository quizAttemptRepo;
+    private final StudentRepository studentRepo;
+    private final StudentActivityService activityService;
+    private final PracticeActivityRepository practiceActivityRepo;
+    private final ShopPurchaseRepository shopPurchaseRepo;
+    private final QuestionReportRepository questionReportRepo;
+    private final LearningPathRepository learningPathRepo;
     private final Clock clock;
 
-    public StudentRewardsService(QuizAttemptRepository attempts, StudentRepository students,
-            StudentActivityService activity, PracticeActivityRepository practice,
-            ShopPurchaseRepository purchases, QuestionReportRepository reports,
-            LearningPathRepository paths, Clock clock) {
-        this.attempts = attempts;
-        this.students = students;
-        this.activity = activity;
-        this.practice = practice;
-        this.purchases = purchases;
-        this.reports = reports;
-        this.paths = paths;
+    public StudentRewardsService(QuizAttemptRepository quizAttemptRepo, StudentRepository studentRepo,
+            StudentActivityService activityService, PracticeActivityRepository practiceActivityRepo,
+            ShopPurchaseRepository shopPurchaseRepo, QuestionReportRepository questionReportRepo,
+            LearningPathRepository learningPathRepo, Clock clock) {
+        this.quizAttemptRepo = quizAttemptRepo;
+        this.studentRepo = studentRepo;
+        this.activityService = activityService;
+        this.practiceActivityRepo = practiceActivityRepo;
+        this.shopPurchaseRepo = shopPurchaseRepo;
+        this.questionReportRepo = questionReportRepo;
+        this.learningPathRepo = learningPathRepo;
         this.clock = clock;
     }
 
@@ -75,8 +70,8 @@ public class StudentRewardsService {
     // Counts today's visit for the daily streak. Called once per student page.
     @Transactional
     public void markSeen(Long studentId) {
-        students.findById(studentId).ifPresent(student -> {
-            if (student.markSeen(today())) students.save(student);
+        studentRepo.findById(studentId).ifPresent(student -> {
+            if (student.markSeen(today())) studentRepo.save(student);
         });
     }
 
@@ -93,10 +88,10 @@ public class StudentRewardsService {
 
     // Collects the gold pack on step 3 of a learning path, once that step is done.
     @Transactional
-    public boolean claimGoldPack(Long studentId, Long subjectId, Long itemId) {
+    public boolean claimGoldPack(Long studentId, Long pathId, Long itemId) {
         Student student = locked(studentId);
-        LearningPathItem step = paths
-                .findFirstByStudentIdAndSubjectIdAndAnalysisSourceOrderByCreatedAtDescIdDesc(studentId, subjectId, "TEACHER")
+        LearningPathItem step = learningPathRepo.findById(pathId)
+                .filter(path -> path.getStudent().getId().equals(studentId))
                 .flatMap(path -> path.getItems().stream().filter(item -> item.getId().equals(itemId)).findFirst())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Learning path step not found."));
         if (step.getOrderNumber() != GOLD_PACK_STEP || !step.isCompleted() || step.isGoldClaimed()) return false;
@@ -117,7 +112,7 @@ public class StudentRewardsService {
             return "You need " + (item.getCost() - student.getGold()) + " more gold for the " + item.getTitle() + ".";
         }
         student.setGold(student.getGold() - item.getCost());
-        purchases.save(new ShopPurchase(student, item, LocalDateTime.now(clock)));
+        shopPurchaseRepo.save(new ShopPurchase(student, item, LocalDateTime.now(clock)));
         if (item.isSkin()) {
             student.setTutor(item.getTutor().name());
             student.setTutorSkin(item.name());
@@ -127,13 +122,13 @@ public class StudentRewardsService {
 
     @Transactional(readOnly = true)
     public List<ShopPurchase> purchases(Long studentId) {
-        return purchases.findByStudentIdOrderByBoughtAtDesc(studentId);
+        return shopPurchaseRepo.findByStudentIdOrderByBoughtAtDesc(studentId);
     }
 
     @Transactional(readOnly = true)
     public Set<ShopItem> ownedSkins(Long studentId) {
         Set<ShopItem> owned = new HashSet<>();
-        for (ShopPurchase purchase : purchases.findByStudentIdOrderByBoughtAtDesc(studentId)) {
+        for (ShopPurchase purchase : shopPurchaseRepo.findByStudentIdOrderByBoughtAtDesc(studentId)) {
             ShopItem item = purchase.getShopItem();
             if (item != null && item.isSkin()) owned.add(item);
         }
@@ -173,7 +168,7 @@ public class StudentRewardsService {
 
     @Transactional(readOnly = true)
     public TutorLook tutorLook(Long studentId) {
-        Student student = students.findById(studentId)
+        Student student = studentRepo.findById(studentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."));
         Tutor tutor = Tutor.fromCode(student.getTutor());
         ShopItem skin = ShopItem.fromCode(student.getTutorSkin());
@@ -202,16 +197,16 @@ public class StudentRewardsService {
 
     // Sends practice answers the student thinks are wrong to the teacher.
     @Transactional
-    public int report(Long studentId, Topic topic, List<String[]> questions) {
+    public int report(Long studentId, Subject subject, List<String[]> questions) {
         Student student = locked(studentId);
         for (String[] question : questions) {
-            reports.save(new QuestionReport(student, topic, question[0], question[1], question[2], LocalDateTime.now(clock)));
+            questionReportRepo.save(new QuestionReport(student, subject, question[0], question[1], question[2], LocalDateTime.now(clock)));
         }
         return questions.size();
     }
 
     private Student locked(Long studentId) {
-        return students.findLockedById(studentId)
+        return studentRepo.findLockedById(studentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."));
     }
 
@@ -224,11 +219,11 @@ public class StudentRewardsService {
         LocalDateTime end = today.plusDays(1).atStartOfDay();
         List<Quest> quests = new ArrayList<>();
         quests.add(new Quest("⚡", "Answer today's daily challenge", "+10 XP if right",
-                students.challengeDates(studentId).contains(today)));
+                studentRepo.challengeDates(studentId).contains(today)));
         quests.add(new Quest("🎯", "Practise 1 question", "+5 XP per right answer",
-                practice.existsByStudentIdAndCompletedAtBetween(studentId, start, end)));
-        quests.add(new Quest("🏅", "Score 70% or more on an assessment", "Up to 50 XP",
-                attempts.existsByStudentIdAndScoreGreaterThanEqualAndCompletedAtBetween(studentId, 70, start, end)));
+                practiceActivityRepo.existsByStudentIdAndCompletedAtBetween(studentId, start, end)));
+        quests.add(new Quest("🏅", "Score 70% or more on an assessment", "XP when your teacher passes it",
+                quizAttemptRepo.existsByStudentIdAndScoreGreaterThanEqualAndCompletedAtBetween(studentId, 70, start, end)));
         return quests;
     }
 
@@ -237,7 +232,7 @@ public class StudentRewardsService {
     // The reward a teacher of this student offers, or null when none set one.
     @Transactional(readOnly = true)
     public Teacher rewardTeacher(Long studentId) {
-        Student me = students.findById(studentId).orElse(null);
+        Student me = studentRepo.findById(studentId).orElse(null);
         if (me == null) return null;
         for (Teacher teacher : me.getTeachers()) {
             if (teacher.getRewardPeriod() != null && teacher.getRewardName() != null) return teacher;
@@ -251,7 +246,7 @@ public class StudentRewardsService {
     @Transactional(readOnly = true)
     public List<LeaderboardRow> leaderboard(Student me, boolean monthly) {
         LocalDate today = today();
-        List<Student> classmates = new ArrayList<>(students.findClassmates(me.getId()));
+        List<Student> classmates = new ArrayList<>(studentRepo.findClassmates(me.getId()));
         boolean included = false;
         for (Student classmate : classmates) {
             if (classmate.getId().equals(me.getId())) included = true;
@@ -285,9 +280,9 @@ public class StudentRewardsService {
     @Transactional(readOnly = true)
     public List<Badge> badges(Student student) {
         Long id = student.getId();
-        List<QuizAttempt> taken = attempts.findByStudentId(id);
-        int bestStreak = activity.longestStreak(id);
-        int challenges = students.challengeDates(id).size();
+        List<QuizAttempt> taken = quizAttemptRepo.findByStudentId(id);
+        int bestStreak = activityService.longestStreak(id);
+        int challenges = studentRepo.challengeDates(id).size();
         int bestScore = 0;
         for (QuizAttempt attempt : taken) {
             bestScore = Math.max(bestScore, attempt.getScore());
@@ -323,36 +318,4 @@ public class StudentRewardsService {
         return open.subList(0, Math.min(count, open.size()));
     }
 
-    // Best score for each published assessment, keyed by assessment id.
-    // An attempt does not store which assessment it came from, but a sitting
-    // of an assessment uses that assessment's own questions, and a question
-    // belongs to only one assessment. So an attempt whose questions all
-    // belong to one assessment was a sitting of that assessment.
-    // Attempts that match no assessment go in the subject's entry of
-    // otherBestBySubject (the "Start subject assessment" button).
-    @Transactional(readOnly = true)
-    public BestScores bestScores(Long studentId, List<Assessment> tests) {
-        Map<Long, Long> testOfQuestion = new HashMap<>();
-        for (Assessment test : tests) {
-            for (Question question : test.getQuestions()) testOfQuestion.put(question.getId(), test.getId());
-        }
-        Map<Long, Integer> byAssessment = new HashMap<>();
-        Map<Long, Integer> otherBySubject = new HashMap<>();
-        for (QuizAttempt attempt : attempts.findByStudentId(studentId)) {
-            Set<Long> testIds = new HashSet<>();
-            for (StudentAnswer answer : attempt.getAnswers()) {
-                testIds.add(testOfQuestion.get(answer.getQuestion().getId()));
-            }
-            Map<Long, Integer> target = otherBySubject;
-            Long key = attempt.getSubject().getId();
-            if (testIds.size() == 1 && !testIds.contains(null)) {
-                target = byAssessment;
-                key = testIds.iterator().next();
-            }
-            target.merge(key, attempt.getScore(), Math::max);
-        }
-        return new BestScores(byAssessment, otherBySubject);
-    }
-
-    public record BestScores(Map<Long, Integer> byAssessment, Map<Long, Integer> otherBySubject) {}
 }

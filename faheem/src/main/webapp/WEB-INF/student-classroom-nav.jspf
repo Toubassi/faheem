@@ -122,6 +122,7 @@
 </aside>
 <%-- A gold "+25" that floats up when gold was just earned or spent. --%>
 <c:if test="${not empty goldPop}"><span class="gold-pop" aria-hidden="true">&#x1FA99; <c:out value="${goldPop gt 0 ? '+' : ''}"/><c:out value="${goldPop}"/></span></c:if>
+<%@ include file="page-feedback.jspf" %>
 <script src="<c:url value='/js/nav-menu.js'/>" defer></script>
 <%-- Confetti and a "Level up!" card when the top bar shows a new level. --%>
 <script src="<c:url value='/js/level-up.js'/>" defer></script>

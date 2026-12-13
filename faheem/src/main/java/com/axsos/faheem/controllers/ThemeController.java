@@ -1,51 +1,42 @@
 package com.axsos.faheem.controllers;
 
-import org.springframework.http.HttpStatus;
+import java.security.Principal;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.server.ResponseStatusException;
 
-import com.axsos.faheem.models.Theme;
-import com.axsos.faheem.repositories.StudentRepository;
-import com.axsos.faheem.repositories.TeacherRepository;
-import com.axsos.faheem.services.StudentPrincipal;
+import com.axsos.faheem.config.StudentPrincipal;
+import com.axsos.faheem.services.StudentService;
+import com.axsos.faheem.services.TeacherService;
 
 /**
- * The dark/light switch in the top bar, for students and teachers. It
- * replaced the old Theme page. The choice is saved on the account, so it
- * follows the user to any device, and the page they were on reloads.
+ * The dark/light switch in the sidebar, for students and teachers. The
+ * choice is saved on the account and the page they were on reloads.
  */
 @Controller
 public class ThemeController {
 
-	private final StudentRepository students;
-	private final TeacherRepository teachers;
+	private final StudentService studentService;
+	private final TeacherService teacherService;
 
-	public ThemeController(StudentRepository students, TeacherRepository teachers) {
-		this.students = students;
-		this.teachers = teachers;
+	public ThemeController(StudentService studentService, TeacherService teacherService) {
+		this.studentService = studentService;
+		this.teacherService = teacherService;
 	}
 
 	@PostMapping("/student/theme")
-	@Transactional
 	public String studentTheme(@RequestParam String theme, @RequestParam(defaultValue = "") String back,
 			Authentication authentication) {
-		students.findById(StudentPrincipal.idOf(authentication))
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."))
-				.setTheme(Theme.fromId(theme).getId());
+		studentService.setTheme(StudentPrincipal.idOf(authentication), theme);
 		return "redirect:" + safeBack(back, "/student/");
 	}
 
 	@PostMapping("/teacher/theme")
-	@Transactional
 	public String teacherTheme(@RequestParam String theme, @RequestParam(defaultValue = "") String back,
-			Authentication authentication) {
-		teachers.findByEmail(authentication.getName())
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher account not found."))
-				.setTheme(Theme.fromId(theme).getId());
+			Principal principal) {
+		teacherService.setTheme(teacherService.currentId(principal), theme);
 		return "redirect:" + safeBack(back, "/teacher/");
 	}
 

@@ -1,0 +1,39 @@
+<%-- Included by the student, teacher and admin menus, so it is on every
+     signed-in page:
+     1. the message pop-up for "status" (fades away by itself) and "error"
+        (stays until closed), both sent by the controllers as flash values;
+     2. the one delete confirm box. Any submit button with
+        data-confirm="..." opens it (confirm-delete.js). --%>
+<c:if test="${not empty status or not empty error}">
+    <div class="toast-stack" aria-live="polite">
+        <c:if test="${not empty status}">
+            <div class="toast" role="status" data-fade data-toast>
+                <span aria-hidden="true">&#x2714;&#xFE0F;</span>
+                <p><c:out value="${status}"/></p>
+                <button type="button" data-toast-close aria-label="Close message">&#x2715;</button>
+            </div>
+        </c:if>
+        <c:if test="${not empty error}">
+            <div class="toast toast-error" role="alert" data-toast>
+                <span aria-hidden="true">&#x26A0;&#xFE0F;</span>
+                <p><c:out value="${error}"/></p>
+                <button type="button" data-toast-close aria-label="Close message">&#x2715;</button>
+            </div>
+        </c:if>
+    </div>
+</c:if>
+<dialog class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message" data-confirm-dialog>
+    <form method="dialog" class="grid gap-4 p-6">
+        <div class="flex items-start gap-4">
+            <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-warn-tint text-3xl" aria-hidden="true">&#x1F5D1;&#xFE0F;</span>
+            <div class="min-w-0">
+                <h2 id="confirm-title" class="font-fun text-2xl font-extrabold leading-tight text-ink" data-confirm-title>Are you sure?</h2>
+                <p id="confirm-message" class="mt-1 text-[16px] text-muted" data-confirm-message></p>
+            </div>
+        </div>
+        <div class="flex flex-wrap justify-end gap-3">
+            <button class="inline-flex min-h-[2.75rem] cursor-pointer items-center rounded-full border-2 border-line bg-card px-5 font-fun text-lg font-bold text-ink shadow-[0_4px_0_var(--line)] hover:bg-canvas active:translate-y-[3px] active:shadow-none" value="cancel" autofocus>Cancel</button>
+            <button class="inline-flex min-h-[2.75rem] cursor-pointer items-center rounded-full border-2 border-transparent bg-[var(--danger-text)] px-5 font-fun text-lg font-bold text-white shadow-[0_4px_0_var(--danger-hover)] hover:opacity-95 active:translate-y-[3px] active:shadow-none" value="confirm" data-confirm-yes>Delete</button>
+        </div>
+    </form>
+</dialog>
