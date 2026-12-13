@@ -35,7 +35,7 @@
     <title>Assessment results - Faheem</title>
     <%@ include file="student-head.jspf" %>
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink lg:pl-64">
+<body class="min-h-screen bg-canvas font-sans text-ink lg:pl-[var(--sidebar-w)]">
 
 	<c:set var="studentSection" value="assessments"/>
 <%@ include file="student-classroom-nav.jspf" %>
@@ -203,9 +203,11 @@
 		<%-- ---------- answer review ---------- --%>
 		<section class="mt-4 rounded-xl border border-line bg-card p-6">
 			<%-- OUTSIDE BASICS: <details>, note 4 at the top --%>
-			<details>
-				<summary class="cursor-pointer font-display text-base font-semibold">
-					Review my answers
+			<%-- The summary is styled as a button; the arrow turns when it opens (group-open:). --%>
+			<details class="group">
+				<summary class="flex min-h-[3rem] cursor-pointer list-none items-center justify-between gap-3 rounded-2xl border-2 border-brand bg-brand-tint px-5 font-fun text-lg font-bold text-brand shadow-[0_4px_0_var(--brand)] transition hover:bg-card active:translate-y-1 active:shadow-none group-open:mb-2 [&::-webkit-details-marker]:hidden">
+					<span><span aria-hidden="true">&#x1F50D;</span> Review my answers</span>
+					<span class="grid h-8 w-8 place-items-center rounded-full bg-brand text-white transition-transform group-open:rotate-180" aria-hidden="true">&#x25BE;</span>
 				</summary>
 
 				<c:forEach var="answer" items="${answers}" varStatus="loop">

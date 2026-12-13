@@ -6,6 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="<c:url value='/images/faheem-mark.svg'/>">
 <link rel="stylesheet" href="<c:url value='/css/themes.css'/>">
 <script src="<c:url value='/js/theme-boot.js'/>"></script>
+<script src="<c:url value='/js/sidebar-boot.js'/>"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Cairo:wght@700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Poppins:wght@600;700&amp;display=swap">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="<c:url value='/js/faheem-theme.js'/>"></script>
