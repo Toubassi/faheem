@@ -31,10 +31,10 @@
 .xp-progress { max-width: 26.25rem; margin-top: 1rem; }
 .metric-row { display: flex; justify-content: space-between; align-items: baseline; gap: .7rem; margin-bottom: .37rem; font-size: .82rem; font-weight: 600; }
 .metric-row span { flex: none; color: var(--muted); font: 500 .75rem/1.5 var(--mono); }
-.student-workspace progress { display: block; width: 100%; height: .5rem; border: 0; border-radius: 1rem; appearance: none; background: var(--line); accent-color: var(--progress-fill, var(--brand)); }
-.student-workspace progress::-webkit-progress-bar { border-radius: 1rem; background: var(--line); }
-.student-workspace progress::-webkit-progress-value { border-radius: 1rem; background: var(--progress-fill, var(--brand)); }
-.student-workspace progress::-moz-progress-bar { border-radius: 1rem; background: var(--progress-fill, var(--brand)); }
+progress { display: block; width: 100%; height: .625rem; border: 0; border-radius: 1rem; appearance: none; background: var(--line); accent-color: var(--progress-fill, var(--brand)); }
+progress::-webkit-progress-bar { border-radius: 1rem; background: var(--line); }
+progress::-webkit-progress-value { border-radius: 1rem; background: var(--progress-fill, var(--brand)); }
+progress::-moz-progress-bar { border-radius: 1rem; background: var(--progress-fill, var(--brand)); }
 .mastery-summary { display: flex; align-items: center; gap: .9rem; }
 .mastery-ring { display: grid; flex: 0 0 auto; place-items: center; width: 7.25rem; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--brand) var(--mastery), var(--line) 0); }
 .mastery-ring > div { display: grid; place-content: center; justify-items: center; width: 76%; aspect-ratio: 1; border-radius: 50%; background: var(--paper); }
@@ -45,7 +45,7 @@
 .continue-panel .eyebrow { margin-bottom: .45rem; }
 .continue-panel h3 { font: 600 1.25rem/1.35 var(--display); overflow-wrap: anywhere; }
 .focus-heading { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
-.continue-panel .button { margin-top: .85rem; }
+.continue-panel .actions { margin-top: .85rem; }
 .student-progress-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 1.25rem; }
 .card-placeholder { margin-top: .75rem; color: var(--muted); font-size: .85rem; }
 #daily-challenge [hidden] { display: none; }
@@ -82,8 +82,14 @@
 @media (max-width: 960px) {
     .dashboard-header .site-bar { grid-template-columns: minmax(0, 1fr) minmax(9rem, 44%); padding-block: .4rem; }
     .dashboard-nav-left { display: grid; gap: .25rem; }
-    .dashboard-nav-right .button { min-height: 2.25rem; padding-inline: .55rem; }
     .student-nav a { min-height: 2.6rem; }
     .student-workspace [id] { scroll-margin-top: 7rem; }
     .student-progress-grid { grid-template-columns: 1fr; }
 }
+
+/* Student pages with a page title (Assessments, AI Tutor, My Progress)
+   share the dashboard's container; its grid gap already spaces the
+   title from what follows. */
+.student-workspace > .workspace-title { margin-bottom: 0; }
+/* Teacher's View progress page: links back to the student's other pages. */
+.preview-links { margin-top: 1rem; }

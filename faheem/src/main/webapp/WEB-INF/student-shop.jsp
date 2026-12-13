@@ -1,0 +1,74 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<!DOCTYPE html>
+<html lang="en" data-theme="${currentTheme}">
+<head>
+    <title>Gold shop | Faheem</title>
+    <%@ include file="student-head.jspf" %>
+</head>
+<body class="min-h-screen bg-canvas font-sans text-ink lg:pl-64">
+<c:set var="studentSection" value="shop"/>
+<%@ include file="student-classroom-nav.jspf" %>
+<c:set var="card" value="rounded-3xl border-2 border-line bg-card p-5 shadow-[0_6px_0_var(--line)] sm:p-6"/>
+<main class="mx-auto grid w-[min(100%-1.5rem,72rem)] gap-6 py-7">
+    <header class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="font-fun text-[2rem] font-extrabold leading-tight">Gold shop</h1>
+            <p class="text-[17px] text-muted">Earn gold from quest chests and the gold pack on page 3 of your path. Gold never runs out or disappears.</p>
+        </div>
+        <span class="inline-flex items-center gap-2 rounded-full bg-xp-tint px-5 py-2 font-fun text-2xl font-extrabold text-xp-text ring-2 ring-inset ring-xp"><span aria-hidden="true">&#x1FA99;</span> <c:out value="${navGold}"/> <span class="text-base">gold</span></span>
+    </header>
+    <c:if test="${not empty status}"><p class="rounded-2xl border-2 border-good-border bg-good-tint px-4 py-3 font-semibold text-good-text" role="status"><c:out value="${status}"/></p></c:if>
+    <c:if test="${not empty error}"><p class="rounded-2xl border-2 border-warn-border bg-warn-tint px-4 py-3 font-semibold text-warn-text" role="alert"><c:out value="${error}"/></p></c:if>
+
+    <c:forEach var="group" items="${['class', 'skin']}">
+        <section aria-labelledby="shop-${group}">
+            <h2 id="shop-${group}" class="font-fun text-2xl font-bold"><c:out value="${group eq 'skin' ? 'AI tutor skins' : 'Ask your teacher'}"/></h2>
+            <p class="text-muted"><c:out value="${group eq 'skin' ? 'Dress up your AI tutor. Switch skins any time on the AI Tutor page.' : 'Your teacher sees what you bought and hands it out in class.'}"/></p>
+            <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <c:forEach var="item" items="${items}">
+                    <c:if test="${item.skin eq (group eq 'skin')}">
+                        <c:set var="isOwned" value="${item.skin and owned.contains(item)}"/>
+                        <li class="${card} flex flex-col">
+                            <span class="grid h-20 w-20 place-items-center rounded-3xl bg-brand-tint text-5xl" aria-hidden="true"><c:out value="${item.emoji}"/></span>
+                            <h3 class="mt-3 font-fun text-xl font-bold"><c:out value="${item.title}"/></h3>
+                            <p class="flex-1 text-muted"><c:out value="${item.description}"/></p>
+                            <form class="mt-4" method="post" action="<c:url value='/student/shop'/>">
+                                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                                <input type="hidden" name="item" value="${item.code}">
+                                <c:choose>
+                                    <c:when test="${isOwned}"><span class="inline-flex min-h-[3rem] items-center gap-2 rounded-full bg-good-tint px-5 font-fun text-lg font-bold text-good-text">&#x2714; You own this</span></c:when>
+                                    <c:otherwise>
+                                        <button class="inline-flex min-h-[3rem] cursor-pointer items-center gap-2 rounded-full px-6 font-fun text-lg font-bold transition active:translate-y-1 active:shadow-none ${navGold ge item.cost ? 'bg-xp text-[#3b2300] shadow-[0_4px_0_var(--amber-text)] hover:brightness-105' : 'cursor-not-allowed bg-canvas text-faint'}" type="submit"${navGold ge item.cost ? '' : ' disabled'}>
+                                            <span aria-hidden="true">&#x1FA99;</span> <c:out value="${item.cost}"/> <span class="sr-only">gold</span> &middot; Buy
+                                        </button>
+                                        <c:if test="${navGold lt item.cost}"><p class="mt-1 text-sm font-semibold text-faint"><c:out value="${item.cost - navGold}"/> more gold to go</p></c:if>
+                                    </c:otherwise>
+                                </c:choose>
+                            </form>
+                        </li>
+                    </c:if>
+                </c:forEach>
+            </ul>
+        </section>
+    </c:forEach>
+
+    <c:if test="${not empty purchases}">
+        <section class="${card}" aria-labelledby="bought-title">
+            <h2 id="bought-title" class="font-fun text-2xl font-bold">What you bought</h2>
+            <ul class="mt-3 grid gap-2">
+                <c:forEach var="purchase" items="${purchases}">
+                    <c:if test="${not empty purchase.shopItem}">
+                        <li class="flex items-center gap-3 rounded-2xl bg-canvas px-4 py-2.5">
+                            <span class="text-2xl" aria-hidden="true"><c:out value="${purchase.shopItem.emoji}"/></span>
+                            <span class="flex-1 font-semibold"><c:out value="${purchase.shopItem.title}"/></span>
+                            <span class="rounded-full px-3 py-1 text-sm font-bold ${purchase.done ? 'bg-good-tint text-good-text' : 'bg-xp-tint text-xp-text'}"><c:out value="${purchase.done ? (purchase.shopItem.skin ? 'Yours' : 'Handed out') : 'Waiting for teacher'}"/></span>
+                        </li>
+                    </c:if>
+                </c:forEach>
+            </ul>
+        </section>
+    </c:if>
+</main>
+</body>
+</html>

@@ -21,19 +21,10 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="${currentTheme}">
 <head>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/themes.css">
-    <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title><c:out value="${subject.name}"/> - Faheem</title>
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap">
-	<script src="https://cdn.tailwindcss.com"></script>
-	<script src="/js/faheem-theme.js"></script>
-    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
-    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
-	<link rel="stylesheet" href="<c:url value='/css/classroom.css'/>">
+    <title><c:out value="${subject.name}"/> - Faheem</title>
+    <%@ include file="student-head.jspf" %>
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink">
+<body class="min-h-screen bg-canvas font-sans text-ink lg:pl-64">
 
 	<c:set var="studentSection" value="subjects"/>
 <%@ include file="student-classroom-nav.jspf" %>
@@ -41,7 +32,7 @@
 
 	<main class="mx-auto max-w-6xl px-6 py-9">
 
-		<a href="/student/subjects" class="text-[13px] font-semibold text-brand hover:text-brand-hover">&#8249; My subjects</a>
+		<a href="<c:url value='/student/subjects'/>" class="inline-flex min-h-[2.75rem] items-center gap-1 rounded-full px-3 font-semibold text-brand no-underline hover:bg-brand-tint hover:text-brand-hover"><span aria-hidden="true">&larr;</span> My subjects</a>
 
 		<%-- band the overall number the same way the cards do --%>
 		<c:choose>
@@ -72,14 +63,14 @@
 						</svg>
 						<div class="absolute inset-0 flex flex-col items-center justify-center">
 							<span class="font-display text-[28px] font-semibold leading-none">${overallMastery}%</span>
-							<span class="mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-faint">mastery</span>
+							<span class="mt-0.5 text-[14px] font-semibold uppercase tracking-wide text-faint">mastery</span>
 						</div>
 					</div>
 
 					<div>
 						<h1 class="font-display text-[26px] font-semibold"><c:out value="${subject.name}"/></h1>
-						<p class="mt-1 max-w-md text-[13.5px] text-muted"><c:out value="${subject.description}"/></p>
-						<p class="mt-2.5 text-[13px] font-semibold ${overallText}">
+						<p class="mt-1 max-w-md text-[16px] text-muted"><c:out value="${subject.description}"/></p>
+						<p class="mt-2.5 text-[15px] font-semibold ${overallText}">
 							${overallBand}
 							<c:if test="${not empty weakTopics}">
 								<span class="font-normal text-muted">&middot; ${weakCount} topics need work</span>
@@ -89,13 +80,9 @@
 				</div>
 
 				<div class="flex shrink-0 flex-col gap-2.5 sm:w-52">
-					<a href="/student/quiz/diagnostic/${subject.id}"
-					   class="block rounded-lg bg-brand px-4 py-3 text-center text-[13.5px] font-semibold text-white hover:bg-brand-hover">
-						Take diagnostic quiz
-					</a>
 					<a href="<c:url value='/student/practice/subject/${subject.id}'/>"
-					   class="block rounded-lg border border-brand px-4 py-3 text-center text-[13.5px] font-semibold text-brand hover:bg-brand-tint">
-						Practice
+					   class="inline-flex min-h-[3rem] items-center justify-center gap-2 rounded-full bg-brand px-6 font-fun text-lg font-bold text-white no-underline shadow-[0_4px_0_var(--brand-hover)] transition hover:bg-brand-hover hover:text-white active:translate-y-1 active:shadow-none">
+						Practice <span aria-hidden="true">&rarr;</span>
 					</a>
 				</div>
 			</div>
@@ -104,14 +91,14 @@
 		<%-- the weak topics called out, so where to go next is obvious --%>
 		<c:if test="${not empty weakTopics}">
 			<div class="mt-4 rounded-xl border border-warn-border bg-warn-tint p-5">
-				<div class="font-display text-[15px] font-semibold text-warn-text">Start with these</div>
-				<p class="mt-1 text-[13px] text-warn-text">
+				<div class="font-display text-[16px] font-semibold text-warn-text">Start with these</div>
+				<p class="mt-1 text-[15px] text-warn-text">
 					Below ${weakBelow}% mastery. Clearing one of these moves the whole subject the most.
 				</p>
 				<div class="mt-3 flex flex-wrap gap-2">
 					<c:forEach var="weak" items="${weakTopics}">
 						<a href="<c:url value='/student/practice/topic/${weak.id}'/>"
-						   class="rounded-full border border-warn-border bg-card px-3 py-1.5 text-[12.5px] font-semibold text-warn-text hover:border-warn">
+						   class="rounded-full border border-warn-border bg-card px-3 py-1.5 text-[14px] font-semibold text-warn-text hover:border-warn">
 							<c:out value="${weak.name}"/> &middot; ${masteryByTopic[weak.id] == null ? 0 : masteryByTopic[weak.id]}%
 						</a>
 					</c:forEach>
@@ -121,11 +108,11 @@
 
 		<div class="mt-4 rounded-xl border border-line bg-card p-5">
 			<h2 class="font-display text-base font-semibold">Topics in this subject</h2>
-			<p class="mt-1.5 text-[13px] text-muted">Your mastery on each one. Practice any topic on its own.</p>
+			<p class="mt-1.5 text-[15px] text-muted">Your mastery on each one. Practice any topic on its own.</p>
 
 			<c:choose>
 				<c:when test="${empty topics}">
-					<p class="mt-5 rounded-lg border border-line bg-canvas px-4 py-6 text-center text-[13.5px] text-muted">
+					<p class="mt-5 rounded-lg border border-line bg-canvas px-4 py-6 text-center text-[16px] text-muted">
 						Your teacher has not added topics to this subject yet.
 					</p>
 				</c:when>
@@ -153,18 +140,18 @@
 
 								<div class="min-w-0 flex-1">
 									<div class="flex items-center gap-2.5">
-									<span class="text-[14.5px] font-semibold"><c:out value="${topic.name}"/></span>
+									<span class="text-[16px] font-semibold"><c:out value="${topic.name}"/></span>
 
 									</div>
 									<c:if test="${not empty topic.description}">
-									<p class="mt-1 text-[12.5px] text-muted"><c:out value="${topic.description}"/></p>
+									<p class="mt-1 text-[14px] text-muted"><c:out value="${topic.description}"/></p>
 									</c:if>
 								</div>
 
 								<div class="sm:w-48">
 									<div class="flex items-baseline justify-between">
-										<span class="text-[12px] text-faint">${tBand}</span>
-										<span class="text-[13px] font-semibold ${tText}">${tm}%</span>
+										<span class="text-[14px] text-faint">${tBand}</span>
+										<span class="text-[15px] font-semibold ${tText}">${tm}%</span>
 									</div>
 									<div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-canvas">
 										<div class="h-full rounded-full ${tFill}" style="width: ${tm}%"></div>
@@ -172,7 +159,7 @@
 								</div>
 
 								<a href="<c:url value='/student/practice/topic/${topic.id}'/>"
-								   class="shrink-0 rounded-lg border border-line px-4 py-2 text-center text-[13px] font-semibold text-brand hover:border-brand hover:bg-brand-tint">
+								   class="shrink-0 rounded-lg border border-line px-4 py-2 text-center text-[15px] font-semibold text-brand hover:border-brand hover:bg-brand-tint">
 									Practice
 								</a>
 							</div>

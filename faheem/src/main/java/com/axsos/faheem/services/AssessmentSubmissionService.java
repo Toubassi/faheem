@@ -17,6 +17,9 @@ import com.axsos.faheem.repositories.*;
 
 @Service
 public class AssessmentSubmissionService {
+    // Shown on the student Assessments page as the XP a sitting can earn.
+    public static final int XP_PER_CORRECT = 5;
+
     private final QuestionRepository questions;
     private final QuizAttemptRepository attempts;
     private final StudentRepository students;
@@ -82,14 +85,14 @@ public class AssessmentSubmissionService {
         }
 
         int correct = (int) answers.stream().filter(StudentAnswer::isCorrect).count();
-        int xp = correct * 5;
+        int xp = correct * XP_PER_CORRECT;
         attempt.setScore((int) Math.round(correct * 100.0 / answers.size()));
         attempt.setTotalQuestions(answers.size());
         attempt.setCorrectAnswers(correct);
         attempt.setXpEarned(xp);
         attempt.setCompletedAt(LocalDateTime.now(clock));
         attempt.setAnswers(answers);
-        student.setTotalXp(student.getTotalXp() + xp);
+        student.addXp(xp, java.time.LocalDate.now(clock));
 
         Map<Topic, List<StudentAnswer>> byTopic = answers.stream()
                 .collect(Collectors.groupingBy(answer -> answer.getQuestion().getTopic()));

@@ -3,19 +3,10 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="${currentTheme}">
 <head>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/themes.css">
-    <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Manage students | Faheem</title>
-    <%-- was layout/head.jspf --%>
-    <link rel="icon" type="image/svg+xml" href="<c:url value='/images/faheem-mark.svg'/>">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Poppins:wght@600;700&amp;display=swap">
-    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
-    <link rel="stylesheet" href="<c:url value='/css/classroom.css'/>">
-    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
+    <%@ include file="teacher-head.jspf" %>
 </head>
-<body>
+<body class="min-h-screen bg-canvas font-sans text-ink">
 <c:set var="teacherSection" value="students"/>
 <%@ include file="teacher-classroom-nav.jspf" %>
 <main class="workspace">
@@ -69,9 +60,9 @@
                     <label for="password">Temporary password</label>
                     <input id="password" name="password" type="password" required minlength="8" maxlength="100" autocomplete="new-password">
                 </div>
-                <button type="submit" class="button">
-                    Create student account
-                </button>
+                <div class="actions">
+                    <button type="submit" class="button">Create student account</button>
+                </div>
             </form>
         </section>
 
@@ -92,7 +83,7 @@
                 </c:when>
                 <c:otherwise>
                     <div class="table-wrap">
-                        <table class="student-table">
+                        <table class="student-table roster-table">
                             <thead>
                             <tr>
                                 <th scope="col">Student</th>
@@ -104,13 +95,14 @@
                             <c:forEach var="student" items="${myStudents}">
                                 <tr>
                                     <td><c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/></td>
-                                    <td><c:out value="${student.username}"/></td>
+                                    <%-- The username opens the student's profile. --%>
+                                    <td class="username"><a class="user-link" href="<c:url value='/teacher/students/${student.id}'/>"><c:out value="${student.username}"/></a></td>
                                     <td>
-                                        <div class="form-actions roster-actions">
+                                        <div class="actions">
                                             <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}'/>"
-                                               aria-label="View details for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">View details</a>
+                                               aria-label="View details for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Details</a>
                                             <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/dashboard'/>"
-                                               aria-label="View progress for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">View progress</a>
+                                               aria-label="View progress for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Progress</a>
                                             <%@ include file="teacher-roster-actions.jspf" %>
                                         </div>
                                     </td>
@@ -152,14 +144,16 @@
                             <c:forEach var="student" items="${otherStudents}">
                                 <tr>
                                     <td><c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/></td>
-                                    <td><c:out value="${student.username}"/></td>
+                                    <td class="username"><c:out value="${student.username}"/></td>
                                     <td>
                                         <%-- POST, not a link: this changes data, and Spring Security
                                              only accepts a POST carrying the CSRF token. --%>
-                                        <form method="post" action="<c:url value='/teacher/students/${student.id}/roster'/>">
-                                            <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
-                                            <button type="submit" class="button button-outline">Add to my students</button>
-                                        </form>
+                                        <div class="actions">
+                                            <form method="post" action="<c:url value='/teacher/students/${student.id}/roster'/>">
+                                                <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
+                                                <button type="submit" class="button button-outline">Add to my students</button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             </c:forEach>

@@ -23,19 +23,10 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="${currentTheme}">
 <head>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/themes.css">
-    <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>My subjects - Faheem</title>
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap">
-	<script src="https://cdn.tailwindcss.com"></script>
-	<script src="/js/faheem-theme.js"></script>
-    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
-    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
-	<link rel="stylesheet" href="<c:url value='/css/classroom.css'/>">
+    <title>My subjects - Faheem</title>
+    <%@ include file="student-head.jspf" %>
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink">
+<body class="min-h-screen bg-canvas font-sans text-ink lg:pl-64">
 
 	<c:set var="studentSection" value="subjects"/>
 <%@ include file="student-classroom-nav.jspf" %>
@@ -43,14 +34,14 @@
 
 	<main class="mx-auto max-w-6xl px-6 py-9">
 
-		<h1 class="font-display text-[26px] font-semibold">My subjects</h1>
+		<h1 class="font-fun text-[2rem] font-extrabold leading-tight">My subjects</h1>
 		<p class="mt-1.5 text-sm text-muted">Open a subject to see your topics and where you stand.</p>
 
 		<c:choose>
 			<c:when test="${empty subjects}">
 				<div class="mt-7 rounded-xl border border-line bg-card p-10 text-center">
 					<div class="font-display text-lg font-semibold">No subjects yet</div>
-					<p class="mx-auto mt-2 max-w-sm text-[13.5px] text-muted">
+					<p class="mx-auto mt-2 max-w-sm text-[16px] text-muted">
 						Your teacher assigns subjects to you. Once they do, they appear here.
 					</p>
 				</div>
@@ -85,10 +76,12 @@
 							</c:otherwise>
 						</c:choose>
 
-						<div class="flex flex-col rounded-xl border border-line bg-card p-5">
+						<div class="flex flex-col rounded-3xl border-2 border-line bg-card p-5 shadow-[0_6px_0_var(--line)]">
 
 							<div class="flex items-start justify-between">
-								<div class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-pale text-xl">
+								<%-- The same gold ring as the profile circle: it fills up with mastery. --%>
+								<div class="xp-ring grid h-16 w-16 shrink-0 place-items-center rounded-full" style="--xp: ${empty mastery ? 0 : mastery}" title="${empty mastery ? 0 : mastery}% mastery">
+								<div class="flex h-[3.25rem] w-[3.25rem] items-center justify-center rounded-full bg-card text-2xl">
 									<c:choose>
 										<c:when test="${not empty subject.icon}">${subject.icon}</c:when>
 										<c:otherwise>
@@ -100,30 +93,31 @@
 										</c:otherwise>
 									</c:choose>
 								</div>
+								</div>
 								<c:if test="${weakNum > 0}">
-									<span class="rounded-full bg-warn-tint px-2.5 py-1 text-[11.5px] font-semibold text-warn-text">
+									<span class="rounded-full bg-warn-tint px-2.5 py-1 text-[14px] font-semibold text-warn-text">
 										${weakNum} weak
 									</span>
 								</c:if>
 							</div>
 
 							<h2 class="mt-3.5 font-display text-lg font-semibold"><c:out value="${subject.name}"/></h2>
-							<p class="mt-1 line-clamp-2 text-[13px] text-muted"><c:out value="${subject.description}"/></p>
+							<p class="mt-1 line-clamp-2 text-[15px] text-muted"><c:out value="${subject.description}"/></p>
 
 							<div class="mt-4">
 								<div class="flex items-baseline justify-between">
-									<span class="text-[12px] font-semibold uppercase tracking-wide text-faint">Mastery</span>
-									<span class="text-[13px] font-semibold ${barText}">${mastery}%</span>
+									<span class="text-[14px] font-semibold uppercase tracking-wide text-faint">Mastery</span>
+									<span class="text-[15px] font-semibold ${barText}">${mastery}%</span>
 								</div>
 								<div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-canvas">
 									<div class="h-full rounded-full ${barFill}" style="width: ${mastery}%"></div>
 								</div>
-								<p class="mt-1.5 text-[12px] text-faint">${bandLabel} &middot; ${topicNum} topics</p>
+								<p class="mt-1.5 text-[14px] text-faint">${bandLabel} &middot; ${topicNum} topics</p>
 							</div>
 
-							<a href="/student/subjects/${subject.id}"
-							   class="mt-5 block rounded-lg bg-brand px-4 py-2.5 text-center text-[13.5px] font-semibold text-white hover:bg-brand-hover">
-								Explore
+							<a href="<c:url value='/student/subjects/${subject.id}'/>"
+							   class="mt-5 inline-flex min-h-[3rem] items-center justify-center gap-2 rounded-full bg-brand px-6 font-fun text-lg font-bold text-white no-underline shadow-[0_4px_0_var(--brand-hover)] transition hover:bg-brand-hover hover:text-white active:translate-y-1 active:shadow-none">
+								Explore <span aria-hidden="true">&rarr;</span>
 							</a>
 						</div>
 					</c:forEach>

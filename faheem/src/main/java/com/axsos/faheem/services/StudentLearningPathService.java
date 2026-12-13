@@ -127,6 +127,29 @@ public class StudentLearningPathService {
 		return paths.findFirstByStudentIdAndSubjectIdAndAnalysisSourceOrderByCreatedAtDescIdDesc(studentId, subjectId, TEACHER);
 	}
 
+	// The dashboard's "Up next" card: the first step not yet completed, in
+	// the first subject (A to Z) whose learning path still has one.
+	// Returns null when every path is finished or no path is assigned.
+	@Transactional(readOnly = true)
+	public UpNext upNext(Long studentId) {
+		Overview overview = overview(studentId, null);
+		for (Subject subject : overview.subjects()) {
+			LearningPath path = assignedPath(studentId, subject.getId()).orElse(null);
+			if (path == null) continue;
+			List<LearningPathItem> steps = path.getItems();
+			for (int index = 0; index < steps.size(); index++) {
+				LearningPathItem step = steps.get(index);
+				if (!step.isCompleted()) {
+					return new UpNext(subject.getId(), subject.getName(), step.getTopic().getName(),
+							index + 1, steps.size());
+				}
+			}
+		}
+		return null;
+	}
+
+	public record UpNext(Long subjectId, String subjectName, String topicName, int stepNumber, int stepCount) {}
+
 	public record Overview(Student student, List<Subject> subjects, Subject subject, LearningPath path) {}
 
 	public record Assignment(Student student, List<Subject> subjects, Subject subject,

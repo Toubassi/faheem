@@ -3,22 +3,16 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="${currentTheme}">
 <head>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/themes.css">
-    <script src="${pageContext.request.contextPath}/js/theme-boot.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Teacher dashboard | Faheem</title>
-    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
-    <link rel="stylesheet" href="<c:url value='/css/classroom.css'/>">
-    <link rel="stylesheet" href="<c:url value='/css/student-dashboard.css'/>">
+    <%@ include file="teacher-head.jspf" %>
 </head>
-<body>
+<body class="min-h-screen bg-canvas font-sans text-ink">
 <c:set var="teacherSection" value="dashboard"/>
 <%@ include file="teacher-classroom-nav.jspf" %>
 <main class="workspace teacher-dashboard">
     <header class="teacher-dashboard-heading">
         <h1>Welcome<c:if test="${not empty teacherDisplayName}">, <c:out value="${teacherDisplayName}"/></c:if>.</h1>
-        <div class="form-actions">
+        <div class="actions">
             <a class="button" href="<c:url value='/teacher/assessments'/>">Create assessment</a>
             <a class="button button-outline" href="<c:url value='/teacher/students'/>#add-student">Add student</a>
             <a class="button button-outline" href="<c:url value='/teacher/subjects'/>#create-subject">Add subject</a>
@@ -39,12 +33,91 @@
                         <p class="panel-note"><c:out value="${topStudent.activityCount}"/> completed practice and assessment activities</p>
                     </div>
                     <span class="xp-badge"><c:out value="${topStudent.totalXp}"/> XP</span>
-                    <a class="button button-outline" href="<c:url value='/teacher/students/${topStudent.id}/dashboard'/>" aria-label="View progress for top student">View progress</a>
+                    <div class="actions">
+                        <a class="button button-outline" href="<c:url value='/teacher/students/${topStudent.id}/dashboard'/>" aria-label="View progress for top student">View progress</a>
+                    </div>
                 </div>
                 <p class="panel-note">Ranked by total XP, then completed activities.</p>
             </c:otherwise>
         </c:choose>
     </section>
+
+    <%@ include file="classroom-messages.jspf" %>
+    <div class="grid gap-4 lg:grid-cols-3">
+        <%-- The reward for the top of the students' Leaderboards. --%>
+        <section class="panel scroll-mt-24" id="rewards" aria-labelledby="rewards-heading">
+            <h2 id="rewards-heading">Leaderboard reward</h2>
+            <p class="panel-note mt-1">Motivate your class: the student with the most XP this week or month wins it.</p>
+            <c:if test="${not empty teacher.rewardName}">
+                <p class="mt-3 flex items-center gap-3 rounded-lg bg-brand-tint px-3 py-2 font-semibold text-brand"><span class="text-2xl" aria-hidden="true"><c:out value="${teacher.rewardEmoji}"/></span> <c:out value="${teacher.rewardName}"/> &middot; <c:out value="${teacher.rewardPeriod eq 'MONTHLY' ? 'monthly' : 'weekly'}"/></p>
+            </c:if>
+            <c:if test="${not empty rewardError}"><p class="notice notice-error" role="alert"><c:out value="${rewardError}"/></p></c:if>
+            <form class="mt-3 grid gap-3" method="post" action="<c:url value='/teacher/rewards'/>">
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="field"><label for="reward-period">How often</label>
+                        <select id="reward-period" name="period">
+                            <option value="WEEKLY">Weekly</option>
+                            <option value="MONTHLY" ${teacher.rewardPeriod eq 'MONTHLY' ? 'selected' : ''}>Monthly</option>
+                        </select></div>
+                    <div class="field"><label for="reward-emoji">Emoji</label>
+                        <select id="reward-emoji" name="emoji">
+                            <c:forEach var="emoji" items="${['🍪','🍭','🍦','⭐','🏆','🎨','⚽','🎮','📚','🎁']}">
+                                <option value="${emoji}" ${teacher.rewardEmoji eq emoji ? 'selected' : ''}>${emoji}</option>
+                            </c:forEach>
+                        </select></div>
+                </div>
+                <div class="field"><label for="reward-name">Reward</label>
+                    <input id="reward-name" name="name" maxlength="60" required placeholder="A cookie" value="<c:out value='${teacher.rewardName}'/>"></div>
+                <div class="actions"><button class="button" type="submit">Save reward</button></div>
+            </form>
+        </section>
+
+        <%-- Classroom items students bought with gold. --%>
+        <section class="panel scroll-mt-24" id="requests" aria-labelledby="requests-heading">
+            <header class="section-heading"><h2 id="requests-heading">Shop requests</h2><span class="count"><c:out value="${requests.size()}"/></span></header>
+            <c:choose>
+                <c:when test="${empty requests}"><p class="panel-note mt-2">Nothing to hand out. Students buy items with the gold they earn.</p></c:when>
+                <c:otherwise>
+                    <ul class="mt-3 grid gap-2">
+                        <c:forEach var="request" items="${requests}">
+                            <li class="flex items-center gap-3 rounded-lg border border-line px-3 py-2">
+                                <span class="text-2xl" aria-hidden="true"><c:out value="${request.shopItem.emoji}"/></span>
+                                <span class="min-w-0 flex-1"><strong class="block"><c:out value="${request.shopItem.title}"/></strong>
+                                    <span class="text-sm text-muted"><c:out value="${request.student.firstName}"/> <c:out value="${request.student.lastName}"/></span></span>
+                                <form method="post" action="<c:url value='/teacher/purchases/${request.id}/done'/>">
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                                    <button class="button button-outline" type="submit">Done</button>
+                                </form>
+                            </li>
+                        </c:forEach>
+                    </ul>
+                </c:otherwise>
+            </c:choose>
+        </section>
+
+        <%-- Practice questions students think are wrong. --%>
+        <section class="panel scroll-mt-24" id="reports" aria-labelledby="reports-heading">
+            <header class="section-heading"><h2 id="reports-heading">Questions to check</h2><span class="count"><c:out value="${reports.size()}"/></span></header>
+            <c:choose>
+                <c:when test="${empty reports}"><p class="panel-note mt-2">No reported questions. Students can flag a question at the end of a practice set.</p></c:when>
+                <c:otherwise>
+                    <ul class="mt-3 grid gap-2">
+                        <c:forEach var="report" items="${reports}">
+                            <li class="rounded-lg border border-line px-3 py-2">
+                                <p class="font-semibold"><c:out value="${report.questionText}"/></p>
+                                <p class="mt-1 text-sm text-muted"><c:out value="${report.topic.name}"/> &middot; <c:out value="${report.student.firstName}"/> answered <strong class="text-ink"><c:out value="${report.studentAnswer}"/></strong>; marked right: <strong class="text-ink"><c:out value="${report.correctAnswer}"/></strong></p>
+                                <form class="mt-2" method="post" action="<c:url value='/teacher/reports/${report.id}/resolve'/>">
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                                    <button class="button button-outline" type="submit">Mark checked</button>
+                                </form>
+                            </li>
+                        </c:forEach>
+                    </ul>
+                </c:otherwise>
+            </c:choose>
+        </section>
+    </div>
 
     <section class="panel" aria-labelledby="drafts-heading">
         <header class="section-heading"><h2 id="drafts-heading">Assessment drafts to review</h2></header>
@@ -60,7 +133,9 @@
                                 <strong><c:out value="${draft.title}"/></strong>
                                 <p class="panel-note"><c:out value="${draft.subject.name}"/></p>
                             </div>
-                            <a class="button button-outline" href="<c:url value='/teacher/assessments/${draft.id}'/>" aria-label="Review draft: <c:out value='${draft.title}'/>">Review draft</a>
+                            <div class="actions">
+                                <a class="button button-outline" href="<c:url value='/teacher/assessments/${draft.id}'/>" aria-label="Review draft: <c:out value='${draft.title}'/>">Review draft</a>
+                            </div>
                         </li>
                     </c:forEach>
                 </ul>
@@ -73,7 +148,7 @@
             <h2 id="roster-heading">My students</h2>
             <a href="<c:url value='/teacher/students'/>">Manage students</a>
         </header>
-        <%@ include file="classroom-messages.jspf" %>
+        
         <form class="dashboard-roster-search" method="get" action="<c:url value='/teacher/dashboard'/>#my-students">
             <div class="field">
                 <label for="roster-search">Name or username</label>
@@ -108,7 +183,7 @@
             </c:when>
             <c:otherwise>
                 <div class="table-wrap">
-                    <table class="student-table" aria-labelledby="roster-heading">
+                    <table class="student-table roster-table" aria-labelledby="roster-heading">
                         <thead><tr><c:if test="${leastFirst}"><th scope="col">Rank</th></c:if><th scope="col">Student</th><c:if test="${leastFirst}"><th scope="col">XP and activity</th></c:if><th scope="col">Latest assessment</th><th scope="col">Actions</th></tr></thead>
                         <tbody>
                             <c:forEach var="student" items="${roster}" varStatus="rank">
@@ -116,7 +191,7 @@
                                     <c:if test="${leastFirst}"><td><c:out value="${rank.count}"/></td></c:if>
                                     <td>
                                         <strong><c:out value="${student.firstName}"/> <c:out value="${student.lastName}"/></strong>
-                                        <div class="panel-note"><c:out value="${student.username}"/></div>
+                                        <div class="username"><a class="user-link" href="<c:url value='/teacher/students/${student.id}'/>"><c:out value="${student.username}"/></a></div>
                                     </td>
                                     <c:if test="${leastFirst}"><td><c:out value="${student.totalXp}"/> XP
                                         <div class="panel-note"><c:out value="${student.activityCount}"/> completed activities</div>
@@ -131,9 +206,9 @@
                                         </c:choose>
                                     </td>
                                     <td>
-                                        <div class="form-actions roster-actions">
-                                            <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/dashboard'/>" aria-label="View progress for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">View progress</a>
-                                            <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/learning-path'/>">Learning path</a>
+                                        <div class="actions">
+                                            <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/dashboard'/>" aria-label="View progress for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Progress</a>
+                                            <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/learning-path'/>" aria-label="Learning path for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Path</a>
                                             <%@ include file="teacher-roster-actions.jspf" %>
                                         </div>
                                     </td>

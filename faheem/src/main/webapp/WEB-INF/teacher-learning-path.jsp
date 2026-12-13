@@ -3,15 +3,10 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="${currentTheme}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Assign learning path | Faheem</title>
-    <link rel="stylesheet" href="<c:url value='/css/themes.css'/>">
-    <script src="<c:url value='/js/theme-boot.js'/>"></script>
-    <link rel="stylesheet" href="<c:url value='/css/faheem.css'/>">
-    <link rel="stylesheet" href="<c:url value='/css/classroom.css'/>">
+    <%@ include file="teacher-head.jspf" %>
 </head>
-<body>
+<body class="min-h-screen bg-canvas font-sans text-ink">
 <c:set var="teacherSection" value="students"/>
 <%@ include file="teacher-classroom-nav.jspf" %>
 <main class="workspace compact-workspace">
@@ -30,9 +25,9 @@
                             <option value="${item.id}" ${item.id eq subject.id ? 'selected' : ''}><c:out value="${item.name}"/></option>
                         </c:forEach>
                     </select></div>
-                    <div><button class="button button-outline" type="submit">Choose subject</button></div>
+                    <div class="actions"><button class="button button-outline" type="submit">Choose subject</button></div>
                 </form>
-                <h2>Topics in <c:out value="${subject.name}"/></h2>
+                <h2 class="teacher-path-topics">Topics in <c:out value="${subject.name}"/></h2>
                 <c:choose>
                     <c:when test="${empty topics}"><p>Add topics to this subject first.</p></c:when>
                     <c:otherwise>
@@ -46,7 +41,7 @@
                                            max="${topics.size()}" value="<c:out value='${order[topic.id]}'/>">
                                 </div>
                             </c:forEach>
-                            <div><button class="button" type="submit">Save learning path</button></div>
+                            <div class="actions"><button class="button" type="submit">Save learning path</button></div>
                         </form>
                     </c:otherwise>
                 </c:choose>
