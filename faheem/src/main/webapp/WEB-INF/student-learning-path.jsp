@@ -17,22 +17,21 @@
             <h1 class="font-fun text-[2rem] font-extrabold leading-tight">Your learning path</h1>
             <p class="mt-1 text-[17px] text-muted"><c:choose>
                 <c:when test="${not empty path.aiSummary}"><c:out value="${path.aiSummary}"/></c:when>
-                <c:otherwise>Choose a subject to see what to study next.</c:otherwise>
+                <c:otherwise>Follow the subjects in the order your teacher chose.</c:otherwise>
             </c:choose></p>
         </div>
         <c:if test="${not empty steps}">
             <span class="inline-flex items-center gap-2 rounded-full border-2 border-line bg-card px-4 py-2 font-fun text-lg font-bold"><span class="h-2.5 w-2.5 rounded-full bg-good" aria-hidden="true"></span><c:out value="${completedSteps}"/> of <c:out value="${steps.size()}"/> pages done</span>
         </c:if>
     </header>
-    <c:if test="${not empty status}"><p class="mt-4 rounded-2xl border-2 border-good-border bg-good-tint px-4 py-3 font-semibold text-good-text" role="status"><c:out value="${status}"/></p></c:if>
-    <%-- Pops up once after Mark complete, then fades (CSS only, no JS). --%>
-    <c:if test="${stepCompleted}"><p class="step-pop" aria-hidden="true">&#x2714; Page complete!</p></c:if>
-
-    <c:if test="${not empty subjects}">
-        <nav class="mt-5 flex flex-wrap gap-2" aria-label="Learning path subjects">
-            <c:forEach var="subject" items="${subjects}">
-                <c:url value="/student/learning-path" var="subjectPath"><c:param name="subjectId" value="${subject.id}"/></c:url>
-                <a class="${pillButton} border-2 border-line bg-card text-ink hover:border-brand hover:text-brand aria-[current=page]:border-brand aria-[current=page]:bg-brand aria-[current=page]:text-white" href="<c:out value='${subjectPath}'/>"<c:if test="${selectedSubject.id eq subject.id}"> aria-current="page"</c:if>><c:out value="${subject.name}"/></a>
+    <%-- One path per teacher who made one: pick which to look at. --%>
+    <c:if test="${paths.size() gt 1}">
+        <nav class="mt-5 flex flex-wrap gap-2" aria-label="Your learning paths">
+            <c:forEach var="choice" items="${paths}">
+                <c:url value="/student/learning-path" var="choicePath"><c:param name="pathId" value="${choice.id}"/></c:url>
+                <a class="${pillButton} border-2 border-line bg-card text-ink hover:border-brand hover:text-brand aria-[current=page]:border-brand aria-[current=page]:bg-brand aria-[current=page]:text-white" href="<c:out value='${choicePath}'/>"<c:if test="${path.id eq choice.id}"> aria-current="page"</c:if>>
+                    From <c:out value="${empty choice.teacher ? 'your teacher' : choice.teacher.firstName}"/>
+                </a>
             </c:forEach>
         </nav>
     </c:if>
@@ -42,7 +41,7 @@
             <div class="mt-6 rounded-3xl border-2 border-line bg-card p-10 text-center">
                 <p class="text-5xl" aria-hidden="true">&#x1F5FA;&#xFE0F;</p>
                 <h2 class="mt-3 font-fun text-2xl font-bold">No learning path yet</h2>
-                <p class="mt-1 text-[17px] text-muted">Your teacher can assign a learning path for your subject.</p>
+                <p class="mt-1 text-[17px] text-muted">When your teacher makes a learning path for you, it shows up here.</p>
             </div>
         </c:when>
         <c:otherwise>
@@ -60,7 +59,7 @@
             <c:set var="offsets" value="${['0','1','1.5','1','0','-1','-1.5','-1']}"/>
             <section class="mt-7 rounded-3xl border-2 border-line bg-card p-5 shadow-[0_6px_0_var(--line)] sm:p-6" aria-labelledby="path-map-title">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h2 id="path-map-title" class="font-fun text-2xl font-extrabold"><c:out value="${selectedSubject.name}"/> path</h2>
+                    <h2 id="path-map-title" class="font-fun text-2xl font-extrabold">Path from <c:out value="${empty path.teacher ? 'your teacher' : path.teacher.firstName}"/></h2>
                     <span class="font-bold text-brand"><c:out value="${completedSteps}"/> of <c:out value="${steps.size()}"/> steps</span>
                 </div>
                 <div class="relative mx-auto mt-4 ${fewSteps ? 'max-w-3xl' : 'max-w-xl'} [--wave:2.8rem] sm:[--wave:6rem]" data-path-map>
@@ -79,7 +78,7 @@
                                         </c:choose>
                                         <c:if test="${order.count eq goldPackStep and not step.goldClaimed}"><span class="absolute -right-3 -top-3 text-2xl" title="Gold pack on this step" aria-hidden="true">&#x1F381;</span></c:if>
                                     </span>
-                                    <span class="${fewSteps ? 'max-w-[7rem]' : 'max-w-[9rem]'} rounded-full bg-card px-2 text-[15px] font-extrabold leading-tight ${state eq 'done' ? 'text-good-text' : (state eq 'current' ? 'text-ink' : 'text-faint')}"><c:out value="${step.topic.name}"/></span>
+                                    <span class="${fewSteps ? 'max-w-[7rem]' : 'max-w-[9rem]'} rounded-full bg-card px-2 text-[15px] font-extrabold leading-tight ${state eq 'done' ? 'text-good-text' : (state eq 'current' ? 'text-ink' : 'text-faint')}"><c:out value="${step.subject.name}"/></span>
                                     <c:choose>
                                         <c:when test="${state eq 'current'}"><span class="whitespace-nowrap rounded-full bg-xp px-3 py-0.5 text-sm font-extrabold text-[#2b2008]">You're here</span></c:when>
                                         <c:otherwise><span class="sr-only"><c:out value="${state eq 'done' ? 'Done' : 'Locked'}"/></span></c:otherwise>
@@ -87,19 +86,15 @@
                                 </a>
                             </li>
                         </c:forEach>
-                        <%-- The boss quiz: the subject test, open once every step is done. --%>
+                        <%-- The treasure at the end: opens when every step is passed. --%>
                         <c:set var="allDone" value="${completedSteps eq steps.size()}"/>
                         <li class="flex justify-center ${wavy}" style="--x: ${offsets[steps.size() % 8]}; --y: ${steps.size() % 2}">
-                            <c:choose>
-                                <c:when test="${allDone}"><c:url value="/student/assessment/start/${selectedSubject.id}" var="bossLink"/></c:when>
-                                <c:otherwise><c:set var="bossLink" value="#path-finish"/></c:otherwise>
-                            </c:choose>
-                            <a class="group flex flex-col items-center gap-1.5 rounded-2xl text-center no-underline" href="<c:out value='${bossLink}'/>" data-path-stop="boss">
+                            <a class="group flex flex-col items-center gap-1.5 rounded-2xl text-center no-underline" href="#path-finish" data-path-stop="boss">
                                 <span class="grid h-16 w-20 place-items-center transition group-hover:scale-105 ${allDone ? '' : 'opacity-60 grayscale'}" data-path-dot>
                                     <svg width="64" height="52" viewBox="0 0 64 52" aria-hidden="true"><rect x="2" y="16" width="60" height="34" rx="7" fill="#C98E12"/><path d="M2 20a30 18 0 0 1 60 0z" fill="#FFC43D"/><rect x="26" y="14" width="12" height="15" rx="2" fill="#2B2008"/></svg>
                                 </span>
-                                <span class="rounded-full bg-card px-2 text-[15px] font-extrabold text-xp-text">Boss quiz</span>
-                                <span class="rounded-full bg-card px-2 text-sm font-semibold text-muted"><c:out value="${allDone ? 'Ready! Tap to start' : 'Finish every step first'}"/></span>
+                                <span class="rounded-full bg-card px-2 text-[15px] font-extrabold text-xp-text">Finish</span>
+                                <span class="rounded-full bg-card px-2 text-sm font-semibold text-muted"><c:out value="${allDone ? 'Path complete!' : 'Pass every step first'}"/></span>
                             </a>
                         </li>
                     </ol>
@@ -115,7 +110,8 @@
                     <c:set var="isNext" value="${not empty nextStep and step.id eq nextStep.id}"/>
                     <c:if test="${isNext}"><c:set var="currentName" value="${pageNames[order.index]}"/></c:if>
                     <c:set var="state" value="${step.completed ? 'done' : (isNext ? 'current' : 'locked')}"/>
-                    <c:set var="percent" value="${step.completed ? 100 : (empty percentDone[step.topic.id] ? 0 : percentDone[step.topic.id])}"/>
+                    <%-- The bar shows the student's mastery of the step's subject. --%>
+                    <c:set var="percent" value="${step.completed ? 100 : (empty masteryBySubject[step.subject.id] ? 0 : masteryBySubject[step.subject.id])}"/>
                     <li id="step-${step.id}" class="relative grid scroll-mt-24 grid-cols-[3.5rem_minmax(0,1fr)] gap-4 pb-6">
                         <%-- The trail: from the middle of this circle down to the next one. --%>
                         <span class="absolute bottom-0 left-[1.625rem] top-7 w-1.5 rounded-full ${step.completed ? 'bg-good' : 'bg-line'}" aria-hidden="true"></span>
@@ -131,10 +127,9 @@
                                     <c:when test="${state eq 'current'}">You are here</c:when>
                                     <c:otherwise>Locked</c:otherwise>
                                 </c:choose></span>
-                                <%-- How much of this page's practice set is answered. --%>
-                                <span class="rounded-full bg-canvas px-2.5 py-0.5 normal-case tracking-normal text-muted"><c:out value="${percent}"/>% completed</span>
+                                <span class="rounded-full bg-canvas px-2.5 py-0.5 normal-case tracking-normal text-muted"><c:out value="${percent}"/>% mastery</span>
                             </p>
-                            <h2 class="mt-1 font-fun text-2xl font-bold leading-tight"><c:out value="${step.topic.name}"/></h2>
+                            <h2 class="mt-1 font-fun text-2xl font-bold leading-tight"><c:out value="${step.subject.name}"/></h2>
                             <div class="mt-2 h-2 overflow-hidden rounded-full bg-canvas" aria-hidden="true"><div class="h-full rounded-full ${step.completed ? 'bg-good' : 'bg-brand'}" style="width: ${percent}%"></div></div>
                             <c:choose>
                                 <c:when test="${state eq 'locked'}">
@@ -143,17 +138,13 @@
                                 <c:otherwise>
                                     <c:if test="${state eq 'current'}">
                                         <c:if test="${not empty step.recommendation}"><p class="mt-3 text-[17px] text-muted"><c:out value="${step.recommendation}"/></p></c:if>
-                                        <c:if test="${not empty step.topic.description}"><p class="mt-2 text-[17px] text-muted"><c:out value="${step.topic.description}"/></p></c:if>
+                                        <c:if test="${not empty step.subject.description}"><p class="mt-2 text-[17px] text-muted"><c:out value="${step.subject.description}"/></p></c:if>
+                                        <p class="mt-2 text-[16px] text-faint">This page is done when your teacher passes one of your <c:out value="${step.subject.name}"/> assessments.</p>
                                     </c:if>
-                                    <form class="mt-4 flex flex-wrap items-center gap-3" method="post" action="<c:url value='/student/learning-path/${selectedSubject.id}/steps/${step.id}'/>">
-                                        <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
-                                        <input type="hidden" name="completed" value="${not step.completed}">
-                                        <a class="${pillButton} bg-brand text-white shadow-[0_4px_0_var(--brand-hover)] hover:bg-brand-hover hover:text-white active:shadow-none" href="<c:url value='/student/practice/topic/${step.topic.id}'/>">Practice <span aria-hidden="true">&rarr;</span></a>
-                                        <c:choose>
-                                            <c:when test="${step.completed}"><button class="${pillButton} border-2 border-line bg-card text-muted hover:border-brand hover:text-brand" type="submit">Mark not done</button></c:when>
-                                            <c:otherwise><button class="${pillButton} border-2 border-good bg-good-tint text-good-text hover:bg-good hover:text-white" type="submit">Mark complete</button></c:otherwise>
-                                        </c:choose>
-                                    </form>
+                                    <div class="mt-4 flex flex-wrap items-center gap-3">
+                                        <a class="${pillButton} bg-brand text-white shadow-[0_4px_0_var(--brand-hover)] hover:bg-brand-hover hover:text-white active:shadow-none" href="<c:url value='/student/practice/subject/${step.subject.id}?from=path'/>">Practice <span aria-hidden="true">&rarr;</span></a>
+                                        <a class="${pillButton} border-2 border-line bg-card text-brand shadow-[0_4px_0_var(--line)] hover:bg-brand-tint active:shadow-none" href="<c:url value='/student/assessments'/>#subject-${step.subject.id}"><span aria-hidden="true">&#x1F4DD;</span> Assessments</a>
+                                    </div>
                                 </c:otherwise>
                             </c:choose>
                             <%-- The gold pack hidden on the third page. --%>
@@ -164,12 +155,12 @@
                                         <c:when test="${step.goldClaimed}"><p class="flex-1 font-semibold text-xp-text">Gold pack collected: +<c:out value="${goldPack}"/> gold</p></c:when>
                                         <c:when test="${step.completed}">
                                             <p class="flex-1 font-semibold text-xp-text">A pack of <c:out value="${goldPack}"/> gold is waiting!</p>
-                                            <form method="post" action="<c:url value='/student/learning-path/${selectedSubject.id}/steps/${step.id}/gold'/>">
+                                            <form method="post" action="<c:url value='/student/learning-path/${path.id}/steps/${step.id}/gold'/>">
                                                 <input type="hidden" name="<c:out value='${_csrf.parameterName}'/>" value="<c:out value='${_csrf.token}'/>">
                                                 <button class="${pillButton} bg-xp text-[#3b2300] shadow-[0_4px_0_var(--amber-text)] hover:brightness-105 active:shadow-none" type="submit">Open gold pack</button>
                                             </form>
                                         </c:when>
-                                        <c:otherwise><p class="flex-1 font-semibold text-xp-text">Finish this page to open a pack of <c:out value="${goldPack}"/> gold.</p></c:otherwise>
+                                        <c:otherwise><p class="flex-1 font-semibold text-xp-text">Pass this page to open a pack of <c:out value="${goldPack}"/> gold.</p></c:otherwise>
                                     </c:choose>
                                 </div>
                             </c:if>

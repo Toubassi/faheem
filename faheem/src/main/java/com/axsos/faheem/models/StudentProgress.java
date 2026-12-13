@@ -13,10 +13,19 @@ import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
+/*
+ * How well one student is doing in one SUBJECT.
+ *
+ * Topics were removed, so progress is now one row per (student, subject).
+ * It lives in a NEW table, subject_progress. The old student_progress table
+ * (one row per topic) is left untouched in MySQL: SubjectMigration copies
+ * its numbers into this table once (averaged per subject), so no score is
+ * lost, and the old table can be dropped by hand after checking.
+ */
 @Entity
 @Table(
-	name="student_progress",
-	uniqueConstraints=@UniqueConstraint(columnNames={"student_id","topic_id"})
+	name="subject_progress",
+	uniqueConstraints=@UniqueConstraint(columnNames={"student_id","subject_id"})
 )
 public class StudentProgress {
 
@@ -37,23 +46,26 @@ public class StudentProgress {
 	private Student student;
 
 	@ManyToOne(fetch=FetchType.EAGER)
-	@JoinColumn(name="topic_id", nullable=false)
-	private Topic topic;
+	@JoinColumn(name="subject_id", nullable=false)
+	private Subject subject;
 
 	public StudentProgress() {}
 
 	public Long getId() { return id; }
 	public void setId(Long id) { this.id = id; }
-
 	public int getMasteryPercentage() { return masteryPercentage; }
 	public void setMasteryPercentage(int masteryPercentage) { this.masteryPercentage = masteryPercentage; }
-
 	public int getCompletedActivities() { return completedActivities; }
 	public void setCompletedActivities(int completedActivities) { this.completedActivities = completedActivities; }
-
 	public Student getStudent() { return student; }
 	public void setStudent(Student student) { this.student = student; }
+	public Subject getSubject() { return subject; }
+	public void setSubject(Subject subject) { this.subject = subject; }
 
-	public Topic getTopic() { return topic; }
-	public void setTopic(Topic topic) { this.topic = topic; }
+	// Adds one measured activity (0-100) to the running average.
+	public void record(double score) {
+		masteryPercentage = (int) Math.round((masteryPercentage * (double) completedActivities + score)
+				/ (completedActivities + 1));
+		completedActivities++;
+	}
 }

@@ -34,37 +34,37 @@ import com.axsos.faheem.repositories.TeacherRepository.AdminTeacherRow;
 @Service
 public class AdminTeacherService {
 
-	private final TeacherRepository teachers;
-	private final StudentRepository students;
-	private final SubjectRepository subjects;
-	private final QuestionRepository questions;
-	private final SchoolRepository schools;
-	private final AdminRepository admins;
+	private final TeacherRepository teacherRepo;
+	private final StudentRepository studentRepo;
+	private final SubjectRepository subjectRepo;
+	private final QuestionRepository questionRepo;
+	private final SchoolRepository schoolRepo;
+	private final AdminRepository adminRepo;
 	private final PasswordEncoder passwordEncoder;
 
-	public AdminTeacherService(TeacherRepository teachers, StudentRepository students, SubjectRepository subjects,
-			QuestionRepository questions, SchoolRepository schools, AdminRepository admins,
+	public AdminTeacherService(TeacherRepository teacherRepo, StudentRepository studentRepo, SubjectRepository subjectRepo,
+			QuestionRepository questionRepo, SchoolRepository schoolRepo, AdminRepository adminRepo,
 			PasswordEncoder passwordEncoder) {
-		this.teachers = teachers;
-		this.students = students;
-		this.subjects = subjects;
-		this.questions = questions;
-		this.schools = schools;
-		this.admins = admins;
+		this.teacherRepo = teacherRepo;
+		this.studentRepo = studentRepo;
+		this.subjectRepo = subjectRepo;
+		this.questionRepo = questionRepo;
+		this.schoolRepo = schoolRepo;
+		this.adminRepo = adminRepo;
 		this.passwordEncoder = passwordEncoder;
 	}
 
 	public List<AdminTeacherRow> allTeachers() {
-		return teachers.findAdminRows();
+		return teacherRepo.findAdminRows();
 	}
 
 	public Teacher find(Long id) {
-		return teachers.findById(id)
+		return teacherRepo.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher account not found."));
 	}
 
 	public long subjectCount(Long teacherId) {
-		return subjects.countByTeacherId(teacherId);
+		return subjectRepo.countByTeacherId(teacherId);
 	}
 
 	// The checks the bean validation on the form cannot do. Empty list = OK.
@@ -77,9 +77,9 @@ public class AdminTeacherService {
 			problems.add("The password must be at most 72 bytes.");
 		}
 		String email = form.getEmail() == null ? "" : form.getEmail().trim().toLowerCase(Locale.ROOT);
-		if (teachers.existsByEmail(email)) {
+		if (teacherRepo.existsByEmail(email)) {
 			problems.add("An account already exists for this email.");
-		} else if (admins.existsByEmail(email)) {
+		} else if (adminRepo.existsByEmail(email)) {
 			// one email cannot be both: the login would not know which account is meant
 			problems.add("An admin already uses this email.");
 		}
@@ -95,17 +95,17 @@ public class AdminTeacherService {
 		teacher.setLastName(form.getLastName().trim());
 		teacher.setEmail(form.getEmail().trim().toLowerCase(Locale.ROOT));
 		teacher.setPassword(passwordEncoder.encode(form.getPassword()));
-		return teachers.save(teacher);
+		return teacherRepo.save(teacher);
 	}
 
 	/*
 	 * Puts a teacher in a school, moves them to another one, or (schoolId
 	 * null) takes them out of any school. Their students follow them
-	 * automatically, because a student's school comes from their teachers.
+	 * automatically, because a student's school comes from their teacherRepo.
 	 */
 	@Transactional
 	public void setSchool(Long teacherId, Long schoolId) {
-		Teacher teacher = teachers.findLockedById(teacherId)
+		Teacher teacher = teacherRepo.findLockedById(teacherId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher account not found."));
 		teacher.setSchool(school(schoolId));
 	}
@@ -113,7 +113,7 @@ public class AdminTeacherService {
 	// Unassigns only if the teacher really is in this school (a stale page cannot move someone else).
 	@Transactional
 	public void removeFromSchool(Long teacherId, Long schoolId) {
-		Teacher teacher = teachers.findLockedById(teacherId)
+		Teacher teacher = teacherRepo.findLockedById(teacherId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher account not found."));
 		if (teacher.getSchool() == null || !teacher.getSchool().getId().equals(schoolId)) {
 			throw new IllegalArgumentException("That teacher is not in this school.");
@@ -122,19 +122,19 @@ public class AdminTeacherService {
 	}
 
 	public List<School> schoolChoices() {
-		return schools.findAllByOrderByNameAsc();
+		return schoolRepo.findAllByOrderByNameAsc();
 	}
 
 	private School school(Long schoolId) {
 		if (schoolId == null) return null;
-		return schools.findById(schoolId)
+		return schoolRepo.findById(schoolId)
 				.orElseThrow(() -> new IllegalArgumentException("That school no longer exists."));
 	}
 
 	// Disabled teachers cannot sign in (see FaheemUserDetailsService). Nothing else changes.
 	@Transactional
 	public void setDisabled(Long id, boolean disabled) {
-		Teacher teacher = teachers.findLockedById(id)
+		Teacher teacher = teacherRepo.findLockedById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher account not found."));
 		teacher.setDisabled(disabled);
 	}
@@ -144,7 +144,7 @@ public class AdminTeacherService {
 	 *
 	 * Refused while the teacher still owns subjects: Teacher.subjects has
 	 * cascade=ALL, so deleting the teacher would silently delete their
-	 * subjects, topics and questions too. The admin moves those subjects
+	 * subjects and their questions too. The admin moves those subjects
 	 * to another teacher first (Subjects page), or disables the teacher.
 	 *
 	 * Otherwise:
@@ -154,20 +154,20 @@ public class AdminTeacherService {
 	 */
 	@Transactional
 	public void delete(Long id) {
-		Teacher teacher = teachers.findLockedById(id)
+		Teacher teacher = teacherRepo.findLockedById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher account not found."));
-		long owned = subjects.countByTeacherId(id);
+		long owned = subjectRepo.countByTeacherId(id);
 		if (owned > 0) {
 			throw new IllegalArgumentException(teacher.getFirstName() + " still owns " + owned
 					+ (owned == 1 ? " subject" : " subjects")
 					+ ". Disable the account instead, or the teacher deletes those subjects first.");
 		}
-		for (Student student : students.findByTeachersIdOrderByFirstNameAsc(id)) {
+		for (Student student : studentRepo.findByTeachersIdOrderByFirstNameAsc(id)) {
 			student.getTeachers().removeIf(linked -> linked.getId().equals(id));
 		}
-		for (Question question : questions.findByTeacherId(id)) {
+		for (Question question : questionRepo.findByTeacherId(id)) {
 			question.setTeacher(null);
 		}
-		teachers.delete(teacher);
+		teacherRepo.delete(teacher);
 	}
 }

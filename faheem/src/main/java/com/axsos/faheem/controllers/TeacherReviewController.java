@@ -2,39 +2,55 @@ package com.axsos.faheem.controllers;
 
 import java.security.Principal;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.axsos.faheem.repositories.TeacherRepository;
+import com.axsos.faheem.models.QuizAttempt;
 import com.axsos.faheem.services.AssessmentReviewService;
+import com.axsos.faheem.services.TeacherService;
 
-// The teacher's Passed / Not passed buttons on the dashboard's
-// "Assessments to review" panel. The rules live in AssessmentReviewService.
+/**
+ * The teacher checks one try: the answers, the earlier tries of the same
+ * assessment, and the Passed / Retake buttons. The rules live in
+ * AssessmentReviewService.
+ */
 @Controller
 public class TeacherReviewController {
-	private final TeacherRepository teachers;
-	private final AssessmentReviewService reviews;
 
-	public TeacherReviewController(TeacherRepository teachers, AssessmentReviewService reviews) {
-		this.teachers = teachers;
-		this.reviews = reviews;
+	private final TeacherService teacherService;
+	private final AssessmentReviewService reviewService;
+
+	public TeacherReviewController(TeacherService teacherService, AssessmentReviewService reviewService) {
+		this.teacherService = teacherService;
+		this.reviewService = reviewService;
+	}
+
+	@GetMapping("/teacher/attempts/{id}")
+	public String attempt(@PathVariable Long id, Principal principal, Model model) {
+		QuizAttempt attempt = reviewService.attemptForTeacher(teacherService.currentId(principal), id);
+		model.addAttribute("attempt", attempt);
+		model.addAttribute("answers", reviewService.answersOf(attempt));
+		model.addAttribute("tries", reviewService.triesOfSameAssessment(attempt));
+		return "teacher-attempt";
 	}
 
 	@PostMapping("/teacher/attempts/{id}/review")
 	public String review(@PathVariable Long id, @RequestParam boolean passed, Principal principal,
 			RedirectAttributes redirect) {
-		Long teacherId = teachers.findByEmail(principal.getName())
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher account not found."))
-				.getId();
-		int steps = reviews.review(teacherId, id, passed);
-		String message = passed ? "Marked as passed." : "Marked as not passed.";
-		if (steps > 0) message += steps == 1 ? " 1 learning path step was completed." : " " + steps + " learning path steps were completed.";
-		redirect.addFlashAttribute("status", message);
-		return "redirect:/teacher/dashboard#reviews";
+		try {
+			int steps = reviewService.review(teacherService.currentId(principal), id, passed);
+			String message = passed ? "Marked as passed. The XP was added." : "Retake opened: the student can try once more.";
+			if (steps > 0) message += steps == 1 ? " 1 learning path step was completed."
+					: " " + steps + " learning path steps were completed.";
+			redirect.addFlashAttribute("status", message);
+		} catch (IllegalStateException alreadyReviewed) {
+			redirect.addFlashAttribute("error", alreadyReviewed.getMessage());
+		}
+		return "redirect:/teacher/attempts/" + id;
 	}
 }

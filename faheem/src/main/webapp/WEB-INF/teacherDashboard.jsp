@@ -1,19 +1,21 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <!DOCTYPE html>
 <html lang="en" data-theme="${currentTheme}">
 <head>
     <title>Teacher dashboard | Faheem</title>
     <%@ include file="teacher-head.jspf" %>
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink">
+<body class="min-h-screen bg-canvas font-sans text-ink staff-ui lg:pl-[var(--sidebar-w)]">
 <c:set var="teacherSection" value="dashboard"/>
 <%@ include file="teacher-classroom-nav.jspf" %>
 <main class="workspace teacher-dashboard">
     <header class="teacher-dashboard-heading">
         <h1>Welcome<c:if test="${not empty teacherDisplayName}">, <c:out value="${teacherDisplayName}"/></c:if>.</h1>
         <div class="actions">
-            <a class="button" href="<c:url value='/teacher/assessments'/>">Create assessment</a>
+            <a class="button" href="<c:url value='/teacher/assessments/new'/>">Create assessment</a>
+            <a class="button button-outline" href="<c:url value='/teacher/learning-paths'/>">Create learning path</a>
             <a class="button button-outline" href="<c:url value='/teacher/students'/>#add-student">Add student</a>
             <a class="button button-outline" href="<c:url value='/teacher/subjects'/>#create-subject">Add subject</a>
             <a class="button button-outline" href="<c:url value='/teacher/dashboard'/>?leastFirst=true#my-students">See student ranks</a>
@@ -34,7 +36,7 @@
                     </div>
                     <span class="xp-badge"><c:out value="${topStudent.totalXp}"/> XP</span>
                     <div class="actions">
-                        <a class="button button-outline" href="<c:url value='/teacher/students/${topStudent.id}/dashboard'/>" aria-label="View progress for top student">View progress</a>
+                        <a class="button button-outline" href="<c:url value='/teacher/students/${topStudent.id}'/>" aria-label="View progress for top student">View progress</a>
                     </div>
                 </div>
                 <p class="panel-note">Ranked by total XP, then completed activities.</p>
@@ -42,7 +44,6 @@
         </c:choose>
     </section>
 
-    <%@ include file="classroom-messages.jspf" %>
     <div class="grid gap-4 lg:grid-cols-3">
         <%-- The reward for the top of the students' Leaderboards. --%>
         <section class="panel scroll-mt-24" id="rewards" aria-labelledby="rewards-heading">
@@ -51,7 +52,6 @@
             <c:if test="${not empty teacher.rewardName}">
                 <p class="mt-3 flex items-center gap-3 rounded-lg bg-brand-tint px-3 py-2 font-semibold text-brand"><span class="text-2xl" aria-hidden="true"><c:out value="${teacher.rewardEmoji}"/></span> <c:out value="${teacher.rewardName}"/> &middot; <c:out value="${teacher.rewardPeriod eq 'MONTHLY' ? 'monthly' : 'weekly'}"/></p>
             </c:if>
-            <c:if test="${not empty rewardError}"><p class="notice notice-error" role="alert"><c:out value="${rewardError}"/></p></c:if>
             <form class="mt-3 grid gap-3" method="post" action="<c:url value='/teacher/rewards'/>">
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                 <div class="grid grid-cols-2 gap-3">
@@ -106,7 +106,7 @@
                         <c:forEach var="report" items="${reports}">
                             <li class="rounded-lg border border-line px-3 py-2">
                                 <p class="font-semibold"><c:out value="${report.questionText}"/></p>
-                                <p class="mt-1 text-sm text-muted"><c:out value="${report.topic.name}"/> &middot; <c:out value="${report.student.firstName}"/> answered <strong class="text-ink"><c:out value="${report.studentAnswer}"/></strong>; marked right: <strong class="text-ink"><c:out value="${report.correctAnswer}"/></strong></p>
+                                <p class="mt-1 text-sm text-muted"><c:out value="${empty report.subject ? 'Practice' : report.subject.name}"/> &middot; <c:out value="${report.student.firstName}"/> answered <strong class="text-ink"><c:out value="${report.studentAnswer}"/></strong>; marked right: <strong class="text-ink"><c:out value="${report.correctAnswer}"/></strong></p>
                                 <form class="mt-2" method="post" action="<c:url value='/teacher/reports/${report.id}/resolve'/>">
                                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                                     <button class="button button-outline" type="submit">Mark checked</button>
@@ -119,26 +119,23 @@
         </section>
     </div>
 
-    <%-- Every student assessment waits here until the teacher decides.
-         Passed completes the learning path steps whose topic scored 80%+. --%>
+    <%-- Every student try waits here until the teacher decides. Passed adds
+         the XP and completes that subject on the student's learning paths;
+         Retake opens one new try. --%>
     <section class="panel scroll-mt-24" id="reviews" aria-labelledby="reviews-heading">
         <header class="section-heading"><h2 id="reviews-heading">Assessments to review</h2><span class="count"><c:out value="${reviews.size()}"/></span></header>
         <c:choose>
-            <c:when test="${empty reviews}"><p class="panel-note mt-2">No assessments waiting. Students' results appear here after they submit.</p></c:when>
+            <c:when test="${empty reviews}"><p class="panel-note mt-2">Nothing to review. Students' tries appear here after they send them.</p></c:when>
             <c:otherwise>
                 <ul class="mt-3 grid gap-2">
-                    <c:forEach var="row" items="${reviews}">
-                        <c:set var="attempt" value="${row.attempt()}"/>
+                    <c:forEach var="attempt" items="${reviews}">
                         <li class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line px-3 py-2">
                             <div>
-                                <p class="font-semibold"><c:out value="${attempt.student.firstName}"/> <c:out value="${attempt.student.lastName}"/> &middot; <c:out value="${attempt.subject.name}"/></p>
-                                <p class="mt-1 text-sm text-muted"><strong class="text-ink"><c:out value="${attempt.score}"/>%</strong> (<c:out value="${attempt.correctAnswers}"/> of <c:out value="${attempt.totalQuestions}"/>) &middot; <c:out value="${attempt.completedAt.toLocalDate()}"/></p>
-                                <p class="mt-1 text-sm text-muted"><c:choose>
-                                    <c:when test="${empty row.strongTopics()}">No topic reached <c:out value="${passMark}"/>%, so passing completes no learning path step.</c:when>
-                                    <c:otherwise>Passing completes the learning path step for: <strong class="text-ink"><c:forEach var="name" items="${row.strongTopics()}" varStatus="loop"><c:out value="${name}"/><c:if test="${not loop.last}">, </c:if></c:forEach></strong> (<c:out value="${passMark}"/>%+).</c:otherwise>
-                                </c:choose></p>
+                                <p class="font-semibold"><c:out value="${attempt.student.firstName}"/> <c:out value="${attempt.student.lastName}"/> &middot; <c:out value="${attempt.title}"/></p>
+                                <p class="mt-1 text-sm text-muted"><strong class="text-ink"><c:out value="${attempt.score}"/>%</strong> (<c:out value="${attempt.correctAnswers}"/> of <c:out value="${attempt.totalQuestions}"/>) &middot; <c:out value="${attempt.subject.name}"/><c:if test="${not empty attempt.attemptNumber}"> &middot; try ${attempt.attemptNumber}</c:if> &middot; <c:out value="${attempt.completedDay}"/></p>
                             </div>
                             <div class="actions">
+                                <a class="button button-outline" href="<c:url value='/teacher/attempts/${attempt.id}'/>">Open</a>
                                 <form method="post" action="<c:url value='/teacher/attempts/${attempt.id}/review'/>">
                                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                                     <input type="hidden" name="passed" value="true">
@@ -147,7 +144,7 @@
                                 <form method="post" action="<c:url value='/teacher/attempts/${attempt.id}/review'/>">
                                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                                     <input type="hidden" name="passed" value="false">
-                                    <button class="button button-outline" type="submit">Not passed</button>
+                                    <button class="button button-danger-outline" type="submit">Retake</button>
                                 </form>
                             </div>
                         </li>
@@ -245,8 +242,8 @@
                                     </td>
                                     <td>
                                         <div class="actions">
-                                            <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/dashboard'/>" aria-label="View progress for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Progress</a>
-                                            <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}/learning-path'/>" aria-label="Learning path for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Path</a>
+                                            <a class="button button-outline" href="<c:url value='/teacher/students/${student.id}'/>" aria-label="View progress for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Progress</a>
+                                            <a class="button button-outline" href="<c:url value='/teacher/learning-paths?studentId=${student.id}'/>#path-form" aria-label="Learning path for <c:out value='${student.firstName}'/> <c:out value='${student.lastName}'/>">Path</a>
                                             <%@ include file="teacher-roster-actions.jspf" %>
                                         </div>
                                     </td>

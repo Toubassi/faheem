@@ -6,7 +6,7 @@
     <title>Admins | Faheem admin</title>
     <%@ include file="teacher-head.jspf" %>
 </head>
-<body class="min-h-screen bg-canvas font-sans text-ink">
+<body class="min-h-screen bg-canvas font-sans text-ink staff-ui lg:pl-[var(--sidebar-w)]">
 <%@ include file="admin-nav.jspf" %>
 <main class="workspace">
     <div class="workspace-title">
@@ -15,7 +15,6 @@
         <p>Admins sign in on the normal sign-in page with their email. Any admin can add another one here.</p>
     </div>
 
-    <%@ include file="classroom-messages.jspf" %>
     <c:if test="${not empty errors}">
         <div role="alert" class="notice notice-error">
             <ul><c:forEach var="error" items="${errors}"><li><c:out value="${error}"/></li></c:forEach></ul>

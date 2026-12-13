@@ -22,32 +22,32 @@ import com.axsos.faheem.repositories.StudentRepository;
 import com.axsos.faheem.repositories.TeacherRepository;
 
 /**
- * Admin: create, edit and delete any student, and choose their teachers.
+ * Admin: create, edit and delete any student, and choose their teacherRepo.
  *
- * A student's school is not stored: it comes from their teachers. So
+ * A student's school is not stored: it comes from their teacherRepo. So
  * "moving a student to another school" means giving them a teacher of
  * that school.
  */
 @Service
 public class AdminStudentService {
 
-	private final StudentRepository students;
-	private final TeacherRepository teachers;
-	private final ShopPurchaseRepository purchases;
-	private final QuestionReportRepository reports;
+	private final StudentRepository studentRepo;
+	private final TeacherRepository teacherRepo;
+	private final ShopPurchaseRepository shopPurchaseRepo;
+	private final QuestionReportRepository questionReportRepo;
 	private final PasswordEncoder passwordEncoder;
 
-	public AdminStudentService(StudentRepository students, TeacherRepository teachers,
-			ShopPurchaseRepository purchases, QuestionReportRepository reports, PasswordEncoder passwordEncoder) {
-		this.students = students;
-		this.teachers = teachers;
-		this.purchases = purchases;
-		this.reports = reports;
+	public AdminStudentService(StudentRepository studentRepo, TeacherRepository teacherRepo,
+			ShopPurchaseRepository shopPurchaseRepo, QuestionReportRepository questionReportRepo, PasswordEncoder passwordEncoder) {
+		this.studentRepo = studentRepo;
+		this.teacherRepo = teacherRepo;
+		this.shopPurchaseRepo = shopPurchaseRepo;
+		this.questionReportRepo = questionReportRepo;
 		this.passwordEncoder = passwordEncoder;
 	}
 
 	public Student find(Long id) {
-		return students.findById(id)
+		return studentRepo.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."));
 	}
 
@@ -55,8 +55,8 @@ public class AdminStudentService {
 	public List<String> problemsWith(StudentCreationForm form, Long id) {
 		List<String> problems = new ArrayList<>();
 		String username = form.getUsername();
-		if (username != null && (id == null ? students.existsByUsername(username)
-				: students.existsByUsernameAndIdNot(username, id))) {
+		if (username != null && (id == null ? studentRepo.existsByUsername(username)
+				: studentRepo.existsByUsernameAndIdNot(username, id))) {
 			problems.add("That username is already in use.");
 		}
 		if (form.getPassword() != null && form.getPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
@@ -74,7 +74,7 @@ public class AdminStudentService {
 		student.setPassword(passwordEncoder.encode(form.getPassword()));
 		// Student owns the student_teachers table, so this list is what gets saved
 		student.setTeachers(chosenTeachers(teacherIds));
-		return students.save(student);
+		return studentRepo.save(student);
 	}
 
 	// name, username, and the password only when a new one was typed
@@ -113,9 +113,9 @@ public class AdminStudentService {
 	@Transactional
 	public void delete(Long id) {
 		Student student = locked(id);
-		purchases.deleteAll(purchases.findByStudentId(id));
-		reports.deleteAll(reports.findByStudentId(id));
-		students.delete(student);
+		shopPurchaseRepo.deleteAll(shopPurchaseRepo.findByStudentId(id));
+		questionReportRepo.deleteAll(questionReportRepo.findByStudentId(id));
+		studentRepo.delete(student);
 	}
 
 	private List<Teacher> chosenTeachers(List<Long> teacherIds) {
@@ -124,14 +124,14 @@ public class AdminStudentService {
 		if (teacherIds == null) return chosen;
 		for (Long teacherId : teacherIds) {
 			if (teacherId == null || !seen.add(teacherId)) continue;
-			chosen.add(teachers.findById(teacherId)
+			chosen.add(teacherRepo.findById(teacherId)
 					.orElseThrow(() -> new IllegalArgumentException("A chosen teacher no longer exists.")));
 		}
 		return chosen;
 	}
 
 	private Student locked(Long id) {
-		return students.findLockedById(id)
+		return studentRepo.findLockedById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student account not found."));
 	}
 }

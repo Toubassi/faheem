@@ -46,15 +46,15 @@
                 <p class="text-sm font-bold uppercase tracking-widest text-white/80">Right now</p>
                 <c:choose>
                     <c:when test="${not empty upNext}">
-                        <h3 class="mt-1 max-w-[80%] font-fun text-2xl font-bold leading-tight"><c:out value="${upNext.subjectName()}"/>: <c:out value="${upNext.topicName()}"/></h3>
+                        <h3 class="mt-1 max-w-[80%] font-fun text-2xl font-bold leading-tight"><c:out value="${upNext.subjectName()}"/></h3>
                         <p class="mt-1 text-white/85">Page <c:out value="${upNext.stepNumber()}"/> of <c:out value="${upNext.stepCount()}"/> on your learning path</p>
-                        <c:url var="upNextUrl" value="/student/learning-path"><c:param name="subjectId" value="${upNext.subjectId()}"/></c:url>
+                        <c:url var="upNextUrl" value="/student/learning-path"><c:param name="pathId" value="${upNext.pathId()}"/></c:url>
                         <a class="mt-4 inline-flex min-h-[3rem] self-start items-center gap-2 rounded-full bg-white px-6 font-fun text-lg font-bold text-brand no-underline shadow-[0_4px_0_rgba(0,0,0,.2)] transition hover:-translate-y-0.5 hover:text-brand-hover active:translate-y-0.5 active:shadow-none" href="<c:out value='${upNextUrl}'/>">Continue <span aria-hidden="true">&rarr;</span></a>
                     </c:when>
-                    <c:when test="${not empty focusTopic}">
-                        <h3 class="mt-1 max-w-[80%] font-fun text-2xl font-bold leading-tight">Review <c:out value="${focusTopic.name}"/></h3>
-                        <p class="mt-1 text-white/85"><c:out value="${focusTopic.subjectName}"/> &middot; a little more practice will help here</p>
-                        <a class="mt-4 inline-flex min-h-[3rem] self-start items-center gap-2 rounded-full bg-white px-6 font-fun text-lg font-bold text-brand no-underline shadow-[0_4px_0_rgba(0,0,0,.2)] transition hover:-translate-y-0.5 hover:text-brand-hover" href="<c:url value='/student/subjects/${focusTopic.subjectId}'/>">Let's go <span aria-hidden="true">&rarr;</span></a>
+                    <c:when test="${not empty focusSubject}">
+                        <h3 class="mt-1 max-w-[80%] font-fun text-2xl font-bold leading-tight">Review <c:out value="${focusSubject.subjectName}"/></h3>
+                        <p class="mt-1 text-white/85"><c:out value="${focusSubject.mastery}"/>% so far &middot; a little more practice will help here</p>
+                        <a class="mt-4 inline-flex min-h-[3rem] self-start items-center gap-2 rounded-full bg-white px-6 font-fun text-lg font-bold text-brand no-underline shadow-[0_4px_0_rgba(0,0,0,.2)] transition hover:-translate-y-0.5 hover:text-brand-hover" href="<c:url value='/student/subjects/${focusSubject.subjectId}'/>">Let's go <span aria-hidden="true">&rarr;</span></a>
                     </c:when>
                     <c:otherwise>
                         <h3 class="mt-1 font-fun text-2xl font-bold leading-tight">You're all caught up!</h3>
@@ -131,7 +131,6 @@
                     </li>
                 </c:forEach>
             </ul>
-            <c:if test="${not empty chestStatus}"><p class="mt-3 rounded-xl bg-good-tint px-4 py-2 font-semibold text-good-text" role="status"><c:out value="${chestStatus}"/></p></c:if>
             <div class="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border-2 border-dashed border-brand-pale p-4">
                 <c:choose>
                     <c:when test="${chestOpened}">

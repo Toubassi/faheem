@@ -1,0 +1,89 @@
+<%-- The teacher and admin sidebar: the same shape as the student one
+     (student-classroom-nav.jspf), with the Faheem logo and فهيم on top.
+     teacher-classroom-nav.jspf and admin-nav.jspf set staffArea
+     ('teacher' or 'admin') and then include this file.
+     Each page body has lg:pl-[var(--sidebar-w)] to make room for it. --%>
+<c:set var="navBack" value="${requestScope['jakarta.servlet.forward.request_uri']}${empty requestScope['jakarta.servlet.forward.query_string'] ? '' : '?'}${requestScope['jakarta.servlet.forward.query_string']}"/>
+<c:set var="navLink" value="sidebar-link flex min-h-[2.75rem] items-center gap-3 rounded-2xl px-3 py-2 text-[16px] font-semibold text-muted no-underline transition-colors hover:bg-brand-tint hover:text-brand focus-visible:outline-2 aria-[current=page]:bg-brand aria-[current=page]:text-white aria-[current=page]:shadow-[0_4px_0_var(--brand-hover)]"/>
+<c:set var="navHome" value="${staffArea eq 'admin' ? '/admin' : '/teacher/dashboard'}"/>
+<c:set var="navLogo">
+    <a class="flex shrink-0 items-center gap-2.5 text-ink no-underline hover:opacity-80" href="<c:url value='${navHome}'/>" aria-label="Faheem home">
+        <img class="h-9 w-9" src="<c:url value='/images/faheem-mark.svg'/>" alt="">
+        <span class="sidebar-label grid leading-none">
+            <span class="font-arabic text-[1.25rem]" lang="ar" dir="rtl">&#x641;&#x64E;&#x647;&#x650;&#x64A;&#x645;</span>
+            <span class="mt-1 font-display text-[.6rem] font-semibold uppercase tracking-[.18em] text-faint">Faheem</span>
+        </span>
+    </a>
+</c:set>
+
+<header class="sticky top-0 z-40 flex min-h-[3.75rem] items-center gap-3 border-b border-line bg-card/95 px-3 backdrop-blur lg:hidden">
+    ${navLogo}
+    <button class="ml-auto grid h-11 w-11 cursor-pointer place-items-center rounded-xl border-2 border-line bg-card text-xl text-ink hover:border-brand hover:text-brand" type="button" aria-controls="staff-sidebar" aria-expanded="false" data-sidebar-open>
+        <span aria-hidden="true">&#x2630;</span><span class="sr-only">Open menu</span>
+    </button>
+</header>
+<div class="fixed inset-0 z-40 hidden bg-black/40 lg:hidden" data-sidebar-backdrop></div>
+<div class="sidebar-glow hidden lg:block" aria-hidden="true"></div>
+
+<aside id="staff-sidebar" class="fixed inset-y-0 left-0 z-50 flex w-64 lg:w-[var(--sidebar-w)] -translate-x-full flex-col gap-5 overflow-y-auto border-r border-line glass-sidebar p-4 max-lg:bg-card transition-transform max-lg:invisible data-[open=true]:visible data-[open=true]:translate-x-0 lg:translate-x-0" aria-label="${staffArea eq 'admin' ? 'Admin' : 'Teacher'} menu" data-sidebar>
+    <div class="flex items-center justify-between">
+        ${navLogo}
+        <button class="grid h-11 w-11 cursor-pointer place-items-center rounded-xl text-xl text-muted hover:bg-brand-tint hover:text-brand lg:hidden" type="button" data-sidebar-close>
+            <span aria-hidden="true">&#x2715;</span><span class="sr-only">Close menu</span>
+        </button>
+    </div>
+
+    <%-- Who is signed in. --%>
+    <div class="flex items-center gap-3 rounded-2xl border border-line p-2">
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand font-fun text-xl font-bold text-white" aria-hidden="true">
+            <c:out value="${empty navStaffName ? '?' : navStaffName.substring(0, 1).toUpperCase()}"/>
+        </span>
+        <span class="sidebar-label min-w-0 flex-1">
+            <span class="block truncate font-fun text-lg font-bold leading-tight text-ink"><c:out value="${navStaffName}"/></span>
+            <span class="block text-[14px] text-muted">${staffArea eq 'admin' ? 'Admin' : 'Teacher'}</span>
+        </span>
+    </div>
+
+    <c:choose>
+        <c:when test="${staffArea eq 'admin'}">
+            <nav class="grid gap-1" aria-label="Admin navigation">
+                <a class="${navLink}" title="Overview" href="<c:url value='/admin'/>"<c:if test="${adminSection eq 'overview'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F3E0;</span><span class="sidebar-label">Overview</span></a>
+                <a class="${navLink}" title="Schools" href="<c:url value='/admin/schools'/>"<c:if test="${adminSection eq 'schools'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F3EB;</span><span class="sidebar-label">Schools</span></a>
+                <a class="${navLink}" title="Teachers" href="<c:url value='/admin/teachers'/>"<c:if test="${adminSection eq 'teachers'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F9D1;&#x200D;&#x1F3EB;</span><span class="sidebar-label">Teachers</span></a>
+                <a class="${navLink}" title="Students" href="<c:url value='/admin/students'/>"<c:if test="${adminSection eq 'students'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F393;</span><span class="sidebar-label">Students</span></a>
+                <a class="${navLink}" title="Revenue" href="<c:url value='/admin/revenue'/>"<c:if test="${adminSection eq 'revenue'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F4B0;</span><span class="sidebar-label">Revenue</span></a>
+                <a class="${navLink}" title="Admins" href="<c:url value='/admin/admins'/>"<c:if test="${adminSection eq 'admins'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F6E1;&#xFE0F;</span><span class="sidebar-label">Admins</span></a>
+            </nav>
+        </c:when>
+        <c:otherwise>
+            <nav class="grid gap-1" aria-label="Teacher navigation">
+                <a class="${navLink}" title="Dashboard" href="<c:url value='/teacher/dashboard'/>"<c:if test="${teacherSection eq 'dashboard'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F3E0;</span><span class="sidebar-label">Dashboard</span></a>
+                <a class="${navLink}" title="My Students" href="<c:url value='/teacher/students'/>"<c:if test="${teacherSection eq 'students'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F393;</span><span class="sidebar-label">My Students</span></a>
+                <a class="${navLink}" title="My Subjects" href="<c:url value='/teacher/subjects'/>"<c:if test="${teacherSection eq 'subjects'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F4DA;</span><span class="sidebar-label">My Subjects</span></a>
+                <a class="${navLink}" title="Assessments" href="<c:url value='/teacher/assessments'/>"<c:if test="${teacherSection eq 'assessments'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F4DD;</span><span class="sidebar-label">Assessments</span></a>
+                <a class="${navLink}" title="Create Learning Path" href="<c:url value='/teacher/learning-paths'/>"<c:if test="${teacherSection eq 'paths'}"> aria-current="page"</c:if>><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F5FA;&#xFE0F;</span><span class="sidebar-label">Create Learning Path</span></a>
+            </nav>
+        </c:otherwise>
+    </c:choose>
+
+    <div class="mt-auto grid gap-1 border-t border-line pt-4">
+        <c:if test="${staffArea ne 'admin'}">
+            <%-- Dark / light switch; nav-menu.js shows the opposite of the screen. --%>
+            <form method="post" action="<c:url value='/teacher/theme'/>">
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                <input type="hidden" name="back" value="<c:out value='${navBack}'/>">
+                <input type="hidden" name="theme" value="${currentTheme eq 'dark' ? 'light' : 'dark'}" data-theme-next>
+                <button class="${navLink} w-full cursor-pointer border-0 bg-transparent text-left" type="submit" title="Dark mode" data-theme-toggle><span aria-hidden="true">&#x1F319;</span> Dark mode</button>
+            </form>
+        </c:if>
+        <form method="post" action="<c:url value='/logout'/>">
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+            <button class="${navLink} w-full cursor-pointer border-0 bg-transparent text-left !text-warn-text hover:!bg-warn-tint" type="submit" title="Sign out"><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F44B;</span><span class="sidebar-label">Sign out</span></button>
+            </form>
+        <button class="sidebar-link hidden min-h-[2.75rem] cursor-pointer items-center gap-3 rounded-2xl border-0 bg-transparent px-3 text-[15px] font-semibold text-muted hover:bg-brand-tint hover:text-brand lg:flex" type="button" aria-controls="staff-sidebar" aria-expanded="true" data-sidebar-toggle>
+            <span class="w-6 text-center text-xl" aria-hidden="true" data-sidebar-toggle-icon>&#x00AB;</span><span class="sidebar-label">Close menu</span>
+        </button>
+    </div>
+</aside>
+<%@ include file="page-feedback.jspf" %>
+<script src="<c:url value='/js/nav-menu.js'/>" defer></script>

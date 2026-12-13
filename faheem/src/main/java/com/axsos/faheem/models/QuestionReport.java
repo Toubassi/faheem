@@ -27,9 +27,10 @@ public class QuestionReport {
 	@JoinColumn(name="student_id", nullable=false)
 	private Student student;
 
-	@ManyToOne(fetch=FetchType.LAZY, optional=false)
-	@JoinColumn(name="topic_id", nullable=false)
-	private Topic topic;
+	// nullable in the database only so the column can be added to old rows (see SubjectMigration)
+	@ManyToOne(fetch=FetchType.LAZY)
+	@JoinColumn(name="subject_id")
+	private Subject subject;
 
 	@Column(nullable=false, length=500)
 	private String questionText;
@@ -48,10 +49,10 @@ public class QuestionReport {
 
 	public QuestionReport() {}
 
-	public QuestionReport(Student student, Topic topic, String questionText, String studentAnswer,
+	public QuestionReport(Student student, Subject subject, String questionText, String studentAnswer,
 			String correctAnswer, LocalDateTime createdAt) {
 		this.student = student;
-		this.topic = topic;
+		this.subject = subject;
 		this.questionText = cut(questionText, 500);
 		this.studentAnswer = cut(studentAnswer, 200);
 		this.correctAnswer = cut(correctAnswer, 200);
@@ -64,7 +65,7 @@ public class QuestionReport {
 
 	public Long getId() { return id; }
 	public Student getStudent() { return student; }
-	public Topic getTopic() { return topic; }
+	public Subject getSubject() { return subject; }
 	public String getQuestionText() { return questionText; }
 	public String getStudentAnswer() { return studentAnswer; }
 	public String getCorrectAnswer() { return correctAnswer; }

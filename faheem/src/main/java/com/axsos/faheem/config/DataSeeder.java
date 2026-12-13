@@ -11,19 +11,17 @@ import com.axsos.faheem.models.Student;
 import com.axsos.faheem.models.StudentProgress;
 import com.axsos.faheem.models.Subject;
 import com.axsos.faheem.models.Teacher;
-import com.axsos.faheem.models.Topic;
 import com.axsos.faheem.repositories.StudentProgressRepository;
 import com.axsos.faheem.repositories.StudentRepository;
 import com.axsos.faheem.repositories.SubjectRepository;
 import com.axsos.faheem.repositories.TeacherRepository;
-import com.axsos.faheem.repositories.TopicRepository;
 
 /*
  * ================================================================
  * TEST DATA ONLY - DELETE THIS FILE BEFORE SUBMITTING
  * ================================================================
  *
- * Puts one teacher, one student, three subjects, their topics and a
+ * Puts two teachers, two students, four subjects and a
  * set of progress rows into the database so the subject pages have
  * something real to show.
  *
@@ -49,20 +47,17 @@ public class DataSeeder implements CommandLineRunner {
 	private final TeacherRepository teacherRepo;
 	private final StudentRepository studentRepo;
 	private final SubjectRepository subjectRepo;
-	private final TopicRepository topicRepo;
 	private final StudentProgressRepository progressRepo;
 	private final PasswordEncoder passwordEncoder;
 
 	public DataSeeder(TeacherRepository teacherRepo,
 	                  StudentRepository studentRepo,
 	                  SubjectRepository subjectRepo,
-	                  TopicRepository topicRepo,
 	                  StudentProgressRepository progressRepo,
 	                  PasswordEncoder passwordEncoder) {
 		this.teacherRepo = teacherRepo;
 		this.studentRepo = studentRepo;
 		this.subjectRepo = subjectRepo;
-		this.topicRepo = topicRepo;
 		this.progressRepo = progressRepo;
 		this.passwordEncoder = passwordEncoder;
 	}
@@ -83,29 +78,16 @@ public class DataSeeder implements CommandLineRunner {
 		teacher.setPassword(passwordEncoder.encode("password123"));
 		teacherRepo.save(teacher);
 
-		// ---- subjects, each with its topics ----
+		// ---- subjects ----
 
 		Subject maths = saveSubject(teacher, "Mathematics",
 			"Numbers, algebra and the shapes behind them.", "📐");
-		Topic fractions  = saveTopic(maths, "Fractions",     "Parts of a whole, and how to compare them.");
-		Topic decimals   = saveTopic(maths, "Decimals",      "Place value and rounding.");
-		Topic equations  = saveTopic(maths, "Equations",     "Finding the unknown, one step at a time.");
-		saveTopic(maths, "Word problems", "Turning a sentence into a calculation.");
-		Topic geometry   = saveTopic(maths, "Geometry basics", "Angles, triangles and area.");
-		Topic ratios     = saveTopic(maths, "Ratios",        "Comparing quantities and scaling them.");
 
 		Subject physics = saveSubject(teacher, "Physics",
 			"How things move, push and carry energy.", "🧪");
-		Topic forces = saveTopic(physics, "Forces", "Push, pull and what balances out.");
-		Topic motion = saveTopic(physics, "Motion", "Speed, distance and time together.");
-		Topic energy = saveTopic(physics, "Energy", "Where it comes from and where it goes.");
-		Topic waves  = saveTopic(physics, "Waves",  "Sound, light and what they share.");
 
 		Subject english = saveSubject(teacher, "English",
 			"Reading closely and writing clearly.", "📚");
-		Topic grammar = saveTopic(english, "Grammar", "Sentence structure and punctuation.");
-		Topic reading = saveTopic(english, "Reading", "Finding the point of a passage.");
-		Topic writing = saveTopic(english, "Writing", "Building a paragraph that holds up.");
 
 		// ---- a second teacher, so the many-to-many is visible ----
 
@@ -118,8 +100,6 @@ public class DataSeeder implements CommandLineRunner {
 
 		Subject chemistry = saveSubject(sara, "Chemistry",
 			"Atoms, reactions and what holds matter together.", "\u2697\uFE0F");
-		Topic atoms  = saveTopic(chemistry, "Atoms",     "What everything is built from.");
-		Topic bonds  = saveTopic(chemistry, "Bonding",   "Why atoms stick to each other.");
 
 		// ---- the student, assigned all three subjects ----
 
@@ -144,31 +124,13 @@ public class DataSeeder implements CommandLineRunner {
 		student.setAssignedSubjects(assigned);
 		studentRepo.save(student);
 
-		// ---- progress: one row per topic they have attempted ----
-		// Mathematics averages ~52% with two weak topics
-		saveProgress(student, fractions, 90, 12);
-		saveProgress(student, decimals,  72,  8);
-		saveProgress(student, equations, 30,  3);
-		saveProgress(student, geometry,  65,  6);
-		saveProgress(student, ratios,    58,  5);
-		// "Word problems" gets no row on purpose: never attempted, so the
-		// page shows it at 0% and counts it as weak.
-
-		// Physics averages ~71% with one weak topic
-		saveProgress(student, forces, 82, 9);
-		saveProgress(student, motion, 88, 11);
-		saveProgress(student, energy, 76, 7);
-		saveProgress(student, waves,  40, 4);
-
-		// English fully mastered
-		saveProgress(student, grammar, 95, 14);
-		saveProgress(student, reading, 90, 10);
-		saveProgress(student, writing, 85, 9);
+		// ---- progress: one row per subject ----
+		saveProgress(student, maths,   62, 34);
+		saveProgress(student, physics, 71, 31);
+		saveProgress(student, english, 90, 33);
 
 		// ---- a second student, taught by Sara only ----
-		// So when Bashar signs in, Lina is under "My students" and Omar is
-		// under "Other students" - which is what makes the two lists and
-		// the "add a teacher" flow testable.
+		// So when Bashar signs in he sees Lina but never Omar.
 
 		Student omar = new Student();
 		omar.setFirstName("Omar");
@@ -180,8 +142,7 @@ public class DataSeeder implements CommandLineRunner {
 		omar.setAssignedSubjects(new ArrayList<>(List.of(chemistry)));
 		studentRepo.save(omar);
 
-		saveProgress(omar, atoms, 70, 6);
-		saveProgress(omar, bonds, 35, 2);
+		saveProgress(omar, chemistry, 55, 8);
 
 		System.out.println("[DataSeeder] test data created.");
 		System.out.println("[DataSeeder]   teachers: teacher@faheem.test, sara@faheem.test");
@@ -200,18 +161,10 @@ public class DataSeeder implements CommandLineRunner {
 		return subjectRepo.save(subject);
 	}
 
-	private Topic saveTopic(Subject subject, String name, String description) {
-		Topic topic = new Topic();
-		topic.setName(name);
-		topic.setDescription(description);
-		topic.setSubject(subject);
-		return topicRepo.save(topic);
-	}
-
-	private void saveProgress(Student student, Topic topic, int mastery, int activities) {
+	private void saveProgress(Student student, Subject subject, int mastery, int activities) {
 		StudentProgress progress = new StudentProgress();
 		progress.setStudent(student);
-		progress.setTopic(topic);
+		progress.setSubject(subject);
 		progress.setMasteryPercentage(mastery);
 		progress.setCompletedActivities(activities);
 		progressRepo.save(progress);
