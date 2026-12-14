@@ -89,7 +89,7 @@ public class AdminStudentController {
 
 	// assign, move or unassign teachers: the ticked boxes become the student's teachers
 	@PostMapping("/{id}/teachers")
-	public String setTeachers(@PathVariable Long id, @RequestParam(required = false) List<Long> teacherIds,
+	public String setTeachers(@PathVariable Long id, List<Long> teacherIds,
 			RedirectAttributes redirect) {
 		try {
 			studentService.setTeachers(id, teacherIds);

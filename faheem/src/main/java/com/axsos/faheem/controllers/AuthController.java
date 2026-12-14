@@ -17,18 +17,13 @@ public class AuthController {
 
 	@GetMapping("/login")
 	public String login(Authentication authentication, Model model) {
-		String home = SecurityConfig.homePath(authentication);
-		if (!"/login".equals(home)) return "redirect:" + home;
+		String home = SecurityConfig.homePath(authentication); 
+		if (!"/login".equals(home)) return "redirect:" + home; //prevents already logged in users to go to the login page
 		model.addAttribute("currentPage", "login");
 		return "auth-book";
 	}
 
-	/*
-	 * Teacher self-registration is CLOSED. Teacher accounts are created by
-	 * the admin (/admin/teachers). This page only tells a teacher who to
-	 * ask; the old POST /register handler was removed, so nothing can be
-	 * created from here.
-	 */
+
 	@GetMapping("/register")
 	public String register(Authentication authentication, Model model) {
 		String home = SecurityConfig.homePath(authentication);
