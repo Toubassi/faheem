@@ -43,13 +43,13 @@ public class StudentLearningPathController {
 		Long studentId = StudentPrincipal.idOf(authentication);
 		List<LearningPath> paths = learningPathService.pathsOf(studentId);
 		LearningPath path = learningPathService.selected(paths, pathId);
-		List<LearningPathItem> steps = path == null ? List.of() : path.getItems();
+		List<LearningPathItem> steps = learningPathService.getSteps(path);
 		model.addAttribute("student", studentService.find(studentId));
 		model.addAttribute("paths", paths);
 		model.addAttribute("path", path);
 		model.addAttribute("steps", steps);
-		model.addAttribute("completedSteps", path == null ? 0 : path.getCompletedCount());
-		model.addAttribute("nextStep", steps.stream().filter(step -> !step.isCompleted()).findFirst().orElse(null));
+		model.addAttribute("completedSteps", learningPathService.getCompletedSteps(path));
+		model.addAttribute("nextStep", learningPathService.getNextStep(steps));
 		model.addAttribute("masteryBySubject", studentService.masteryBySubject(studentId));
 		model.addAttribute("pageNames", learningPathService.pageNames(steps.size()));
 		model.addAttribute("goldPackStep", StudentRewardsService.GOLD_PACK_STEP);

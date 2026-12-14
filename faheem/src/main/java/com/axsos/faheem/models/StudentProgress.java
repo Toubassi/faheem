@@ -25,7 +25,7 @@ import jakarta.validation.constraints.Min;
 @Entity
 @Table(
 	name="subject_progress",
-	uniqueConstraints=@UniqueConstraint(columnNames={"student_id","subject_id"})
+	uniqueConstraints=@UniqueConstraint(columnNames={"student_id","subject_id"})//unique paths for the subjects
 )
 public class StudentProgress {
 

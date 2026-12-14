@@ -39,9 +39,10 @@ public class AdminTeacherController {
 		return showTeachers(model, List.of());
 	}
 
-	@PostMapping
+	//No path because of the request mapping above
+	@PostMapping 
 	public String create(@Valid @ModelAttribute("form") TeacherRegistrationForm form, BindingResult bindingResult,
-			@RequestParam(required = false) Long schoolId, Model model, RedirectAttributes redirect) {
+			Long schoolId, Model model, RedirectAttributes redirect) {
 		List<String> errors = new ArrayList<>(teacherService.problemsWith(form));
 		bindingResult.getAllErrors().forEach(error -> errors.add(error.getDefaultMessage()));
 		if (!errors.isEmpty()) {

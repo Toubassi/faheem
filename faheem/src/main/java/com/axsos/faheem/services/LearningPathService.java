@@ -74,6 +74,35 @@ public class LearningPathService {
 		return paths.stream().filter(path -> path.getId().equals(pathId)).findFirst()
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Learning path not found."));
 	}
+	
+	// Retrieve the steps of the selected learning path.
+	public List<LearningPathItem> getSteps(LearningPath path) {
+	    if (path == null) {
+	        return List.of();
+	    }
+
+	    return path.getItems();
+	}
+
+	// Retrieve the number of completed steps.
+	public Long getCompletedSteps(LearningPath path) {
+	    if (path == null) {
+	        return null;
+	    }
+
+	    return path.getCompletedCount();
+	}
+
+	// Find the first incomplete step.
+	public LearningPathItem getNextStep(List<LearningPathItem> steps) {
+	    for (LearningPathItem step : steps) {
+	        if (!step.isCompleted()) {
+	            return step;
+	        }
+	    }
+
+	    return null;
+	}
 
 	// "First page", "Second page"... then "Page 11" after the tenth.
 	public List<String> pageNames(int count) {

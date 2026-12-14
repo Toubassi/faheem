@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotEmpty;
 @Table(name = "tutor_turns", indexes = {
         @Index(name = "tutor_student_subject_time_idx", columnList = "student_id,subject_id,created_at"),
         @Index(name = "tutor_expiry_idx", columnList = "created_at")
-})
+}) //we are using @index to improve queries since we are deleting the chats every 3 days automatically
 public class TutorTurn {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

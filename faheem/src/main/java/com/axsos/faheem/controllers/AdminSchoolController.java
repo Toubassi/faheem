@@ -7,7 +7,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.axsos.faheem.dto.SchoolAccount;
@@ -40,8 +39,8 @@ public class AdminSchoolController {
 	}
 
 	@PostMapping("/admin/schools")
-	public String create(@RequestParam(defaultValue = "") String name, @RequestParam(defaultValue = "") String plan,
-			@RequestParam(defaultValue = "") String price, @RequestParam(defaultValue = "") String startDate,
+	public String create(String name, String plan,
+			 String price, String startDate,
 			RedirectAttributes redirect) {
 		try {
 			var school = schoolService.create(name, plan, price, startDate);
@@ -72,9 +71,9 @@ public class AdminSchoolController {
 	}
 
 	@PostMapping("/admin/schools/{id}")
-	public String edit(@PathVariable Long id, @RequestParam(defaultValue = "") String name,
-			@RequestParam(defaultValue = "") String plan, @RequestParam(defaultValue = "") String price,
-			@RequestParam(defaultValue = "") String startDate, RedirectAttributes redirect) {
+	public String edit(@PathVariable Long id, String name,
+			String plan, String price,
+			String startDate, RedirectAttributes redirect) {
 		try {
 			schoolService.edit(id, name, plan, price, startDate);
 			redirect.addFlashAttribute("status", "School updated.");
@@ -97,7 +96,7 @@ public class AdminSchoolController {
 	}
 
 	@PostMapping("/admin/schools/{id}/teachers")
-	public String addTeacher(@PathVariable Long id, @RequestParam(required = false) Long teacherId,
+	public String addTeacher(@PathVariable Long id, Long teacherId,
 			RedirectAttributes redirect) {
 		if (teacherId == null) {
 			redirect.addFlashAttribute("error", "Choose a teacher.");
@@ -120,9 +119,9 @@ public class AdminSchoolController {
 	}
 
 	@PostMapping("/admin/schools/{id}/payments")
-	public String recordPayment(@PathVariable Long id, @RequestParam(defaultValue = "") String amount,
-			@RequestParam(defaultValue = "") String paidDate, @RequestParam(defaultValue = "") String periodStart,
-			@RequestParam(defaultValue = "") String periodEnd, RedirectAttributes redirect) {
+	public String recordPayment(@PathVariable Long id, String amount,
+			String paidDate, String periodStart,
+			String periodEnd, RedirectAttributes redirect) {
 		try {
 			schoolService.recordPayment(id, amount, paidDate, periodStart, periodEnd);
 			redirect.addFlashAttribute("status", "Payment recorded.");

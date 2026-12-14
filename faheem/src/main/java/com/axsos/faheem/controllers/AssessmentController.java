@@ -40,7 +40,8 @@ public class AssessmentController {
 
     @GetMapping("/student/assessments/{id}")
     public String take(@PathVariable Long id, Authentication authentication, Model model,
-            RedirectAttributes redirect) {
+            RedirectAttributes redirect //this is for temporary data to show (the flash attributes)
+            ) {
         Long studentId = StudentPrincipal.idOf(authentication);
         if (!studentAssessmentService.canStart(studentId, id)) {
             redirect.addFlashAttribute("error", "You cannot start this assessment again until your teacher asks for a retake.");

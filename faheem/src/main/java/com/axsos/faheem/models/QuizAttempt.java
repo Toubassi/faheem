@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hibernate.annotations.ColumnDefault;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -62,16 +64,7 @@ public class QuizAttempt {
 	@Column(unique = true, length = 36)
 	private String submissionToken;
 
-	/*
-	 * Teacher review. Every new try starts as WAITING; the teacher who owns
-	 * the subject then marks it PASSED or RETAKE.
-	 *   PASSED  - the XP is given and the learning path step is completed.
-	 *   RETAKE  - exactly ONE new try opens for this assessment.
-	 * NOT_PASSED was used before Retake existed and is read like RETAKE.
-	 * Nullable on purpose: attempts saved before reviews existed stay null,
-	 * which means "no review needed", so MySQL can add the column to a table
-	 * that already has rows.
-	 */
+
 	public static final String WAITING = "WAITING";
 	public static final String PASSED = "PASSED";
 	public static final String RETAKE = "RETAKE";
@@ -96,7 +89,7 @@ public class QuizAttempt {
 	// True once the XP of this try was added to the student (only on PASSED).
 	// OUTSIDE THE BASICS: @ColumnDefault, same reason as Teacher.disabled -
 	// a NOT NULL column added to a table with rows needs a default value.
-	@org.hibernate.annotations.ColumnDefault("false")
+	@ColumnDefault("false")
 	@Column(nullable = false)
 	private boolean xpAwarded = false;
 
