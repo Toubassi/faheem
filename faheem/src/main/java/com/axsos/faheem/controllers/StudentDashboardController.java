@@ -39,7 +39,7 @@ public class StudentDashboardController {
 		return "student-dashboard";
 	}
 
-	// OUTSIDE THE BASICS: @ResponseBody returns JSON for the challenge card's script.
+	// @ResponseBody returns JSON for the challenge card's script.
 	@GetMapping("/student/dashboard/daily-challenge")
 	@ResponseBody
 	public DailyChallengeService.Challenge dailyChallenge(Authentication authentication) {
@@ -61,7 +61,7 @@ public class StudentDashboardController {
 		} else {
 			redirect.addFlashAttribute("error", "Finish all of today's quests to open the chest.");
 		}
-		return "redirect:/student/dashboard#quests";
+		return "redirect:/student/dashboard#quests"; //using # because its i=on the dashboard not a whole page
 	}
 
 	@GetMapping("/student/leaderboards")

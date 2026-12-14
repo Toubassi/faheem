@@ -33,8 +33,8 @@ public class PracticeController {
     }
 
     @GetMapping
-    public String current(@PathVariable Long subjectId, @RequestParam(defaultValue = "false") boolean restart,
-            @RequestParam(defaultValue = "") String from,
+    public String current(@PathVariable Long subjectId, boolean restart,
+            String from,
             @RequestHeader(name = "X-Requested-With", defaultValue = "") String requestedWith,
             Authentication authentication, HttpSession session, Model model) {
         model.addAllAttributes(practiceService.current(StudentPrincipal.idOf(authentication), subjectId, restart, session));
@@ -44,7 +44,7 @@ public class PracticeController {
 
     @PostMapping
     public String answer(@PathVariable Long subjectId, @RequestParam String token, @RequestParam int choice,
-            @RequestParam(defaultValue = "") String from,
+           String from,
             @RequestHeader(name = "X-Requested-With", defaultValue = "") String requestedWith,
             Authentication authentication, HttpSession session, Model model) {
         model.addAllAttributes(practiceService.answer(StudentPrincipal.idOf(authentication), subjectId, token, choice, session));

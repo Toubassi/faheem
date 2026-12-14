@@ -18,9 +18,6 @@ import com.axsos.faheem.forms.AdminForm;
 import com.axsos.faheem.models.Admin;
 import com.axsos.faheem.services.AdminService;
 
-/**
- * Admin Admins page: every admin, and a form any admin can use to add one.
- */
 @Controller
 @RequestMapping("/admin/admins")
 public class AdminAccountController {
