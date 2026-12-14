@@ -1,4 +1,4 @@
-// Menu helpers for students and teachers:
+// Menu helpers for student and staff pages:
 // 1. the profile menu closes when you click outside it or press Escape;
 // 2. the dark/light switch always offers the opposite of what is on screen
 //    (with "Match my device", only the browser knows which one that is);
@@ -75,11 +75,11 @@
     if (next && toggle) {
         const dark = document.documentElement.getAttribute("data-theme") === "dark";
         next.value = dark ? "light" : "dark";
-        // The words sit in .sidebar-label so a closed sidebar shows only the icon.
-        toggle.innerHTML = dark
-            ? '<span class="w-6 text-center text-xl" aria-hidden="true">&#x2600;&#xFE0F;</span><span class="sidebar-label">Light mode</span>'
-            : '<span class="w-6 text-center text-xl" aria-hidden="true">&#x1F319;</span><span class="sidebar-label">Dark mode</span>';
-        toggle.title = dark ? "Light mode" : "Dark mode";
+        const label = dark ? "Light mode" : "Dark mode";
+        toggle.querySelector("[data-theme-icon]").textContent = dark ? "\u2600\uFE0F" : "\u{1F319}";
+        toggle.querySelector("[data-theme-label]").textContent = label;
+        toggle.title = label;
+        toggle.setAttribute("aria-label", label);
     }
 })();
 

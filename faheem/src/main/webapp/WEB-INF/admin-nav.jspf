@@ -1,5 +1,4 @@
 <%-- Admin menu: the shared staff sidebar. Each admin controller sets
-     adminSection to highlight its link. No dark/light switch: the theme is
-     saved on a teacher or student account, and admins do not have one. --%>
+     adminSection to highlight its link. --%>
 <c:set var="staffArea" value="admin"/>
 <%@ include file="staff-sidebar.jspf" %>

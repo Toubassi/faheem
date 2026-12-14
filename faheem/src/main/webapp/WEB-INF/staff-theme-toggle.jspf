@@ -1,0 +1,12 @@
+<c:set var="themeBack" value="${requestScope['jakarta.servlet.forward.request_uri']}${empty requestScope['jakarta.servlet.forward.query_string'] ? '' : '?'}${requestScope['jakarta.servlet.forward.query_string']}"/>
+<c:set var="darkTheme" value="${currentTheme eq 'dark'}"/>
+<c:set var="themeLabel" value="${darkTheme ? 'Light mode' : 'Dark mode'}"/>
+<form method="post" action="<c:url value='${themeAction}'/>">
+    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+    <input type="hidden" name="back" value="<c:out value='${themeBack}'/>">
+    <input type="hidden" name="theme" value="${darkTheme ? 'light' : 'dark'}" data-theme-next>
+    <button class="${themeButtonClass}" type="submit" title="${themeLabel}" aria-label="${themeLabel}" data-theme-toggle>
+        <span class="w-6 text-center text-xl" aria-hidden="true" data-theme-icon>${darkTheme ? '&#x2600;&#xFE0F;' : '&#x1F319;'}</span>
+        <span class="${themeLabelClass}" data-theme-label>${themeLabel}</span>
+    </button>
+</form>

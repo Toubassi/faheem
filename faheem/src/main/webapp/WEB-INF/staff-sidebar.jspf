@@ -3,7 +3,6 @@
      teacher-classroom-nav.jspf and admin-nav.jspf set staffArea
      ('teacher' or 'admin') and then include this file.
      Each page body has lg:pl-[var(--sidebar-w)] to make room for it. --%>
-<c:set var="navBack" value="${requestScope['jakarta.servlet.forward.request_uri']}${empty requestScope['jakarta.servlet.forward.query_string'] ? '' : '?'}${requestScope['jakarta.servlet.forward.query_string']}"/>
 <c:set var="navLink" value="sidebar-link flex min-h-[2.75rem] items-center gap-3 rounded-2xl px-3 py-2 text-[16px] font-semibold text-muted no-underline transition-colors hover:bg-brand-tint hover:text-brand focus-visible:outline-2 aria-[current=page]:bg-brand aria-[current=page]:text-white aria-[current=page]:shadow-[0_4px_0_var(--brand-hover)]"/>
 <c:set var="navHome" value="${staffArea eq 'admin' ? '/admin' : '/teacher/dashboard'}"/>
 <c:set var="navLogo">
@@ -67,15 +66,10 @@
     </c:choose>
 
     <div class="mt-auto grid gap-1 border-t border-line pt-4">
-        <c:if test="${staffArea ne 'admin'}">
-            <%-- Dark / light switch; nav-menu.js shows the opposite of the screen. --%>
-            <form method="post" action="<c:url value='/teacher/theme'/>">
-                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
-                <input type="hidden" name="back" value="<c:out value='${navBack}'/>">
-                <input type="hidden" name="theme" value="${currentTheme eq 'dark' ? 'light' : 'dark'}" data-theme-next>
-                <button class="${navLink} w-full cursor-pointer border-0 bg-transparent text-left" type="submit" title="Dark mode" data-theme-toggle><span aria-hidden="true">&#x1F319;</span> Dark mode</button>
-            </form>
-        </c:if>
+        <c:set var="themeAction" value="${staffArea eq 'admin' ? '/admin/theme' : '/teacher/theme'}"/>
+        <c:set var="themeButtonClass" value="${navLink} w-full cursor-pointer border-0 bg-transparent text-left"/>
+        <c:set var="themeLabelClass" value="sidebar-label"/>
+        <%@ include file="staff-theme-toggle.jspf" %>
         <form method="post" action="<c:url value='/logout'/>">
             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
             <button class="${navLink} w-full cursor-pointer border-0 bg-transparent text-left !text-warn-text hover:!bg-warn-tint" type="submit" title="Sign out"><span class="w-6 text-center text-xl" aria-hidden="true">&#x1F44B;</span><span class="sidebar-label">Sign out</span></button>

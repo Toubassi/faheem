@@ -54,6 +54,7 @@ public class CustomErrorViewResolver implements ErrorViewResolver {
 			view.addObject("heading", "Something went wrong");
 			view.addObject("message", "The problem is on our side, not yours. Try "
 					+ "again in a moment.");
+			view.addObject("reference", model.get("reference"));
 
 		} else {
 			view.addObject("heading", "Something went wrong");

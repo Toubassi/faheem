@@ -16,14 +16,27 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.context.DelegatingSecurityContextRepository;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.AndRequestMatcher;
+import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 import org.springframework.security.web.util.matcher.DispatcherTypeRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+	public static final String VERIFIED_ADMIN = "VERIFIED_ADMIN";
+
+	@Bean
+	public SecurityContextRepository securityContextRepository() {
+		return new DelegatingSecurityContextRepository(new RequestAttributeSecurityContextRepository(),
+				new HttpSessionSecurityContextRepository());
+	}
 
 	// Used later to hash passwords when we save a Student / Teacher.
 	@Bean
@@ -50,11 +63,15 @@ public class SecurityConfig {
 
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http,
-			AuthenticationSuccessHandler loginSuccessHandler) throws Exception {
+			AuthenticationSuccessHandler loginSuccessHandler, SecurityContextRepository contexts) throws Exception {
 		var paths = PathPatternRequestMatcher.withDefaults();
 		var teacherPages = paths.matcher("/teacher/**");
 		var studentPages = paths.matcher("/student/**");
 		var adminPages = paths.matcher("/admin/**");
+		var verifiedAdminPages = new OrRequestMatcher(paths.matcher("/admin/dashboard"), paths.matcher("/admin/data"),
+				paths.matcher("/admin/cash"), paths.matcher("/admin/curriculum/**"),
+				paths.matcher("/admin/reports/**"), paths.matcher("/admin/errors/**"));
+		var adminSignIn = new OrRequestMatcher(paths.matcher("/admin/login"), paths.matcher("/admin/verify"));
 		var privatePages = new OrRequestMatcher(teacherPages, studentPages, adminPages);
 		var viewForward = new AndRequestMatcher(new DispatcherTypeRequestMatcher(DispatcherType.FORWARD),
 				paths.matcher("/WEB-INF/**"));
@@ -62,12 +79,17 @@ public class SecurityConfig {
 		var forbidden = new AccessDeniedHandlerImpl();
 
 		http
+			.securityContext(context -> context.securityContextRepository(contexts))
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
-			.exceptionHandling(exceptions -> exceptions.accessDeniedHandler((request, response, denied) -> {
+			.exceptionHandling(exceptions -> exceptions
+				.defaultAuthenticationEntryPointFor(new LoginUrlAuthenticationEntryPoint("/admin/login"), verifiedAdminPages)
+				.defaultAuthenticationEntryPointFor(new LoginUrlAuthenticationEntryPoint("/login"), AnyRequestMatcher.INSTANCE)
+				.accessDeniedHandler((request, response, denied) -> {
 				// A request with an expired session can reach CSRF before the role check.
-				if (privatePages.matches(request)
+				if (privatePages.matches(request) && !adminSignIn.matches(request)
 						&& !trust.isAuthenticated(SecurityContextHolder.getContext().getAuthentication())) {
-					response.sendRedirect(request.getContextPath() + "/login");
+					response.sendRedirect(request.getContextPath()
+							+ (verifiedAdminPages.matches(request) ? "/admin/login" : "/login"));
 				} else {
 					forbidden.handle(request, response, denied);
 				}
@@ -75,6 +97,7 @@ public class SecurityConfig {
 			.authorizeHttpRequests(auth -> auth
 				// JSP rendering uses a forward. Controller forwards still need session and role checks.
 				.requestMatchers(viewForward).permitAll()
+				.requestMatchers(adminSignIn).permitAll()
 				.requestMatchers("/", "/login", "/error",
 				                 "/css/**", "/js/**", "/images/**").permitAll()
 				// Registration is closed: GET only shows "ask your admin". There is
@@ -82,6 +105,7 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.GET, "/register").permitAll()
 				.requestMatchers(teacherPages).hasRole("TEACHER")
 				.requestMatchers(studentPages).hasRole("STUDENT")
+				.requestMatchers(verifiedAdminPages).hasAuthority(VERIFIED_ADMIN)
 				// admins sign in on the same /login page; FaheemUserDetailsService gives them ROLE_ADMIN
 				.requestMatchers(adminPages).hasRole("ADMIN")
 				.anyRequest().authenticated()

@@ -32,7 +32,7 @@ import org.springframework.web.context.WebApplicationContext;
  * - MockMvc does not draw JSPs: a test sees the view name and the model,
  *   not the HTML.
  */
-@SpringBootTest(properties = {
+@SpringBootTest(classes = FaheemApplication.class, properties = {
 		"spring.datasource.url=jdbc:h2:mem:faheem_test;MODE=MySQL;DB_CLOSE_DELAY=-1",
 		"spring.datasource.username=sa",
 		"spring.datasource.password=",

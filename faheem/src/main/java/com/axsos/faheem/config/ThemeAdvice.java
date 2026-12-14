@@ -3,6 +3,7 @@ package com.axsos.faheem.config;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.SessionAttribute;
 
 import com.axsos.faheem.models.Theme;
 import com.axsos.faheem.repositories.StudentRepository;
@@ -23,6 +24,7 @@ import com.axsos.faheem.repositories.TeacherRepository;
  */
 @ControllerAdvice
 public class ThemeAdvice {
+	public static final String ADMIN_THEME = "adminTheme";
 
 	private final StudentRepository studentRepo;
 	private final TeacherRepository teacherRepo;
@@ -44,10 +46,14 @@ public class ThemeAdvice {
 	}
 
 	@ModelAttribute("currentTheme")
-	public String currentTheme(Authentication authentication) {
+	public String currentTheme(Authentication authentication,
+			@SessionAttribute(name = ADMIN_THEME, required = false) Theme adminTheme) {
 		// nobody signed in - the login page follows the device
 		if (authentication == null) {
 			return Theme.AUTO.getId();
+		}
+		if (authentication.getAuthorities().stream().anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()))) {
+			return adminTheme == null ? Theme.AUTO.getId() : adminTheme.getId();
 		}
 
 		/*
