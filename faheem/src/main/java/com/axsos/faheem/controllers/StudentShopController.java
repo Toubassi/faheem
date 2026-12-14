@@ -56,7 +56,7 @@ public class StudentShopController {
 	// Choose which bought skin the AI tutor wears ("" for the everyday look).
 	// subjectId keeps the open chat on the page after the change.
 	@PostMapping("/student/tutor/skin")
-	public String wear(@RequestParam(defaultValue = "") String skin, @RequestParam(required = false) Long subjectId,
+	public String wear(@RequestParam(required = false) String skin, @RequestParam(required = false) Long subjectId,
 			Authentication authentication, RedirectAttributes redirect) {
 		ShopItem chosen = ShopItem.fromCode(skin);
 		rewardsService.wearSkin(StudentPrincipal.idOf(authentication), chosen != null && chosen.isSkin() ? chosen : null);

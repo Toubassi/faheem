@@ -11,10 +11,6 @@ import com.axsos.faheem.dto.SchoolAccount;
 import com.axsos.faheem.services.AdminSchoolService;
 import com.axsos.faheem.services.AdminService;
 
-/**
- * Admin Overview. /admin/** is locked to ROLE_ADMIN in SecurityConfig;
- * admins sign in on the normal /login page.
- */
 @Controller
 public class AdminController {
 

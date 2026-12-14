@@ -23,8 +23,6 @@ import jakarta.validation.constraints.Size;
 
 import org.hibernate.annotations.ColumnDefault;
 
-
-
 @Entity
 @Table(name="teachers")
 public class Teacher {
