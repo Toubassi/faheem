@@ -65,7 +65,35 @@
     });
     password.form.addEventListener("submit", () => showPassword(false));
 
+    // Student / Teacher: both use the same form. The buttons only change what the
+    // first field is called. The choice is kept for this tab, so a teacher who
+    // mistypes the password does not come back to the student wording.
+    const picker = book.querySelector("[data-role-picker]");
+    const roleButtons = Array.from(picker.querySelectorAll("[data-role]"));
+    const identifier = document.getElementById("identifier");
+    const roles = {
+        student: { label: "Username", placeholder: "student123", hint: "The username your teacher gave you." },
+        teacher: { label: "Email", placeholder: "you@example.com", hint: "Teachers and admins sign in with their email." }
+    };
+    function chooseRole(role) {
+        roleButtons.forEach(button => button.setAttribute("aria-pressed", button.dataset.role === role));
+        book.querySelector("[data-identifier-label]").textContent = roles[role].label;
+        book.querySelector("[data-identifier-hint]").textContent = roles[role].hint;
+        identifier.placeholder = roles[role].placeholder;
+        try { sessionStorage.setItem("faheem-role", role); } catch (ignored) { /* storage blocked */ }
+    }
+    let savedRole;
+    try { savedRole = sessionStorage.getItem("faheem-role"); } catch (ignored) { /* storage blocked */ }
+    chooseRole(savedRole === "teacher" ? "teacher" : "student");
+    picker.hidden = false;
+    roleButtons.forEach(button => button.addEventListener("click", () => chooseRole(button.dataset.role)));
+
     function turn(forward) {
+        // On a phone the map sits above the page, so the turning paper covers only the page.
+        for (const part of [layer, shadow]) {
+            part.style.top = pages.login.offsetTop + "px";
+            part.style.height = pages.login.offsetHeight + "px";
+        }
         const width = pages.login.offsetWidth;
         const singlePage = narrow.matches;
         const stripCount = 18;
@@ -122,6 +150,7 @@
         if (next === current) return;
         settle();
         showPassword(false);
+        book.classList.add("no-cover");
         current = next;
         const registering = current === "register";
         document.title = (registering ? "Teacher accounts" : "Sign in") + " | Faheem";

@@ -1,189 +1,270 @@
+/* ===========================================================
+   The sign-in book (auth-book.jsp): a purple game world with an open
+   book. Page 1 is the school map, page 2 the sign-in form. The register
+   page is on the back of page 2 and auth-book.js turns the paper.
+
+   OUTSIDE COURSE BASICS: 3D transforms, @keyframes, SVG masks,
+   clip-path and color variables per theme. Every animation is inside
+   "prefers-reduced-motion: no-preference", so without them the page is
+   simply drawn finished.
+   =========================================================== */
 .auth-body {
-    --book-display: Georgia, "Times New Roman", serif;
+    --sans: Nunito, "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --display: Fredoka, "Arial Rounded MT Bold", Nunito, system-ui, sans-serif;
+    --game-line: #2b1d63;
+    --binding: #2b1d63;      --binding-side: #1b1145;
+    --page: #fffaf0;         --page-edge: #e6d9bd;   --gutter: #6b4f1f38;
+    --title: #6d4fd8;        --title-shadow: #2b1d63;
+    --link: var(--brand);    --field: #ffffff;       --field-line: #8d82b5;
+    --sea: #a9e2fb;          --sea-wave: #6cc3ec;    --trail: #e0342f;
+    --gold: #fbbf24;         --gold-side: #b45309;   --on-gold: #2b1d63;
+    --open: .1s;             /* when the map starts to appear */
     min-height: 100vh;
-    background: radial-gradient(ellipse at 45% 20%, var(--canvas) 10%, #ded6f7 100%);
+    background: #4a2fb8 radial-gradient(circle at 50% 45%, #8b72e8 0%, #4a2fb8 62%, #2e1a86 100%) fixed;
+}
+[data-theme="dark"] .auth-body {
+    --game-line: #0b0919;
+    --binding: #130d2e;      --binding-side: #07041a;
+    --page: #221b43;         --page-edge: #3d3369;   --gutter: #00000070;
+    --title: #b9a8ff;        --title-shadow: #0b0919;
+    --link: #b9a8ff;         --field: #171231;       --field-line: #7a6db3;
+    --sea: #1d4468;          --sea-wave: #32638d;    --trail: #ff7b72;
+    background: #251760 radial-gradient(circle at 50% 45%, #4b37a0 0%, #251760 62%, #140b3d 100%) fixed;
 }
 .book-scene {
-    display: grid;
-    place-items: center;
-    min-height: 100vh;
-    padding: 1rem clamp(.9rem, 4vw, 3rem) 1.25rem;
-    overflow: clip;
+    position: relative; z-index: 1; display: grid; place-items: center; min-height: 100vh;
+    padding: 1.25rem clamp(1rem, 4vw, 3rem) 2.5rem; overflow: clip;
 }
+
+/* ---------- Icons floating in the corners ---------- */
+.floaters { display: none; }
+.floater { position: fixed; width: clamp(4.5rem, 7.5vw, 8rem); aspect-ratio: 1; filter: drop-shadow(0 8px 0 #1b114566); }
+.floater-castle { top: 7%; left: 2.5%; rotate: -8deg; }
+.floater-trophy { top: 8%; right: 2.5%; rotate: 8deg; }
+.floater-chest { bottom: 8%; left: 2.5%; rotate: 6deg; }
+.floater-robot { right: 2.5%; bottom: 9%; rotate: -6deg; }
+/* Only where there is free space beside the book. */
+@media (min-width: 1180px) { .floaters { display: block; } }
+
+/* ---------- The book ---------- */
 .book-spread {
-    --paper-grain: repeating-linear-gradient(12deg, #63538306 0 1px, transparent 1px 4px),
-        repeating-linear-gradient(93deg, #63538305 0 1px, transparent 1px 7px);
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: min(100%, 62rem);
-    min-height: 33rem;
-    isolation: isolate;
-    perspective: 1500px;
+    position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 62rem); min-height: 37rem; perspective: 1700px;
 }
-.book-spread::before, .book-spread::after {
-    position: absolute;
-    z-index: -2;
-    pointer-events: none;
-    content: "";
-}
+.book-spread::before, .book-spread::after { position: absolute; z-index: -2; pointer-events: none; content: ""; }
 .book-spread::before {
-    inset: -7px -9px -15px;
-    border: 1px solid #37257f;
-    border-radius: .9rem 1rem 1rem .9rem;
-    background: repeating-linear-gradient(91deg, #ffffff08 0 1px, transparent 1px 3px), var(--brand-hover);
-    box-shadow: inset 0 0 0 3px #ffffff10, 0 20px 38px -14px #28204990, 0 9px 14px -7px #28204980;
+    inset: -.8rem -.9rem; border-radius: 1.4rem; background: var(--binding);
+    box-shadow: 0 .9rem 0 var(--binding-side), 0 2.2rem 2.5rem -.5rem #12093f99;
 }
+/* The edges of the other pages, seen under the open ones. */
 .book-spread::after {
-    inset: 3px 0 -9px;
-    border-radius: .4rem .6rem .8rem .7rem;
-    background: repeating-linear-gradient(to bottom, #a79bbb 0 1px, #e3dbf1 1px 3px);
-    box-shadow: 0 2px 2px #2d224a60;
+    inset: 0 -.3rem -.35rem; border-radius: .9rem;
+    background: repeating-linear-gradient(to bottom, var(--page-edge) 0 1px, var(--page) 1px 3px);
 }
-.book-leaf, .auth-page {
-    grid-row: 1;
-    background-color: #fffdfd;
-    background-image: var(--paper-grain);
-    min-width: 0;
+.book-leaf, .auth-page { position: relative; grid-row: 1; min-width: 0; background-color: var(--page); }
+.leaf-left, .auth-back {
+    grid-column: 1; border-radius: .8rem 0 0 .8rem;
+    background-image: linear-gradient(270deg, var(--gutter), transparent 3.2rem);
 }
-.book-leaf {
-    display: grid;
-    align-content: space-between;
-    gap: 2.6rem;
-    padding: clamp(1.5rem, 4.8vw, 3.7rem);
-    background-color: #f3eefb;
+.leaf-right, .auth-front {
+    grid-column: 2; border-radius: 0 .8rem .8rem 0;
+    background-image: linear-gradient(90deg, var(--gutter), transparent 3.2rem);
 }
-.leaf-left, .auth-back { grid-column: 1; border-radius: .45rem .1rem .1rem .65rem; }
-.leaf-right, .auth-front { grid-column: 2; border-radius: .1rem .45rem .65rem .1rem; }
-.leaf-title { margin-block: .8rem; font: 400 clamp(2rem, 4vw, 3.6rem)/1.02 var(--book-display); letter-spacing: -.035em; }
-.auth-description { color: var(--muted); }
-.auth-page { z-index: 1; position: relative; }
+.auth-page { z-index: 1; }
 .auth-page[aria-hidden="true"], .book-spread.is-turning > .auth-page { visibility: hidden; }
-.page-content {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    width: min(100%, 27rem);
-    min-height: 100%;
-    margin: auto;
-    padding: 1.1rem clamp(1.1rem, 4vw, 2.8rem);
+.page-number { position: absolute; bottom: .6rem; color: var(--muted); font: 600 .95rem/1 var(--display); }
+.leaf-left .page-number, .auth-back .page-number { left: 1.4rem; }
+.leaf-right .page-number, .auth-front .page-number { right: 1.4rem; }
+.spine, .turn-shadow, .turn-layer { position: absolute; inset: 0; pointer-events: none; }
+.spine { z-index: 2; background: linear-gradient(90deg, transparent calc(50% - 2px), var(--gutter) 50%, transparent calc(50% + 2px)); }
+
+/* ---------- Page 1: the school map ---------- */
+.leaf-left { display: grid; padding: 1.4rem 2rem 2.1rem 1.4rem; }
+.school-map {
+    position: relative; overflow: hidden; border: 3px solid var(--game-line); border-radius: 1.2rem;
+    background: var(--sea); box-shadow: inset 0 0 0 5px #ffffff40;
 }
+.map-sea, .map-trail { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-sea path { fill: none; stroke: var(--sea-wave); stroke-width: 2.5; stroke-linecap: round; }
+.trail-dots {
+    fill: none; stroke: var(--trail); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0 12;
+    vector-effect: non-scaling-stroke;
+}
+.trail-reveal { fill: none; stroke: #fff; stroke-width: 9; stroke-dasharray: 1; }
+.map-compass { position: absolute; top: 4%; left: 50%; width: 3.2rem; height: 3.2rem; translate: -50% 0; }
+/* Each island is centred on its point of the trail. */
+.island { --size: 33%; position: absolute; width: var(--size); display: grid; justify-items: center; translate: -50% -50%; }
+.island svg { display: block; width: 100%; overflow: visible; }
+.island span {
+    margin-top: -.5rem; padding: .22rem .6rem; border: 2px solid #2b1d63; border-radius: 99px; background: #fffaf0;
+    color: #2b1d63; font: 600 .95rem/1.1 var(--display); white-space: nowrap;
+}
+.island-subjects { top: 24%; left: 22%; }
+.island-leaderboard { top: 24%; left: 78%; --island: #ffd166; }
+.island-castle { --size: 44%; top: 52%; left: 50%; --island: #b7a4ff; }
+.island-tutor { top: 82%; left: 22%; --island: #7be0d3; }
+.island-shop { top: 82%; left: 78%; --island: #ff9f87; }
+
+/* ---------- Page 2: sign in ---------- */
+.page-content {
+    display: flex; flex-direction: column; justify-content: center; width: min(100%, 27rem); min-height: 100%;
+    margin: auto; padding: 1.4rem clamp(1.1rem, 3.5vw, 2.5rem) 2rem;
+}
+.auth-page h1:focus { outline: none; }
+.game-title {
+    color: var(--title); font: 700 clamp(3.2rem, 6vw, 4.5rem)/1 var(--display); text-align: center;
+    text-shadow: 0 2px 0 var(--title-shadow), 0 4px 0 var(--title-shadow), 0 6px 0 var(--title-shadow);
+}
+.game-tagline { margin-top: .9rem; color: var(--ink); font: 600 1.1rem/1.4 var(--display); text-align: center; }
+.role-picker { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: 1rem; }
+.role-button {
+    position: relative; display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.5rem;
+    padding: .4rem .6rem; border: 2.5px solid var(--game-line); border-radius: 1.1rem; background: var(--field); color: var(--ink);
+    font: 600 1.1rem/1 var(--display); cursor: pointer; box-shadow: 0 4px 0 var(--field-line);
+    transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.role-button svg { width: 2.4rem; height: 2.4rem; }
+.role-button:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--field-line); }
+.role-button[aria-pressed="true"] { background: var(--gold); color: var(--on-gold); box-shadow: 0 4px 0 var(--gold-side); }
+/* A tick as well, so the choice does not depend on colour alone. */
+.role-button[aria-pressed="true"]::after {
+    position: absolute; top: -.6rem; right: -.45rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem;
+    border: 2px solid #2b1d63; border-radius: 50%; background: #0e7a6e; color: #fff; font: 800 .85rem/1 var(--sans); content: "\2713" / "";
+}
+.auth-page .stack-form { gap: .75rem; margin-top: 1rem; }
+.auth-page .field label { margin-bottom: .2rem; color: var(--ink); font: 600 1rem/1.4 var(--display); }
+.auth-page .field input {
+    min-height: 3rem; padding: .5rem 1rem; border: 2px solid var(--field-line); border-radius: 1rem;
+    background: var(--field); color: var(--ink); font-size: 1rem; font-weight: 500;
+}
+.auth-page .field input:focus { border-color: var(--title); outline: 3px solid var(--title); outline-offset: 1px; }
+.auth-page .field input::placeholder { color: var(--muted); opacity: 1; }
+.field-hint { margin-top: .25rem; color: var(--muted); font-size: .9rem; line-height: 1.35; }
+.password-field { position: relative; }
+.auth-page .password-field input { padding-right: 5rem; }
+.password-toggle {
+    position: absolute; inset: 2px 2px 2px auto; min-width: 4.2rem; border: 0; border-radius: .9rem;
+    background: transparent; color: var(--link); font-weight: 800; cursor: pointer;
+}
+.password-toggle:hover { background: var(--brand-tint); }
+.start-button {
+    display: flex; align-items: center; justify-content: center; gap: .7rem; min-height: 3.6rem; margin-top: .3rem;
+    border: 2.5px solid var(--game-line); border-radius: 1.2rem; background: var(--gold); color: var(--on-gold);
+    font: 700 1.55rem/1 var(--display); letter-spacing: .06em; cursor: pointer; box-shadow: 0 6px 0 var(--gold-side);
+    transition: transform 100ms ease, box-shadow 100ms ease;
+}
+.start-button svg { width: 1.3rem; height: 1.3rem; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.start-button:hover { transform: translateY(-1px); box-shadow: 0 7px 0 var(--gold-side); }
+.start-button:active, .role-button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--gold-side); }
+.auth-page :focus-visible { outline: 3px solid var(--title); outline-offset: 3px; }
+.auth-page .notice { margin-block: .9rem 0; border-width: 2px; border-radius: 1rem; font-size: 1rem; font-weight: 700; }
+.auth-switch { margin-top: .9rem; color: var(--muted); font-size: 1rem; line-height: 1.5; }
+.auth-front .auth-switch { text-align: center; }
+.auth-switch a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-block: -.6rem; color: var(--link); font-weight: 800; white-space: nowrap; }
+
+/* ---------- The register page and the page beside it ---------- */
 .auth-page .brand { align-self: flex-start; }
 .auth-page .brand-mark { width: 2.75rem; height: 2.75rem; }
-.auth-page .brand-arabic { font-size: 1.55rem; }
-.auth-page .brand-latin { font-size: .66rem; }
-.auth-kicker { margin-top: .8rem; color: var(--brand); }
-.auth-title { margin-block: .25rem .4rem; font: 400 clamp(1.8rem, 3vw, 2.5rem)/1.05 var(--book-display); letter-spacing: -.04em; }
-.auth-description, .auth-switch { font-size: .9rem; }
-.auth-switch { margin-top: .7rem; color: var(--muted); }
-.auth-switch a { font-weight: 650; text-underline-offset: .18em; }
-.auth-page .stack-form { gap: .6rem; }
-.auth-page .notice + .stack-form { margin-top: .35rem; }
-.name-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+/* The Arabic vowel marks need room, or they touch the word below. */
+.auth-page .brand-arabic { font-size: 1.55rem; line-height: 1.5; }
+.auth-page .brand-latin { margin-top: .3rem; font-size: .7rem; }
+.auth-page .eyebrow { margin-top: 1rem; color: var(--link); font-size: .85rem; font-weight: 800; }
+.auth-title { margin-block: .25rem .5rem; font: 700 clamp(1.9rem, 3vw, 2.5rem)/1.1 var(--display); }
+.auth-description { color: var(--muted); font-size: 1rem; line-height: 1.5; }
+.leaf-right { display: grid; align-content: center; padding: clamp(1.5rem, 4vw, 3rem); }
+.leaf-right .eyebrow { color: var(--link); font-size: .95rem; font-weight: 800; letter-spacing: .03em; text-transform: none; }
+.leaf-title { margin-block: .5rem 1.5rem; font: 700 clamp(2rem, 3.6vw, 2.8rem)/1.1 var(--display); }
+.leaf-list { display: grid; gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
+.leaf-list li { display: flex; align-items: center; gap: .9rem; color: var(--text); font-size: 1rem; line-height: 1.4; }
+.leaf-list strong { display: block; color: var(--ink); font: 600 1.2rem/1.25 var(--display); }
+.leaf-icon { display: grid; flex: 0 0 auto; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 1rem; background: var(--field); box-shadow: 0 4px 0 var(--page-edge); }
+.leaf-icon svg { width: 2.4rem; height: 2.4rem; }
 
-.spine, .turn-shadow, .turn-layer { position: absolute; inset: 0; pointer-events: none; }
-.spine {
-    z-index: 2;
-    background: linear-gradient(90deg, transparent calc(50% - 2.2rem), #432d6630 calc(50% - .2rem),
-        #3b255960 50%, #faf3ff8f calc(50% + 1px), #59447620 calc(50% + 4px), transparent calc(50% + 2rem));
-}
+/* ---------- Turning the paper (auth-book.js) ---------- */
 .turn-shadow { z-index: 3; opacity: 0; }
 .turn-layer { z-index: 4; transform-style: preserve-3d; }
 .paper-strip { position: absolute; top: 0; left: 0; height: 100%; transform-origin: left center; transform-style: preserve-3d; }
-.strip-face {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-}
+.strip-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .strip-back { transform: rotateY(180deg); }
 .strip-face > .auth-page { position: absolute; top: 0; height: 100%; visibility: visible; }
 .strip-face::after { position: absolute; z-index: 2; inset: 0; background: #432e64; opacity: var(--shade, 0); content: ""; }
 
+/* ---------- The cover ---------- */
+.book-cover { display: none; position: absolute; z-index: 5; inset: -.8rem -.9rem -.8rem 50%; pointer-events: none; transform-origin: left center; transform-style: preserve-3d; }
+.cover-face { position: absolute; inset: 0; border-radius: .3rem 1.4rem 1.4rem .3rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cover-front {
+    display: grid; place-content: center; justify-items: center; gap: .6rem; border: 3px solid #2b1d63; color: #fff;
+    background: linear-gradient(90deg, #00000045 0, #0000 6%, #ffffff1f 7%, #0000 10%), radial-gradient(circle at 35% 25%, #8b72e8, #5b42c3 60%, #4932a8);
+    box-shadow: inset 0 0 0 .6rem #ffffff1a;
+}
+.cover-ar { font: 700 3.2rem/1.5 Cairo, sans-serif; }
+.cover-en { font: 700 2rem/1 var(--display); }
+.cover-inside { transform: rotateY(180deg); background: linear-gradient(90deg, #00000035, #0000 12%), #5b42c3; }
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    .floater { animation: float 7s ease-in-out infinite alternate; }
+    .floater-trophy { animation-duration: 8.5s; animation-delay: -3s; }
+    .floater-chest { animation-duration: 8s; animation-delay: -5s; }
+    .floater-robot { animation-duration: 6.5s; animation-delay: -2s; }
+    .start-button svg { animation: blink 1.2s steps(1) infinite; }
+    .island { animation: island-pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(var(--open) + var(--n) * .14s); }
+    .island-subjects { --n: 0; } .island-leaderboard { --n: 1; } .island-castle { --n: 2; } .island-tutor { --n: 3; } .island-shop { --n: 4; }
+    .trail-reveal { animation: trail-draw 1.8s ease-in-out calc(var(--open) + .7s) backwards; }
+}
+/* The closed book: cover on top, its left half not there yet, the whole book
+   moved so the cover is in the middle. The left half appears behind the
+   cover as it comes down. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 721px) {
+    .book-spread:not(.no-cover) { --open: 1.65s; animation: book-slide 1.2s ease-in-out .4s backwards; }
+    .book-spread:not(.no-cover) .book-cover { display: block; animation: cover-open 1.2s ease-in-out .4s both; }
+    .book-spread:not(.no-cover) .cover-inside { animation: cover-fade .3s ease-out 1.6s both; }
+    .book-spread:not(.no-cover)::before, .book-spread:not(.no-cover)::after,
+    .book-spread:not(.no-cover) .spine { animation: half-closed 1.6s linear; }
+    .book-spread:not(.no-cover) .leaf-left { animation: page-uncovered 1.6s linear; }
+}
+@keyframes float { from { transform: translateY(-.6rem) rotate(-4deg); } to { transform: translateY(.8rem) rotate(5deg); } }
+@keyframes blink { 50% { opacity: .15; } }
+@keyframes island-pop { from { opacity: 0; transform: scale(.2); } }
+@keyframes trail-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes book-slide { from { transform: translateX(-25%); } }
+/* These follow the edge of the cover as it comes down on the left. */
+@keyframes half-closed {
+    0%, 64% { clip-path: inset(-2rem -2rem -6rem 50%); }
+    72% { clip-path: inset(-2rem -2rem -6rem 24%); }
+    82% { clip-path: inset(-2rem -2rem -6rem 5%); }
+    100% { clip-path: inset(-2rem -2rem -6rem -2rem); }
+}
+@keyframes page-uncovered {
+    0%, 64% { clip-path: inset(0 0 0 100%); }
+    72% { clip-path: inset(0 0 0 48%); }
+    82% { clip-path: inset(0 0 0 10%); }
+    100% { clip-path: inset(0); }
+}
+@keyframes cover-open { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
+@keyframes cover-fade { to { opacity: 0; visibility: hidden; } }
+
+/* ---------- Phones: the map above the page, no cover ---------- */
 @media (max-width: 720px) {
-    .book-spread { grid-template-columns: minmax(0, 1fr); width: min(100%, 30rem); min-height: 33rem; perspective: 1100px; }
-    .book-leaf { display: none; }
-    .auth-front, .auth-back { grid-column: 1; border-radius: .35rem .55rem .65rem .35rem; }
-    .spine { background: linear-gradient(90deg, #432d6652, #59447615 7px, transparent 23px); }
-    .book-spread.is-turning { background: var(--paper-grain), #f3eefb; }
+    .book-scene { padding: 1.2rem 1.1rem 2.4rem; }
+    .book-spread { grid-template-columns: minmax(0, 1fr); width: min(100%, 30rem); min-height: 0; perspective: 1100px; }
+    .book-spread::before { inset: -.5rem; }
+    .leaf-right { display: none; }
+    .leaf-left { grid-column: 1; grid-row: 1; height: 15.5rem; padding: .8rem; border-radius: .8rem .8rem 0 0; background-image: none; }
+    .leaf-left .page-number, .map-compass { display: none; }
+    .auth-front, .auth-back { grid-column: 1; grid-row: 2; border-radius: 0 0 .8rem .8rem; background-image: linear-gradient(var(--gutter), transparent 1.4rem); }
+    .spine { display: none; }
+    .island { --size: 27%; }
+    .island-castle { --size: 34%; }
+    .island-tutor, .island-shop { top: 79%; }
+    .island span { margin-top: -.4rem; padding: .15rem .45rem; font-size: .8rem; }
 }
-@media (max-width: 360px) {
-    .name-fields { grid-template-columns: 1fr; }
-}
-
-/* Short screens (laptops): tighter fields so the whole form fits without scrolling. */
+/* Short laptop screens: tighter, so the form fits without scrolling. */
 @media (max-height: 800px) and (min-width: 721px) {
-    .auth-page .stack-form { gap: .45rem; }
-    .auth-page .brand-mark { width: 2.25rem; height: 2.25rem; }
-    .leaf-title { font-size: clamp(1.8rem, 3.4vw, 3rem); }
+    .book-scene { padding-block: 1rem 2rem; }
+    .book-spread { min-height: 34rem; }
+    .page-content { padding-block: .9rem 1.6rem; }
+    .game-title { font-size: 3.4rem; }
+    .auth-page .stack-form { gap: .5rem; margin-top: .7rem; }
+    .auth-front .auth-switch { margin-top: .7rem; }
 }
-
-/* ---------- The student look on the sign-in pages ----------
-   Rounded thick-border fields, Baloo 2 titles and pill buttons with the
-   pressed-down shadow, like the student pages. The book stays a book. */
-.auth-page .auth-title { font: 800 clamp(1.9rem, 3vw, 2.5rem)/1.1 "Baloo 2", var(--display); letter-spacing: 0; color: var(--ink); }
-.auth-page .eyebrow { font-weight: 800; letter-spacing: .14em; }
-.auth-page .field label { font-size: .95rem; font-weight: 700; color: var(--ink); }
-.auth-page .field input {
-    min-height: 3rem; padding: .55rem 1rem; border: 2px solid var(--line); border-radius: 1rem;
-    background: #fff; font-size: 1rem;
-}
-.auth-page .field input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-tint); }
-.auth-page .button {
-    min-height: 3rem; margin-top: .35rem; border-radius: 999px; font: 700 1.15rem/1 "Baloo 2", var(--display);
-    box-shadow: 0 4px 0 var(--brand-hover); transition: transform 120ms ease, box-shadow 120ms ease;
-}
-.auth-page .button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--brand-hover); }
-.auth-page .notice { border-width: 2px; border-radius: 1rem; font-weight: 600; }
-.auth-switch a { color: var(--brand); }
-.leaf-title { font-family: "Baloo 2", var(--book-display); font-weight: 800; letter-spacing: -.01em; }
-
-/* ---------- School polish: squared paper desk, doodles, feature list ---------- */
-.auth-body {
-    background:
-        linear-gradient(color-mix(in srgb, var(--brand) 7%, transparent) 1px, transparent 1px) 0 0 / 1.75rem 1.75rem,
-        linear-gradient(90deg, color-mix(in srgb, var(--brand) 7%, transparent) 1px, transparent 1px) 0 0 / 1.75rem 1.75rem,
-        radial-gradient(ellipse at 45% 20%, var(--canvas) 10%, #ded6f7 100%);
-}
-.desk-doodles { display: none; }
-.desk-doodles svg {
-    position: fixed; width: 5.5rem; fill: none; stroke: var(--brand-soft); stroke-width: 2.5;
-    stroke-linecap: round; stroke-linejoin: round; opacity: .45;
-}
-.doodle-pencil { top: 8%; left: 6%; transform: rotate(-8deg); }
-.doodle-atom { top: 7%; right: 6%; transform: rotate(10deg); }
-.doodle-ruler { bottom: 7%; left: 7%; transform: rotate(6deg); }
-.doodle-star { right: 7%; bottom: 8%; transform: rotate(-12deg); }
-/* Only where there is free desk around the book. */
-@media (min-width: 1200px) and (min-height: 800px) { .desk-doodles { display: block; } }
-
-.leaf-left, .leaf-right { align-content: center; padding: clamp(1.5rem, 4vw, 3rem); }
-.leaf-left .eyebrow, .leaf-right .eyebrow { color: var(--brand); font-size: .875rem; font-weight: 800; letter-spacing: .06em; text-transform: none; }
-.leaf-title { margin-block: .5rem 1.5rem; font-size: clamp(2rem, 3.6vw, 2.9rem); line-height: 1.08; }
-.leaf-list { display: grid; gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
-.leaf-list li { display: flex; align-items: center; gap: .9rem; color: var(--text); font-size: 1rem; line-height: 1.4; }
-.leaf-list strong { display: block; color: var(--ink); font: 700 1.2rem/1.25 "Baloo 2", var(--display); }
-.leaf-icon { display: grid; flex: 0 0 auto; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 1rem; background: #fff; font-size: 1.6rem; box-shadow: 0 4px 0 var(--line); }
-
-/* The Arabic vowel marks need room, or they touch the word below. */
-.auth-page .brand-arabic { line-height: 1.5; }
-.auth-page .brand-latin { margin-top: .3rem; }
-.auth-page .auth-title { margin-top: 1rem; }
-.auth-kicker + .auth-title { margin-top: .25rem; }
-.auth-description, .auth-switch { font-size: 1rem; line-height: 1.5; }
-.auth-description strong { color: var(--ink); }
-.auth-page .stack-form { gap: .85rem; margin-top: 1.1rem; }
-.auth-page .notice { font-size: 1rem; }
-.auth-switch { margin-top: 1rem; }
-.auth-switch a { display: inline-block; padding-block: .3rem; white-space: nowrap; }
-.auth-page .field input::placeholder { color: var(--muted); opacity: 1; }
-.password-field { position: relative; }
-.auth-page .password-field input { padding-right: 5rem; }
-.password-toggle {
-    position: absolute; inset: .25rem .25rem .25rem auto; min-width: 4rem; border: 0; border-radius: .8rem;
-    background: transparent; color: var(--brand); font-weight: 700; cursor: pointer;
-}
-.password-toggle:hover { background: var(--brand-tint); }
-.auth-page .button:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--brand-hover); }
-.auth-page .button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--brand-hover); }

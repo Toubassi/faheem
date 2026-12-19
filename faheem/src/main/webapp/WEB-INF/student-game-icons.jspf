@@ -137,4 +137,22 @@
         <path fill="#a85a2c" d="M6 19h3.5v10.5H6ZM22.5 19H26v10.5h-3.5Z"/><rect x="6.5" y="2.5" width="19" height="13.5" rx="3.5" fill="#2bb8f0"/><path fill="none" stroke="#fff" stroke-width="1.9" d="M10.5 6.5h5"/><path fill="#0e8fd0" d="M10 16h2.5v3H10ZM19.5 16H22v3h-2.5Z"/><rect x="4" y="18" width="24" height="5.5" rx="2.5" fill="#fbbf24"/></g></symbol><%-- Shop: sit with a friend --%>
     <symbol id="game-bulb" viewBox="0 0 32 32"><g stroke="var(--game-line)" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
         <path fill="#fcd34d" d="M16 2a10 10 0 0 0-6 18c1.5 1.2 2 2.5 2 4h8c0-1.5.5-2.8 2-4a10 10 0 0 0-6-18Z"/><path fill="none" stroke="#fff" stroke-width="2" d="M10 11.5A6 6 0 0 1 14.5 6.3"/><path fill="none" stroke-width="1.5" d="m13 14 1.5 2 1.5-2 1.5 2 1.5-2M16 16.5V23"/><path fill="#8b93b8" d="M11.5 23.5h9v3.2a3 3 0 0 1-3 3h-3a3 3 0 0 1-3-3Z"/><path fill="none" stroke-width="1.3" d="M12 26.5h8"/></g></symbol><%-- Shop: exam hint --%>
+    <%-- Sign-in page: the student with the graduation cap, the teacher at the board --%>
+    <symbol id="game-student" viewBox="0 0 32 32"><g stroke="var(--game-line)" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#2dd4bf" d="M5.5 30c0-5 4-7.5 10.5-7.5S26.5 25 26.5 30Z"/>
+        <circle cx="16" cy="15.5" r="8" fill="#f9c99b"/>
+        <path fill="#7a4a2b" d="M8 15.5c0-5 3-7 8-7s8 2 8 7c-2-.5-3-1.8-3.6-3.5-3 1.5-8.5 1.5-9.3.3-.4 1.7-1.3 2.8-3.1 3.2Z"/>
+        <path fill="#8b72e8" d="m16 1.5 13 5-13 5-13-5Z"/>
+        <path fill="none" d="M27 7.3v5"/><circle cx="27" cy="13.3" r="1.5" fill="#fbbf24" stroke-width="1.4"/>
+        <path fill="none" d="M13 16.2v.6M19 16.2v.6M13.7 19.6c1.4 1.2 3.2 1.2 4.6 0"/></g>
+    </symbol>
+    <symbol id="game-teacher" viewBox="0 0 32 32"><g stroke="var(--game-line)" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="2" y="2.5" width="28" height="19" rx="2.5" fill="#c2703d"/><path fill="#17a673" d="M5 5.5h22v13H5Z"/>
+        <path fill="none" stroke="#fff" stroke-width="1.7" d="M7.2 9h2.6M8.5 7.7v2.6M22.4 8.2h2.6M22.4 10.2h2.6"/>
+        <path fill="#e8473f" d="M6 30c0-4.5 4-6.5 10-6.5S26 25.5 26 30Z"/><path fill="#fff" stroke-width="1.5" d="m13 23.6 3 3.4 3-3.4Z"/>
+        <circle cx="16" cy="16.5" r="7" fill="#f3b98a"/>
+        <path fill="#3b2a5c" d="M9 16c-.5-5 2.5-8 7-8s7.5 3 7 8c-1.8-.8-2.8-2-3.2-3.5-2.5 1-5 1-7.6 0C11.8 14 10.8 15.2 9 16Z"/>
+        <circle cx="13.1" cy="17" r="2.2" fill="#e0f2fe" stroke-width="1.4"/><circle cx="18.9" cy="17" r="2.2" fill="#e0f2fe" stroke-width="1.4"/>
+        <path fill="none" stroke-width="1.4" d="M15.3 17h1.4M14.3 21c1 .8 2.4.8 3.4 0"/></g>
+    </symbol>
 </svg>
