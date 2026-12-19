@@ -51,7 +51,11 @@
         <div class="grid gap-5 md:grid-cols-2">
             <%-- Both halves the same size, content centred top to bottom. --%>
             <article class="relative flex flex-col justify-center overflow-hidden rounded-3xl bg-brand p-5 text-white shadow-[0_6px_0_var(--brand-hover)]">
-                <span class="absolute -right-4 -top-4 grid h-28 w-28 place-items-center rounded-full bg-white/15 text-5xl" aria-hidden="true">&#x1F4D6;</span>
+                <span class="absolute -right-4 -top-4 grid h-28 w-28 place-items-center rounded-full bg-white/15 pr-2 pt-2 text-4xl" aria-hidden="true"><c:choose>
+                    <c:when test="${not empty upNext}"><c:set var="iconSubject" value="${upNext.subjectName()}"/><%@ include file="subject-icon.jspf" %></c:when>
+                    <c:when test="${not empty focusSubject}"><c:set var="iconSubject" value="${focusSubject.subjectName}"/><%@ include file="subject-icon.jspf" %></c:when>
+                    <c:otherwise>&#x1F4D6;</c:otherwise>
+                </c:choose></span>
                 <p class="text-sm font-bold uppercase tracking-widest text-white/80">Right now</p>
                 <c:choose>
                     <c:when test="${not empty upNext}">
@@ -80,7 +84,7 @@
                         <c:if test="${empty subjectDone[subject.id] or subjectDone[subject.id] eq 0}">
                             <c:set var="newCount" value="${newCount + 1}"/>
                             <li><a class="flex min-h-[3.5rem] items-center gap-3 rounded-2xl border-2 border-line bg-canvas px-4 py-2 font-semibold text-ink no-underline transition hover:-translate-y-0.5 hover:border-brand hover:text-brand" href="<c:url value='/student/subjects/${subject.id}'/>">
-                                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-tint text-xl" aria-hidden="true">&#x2728;</span>
+                                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-tint text-xl" aria-hidden="true"><c:set var="iconSubject" value="${subject.name}"/><%@ include file="subject-icon.jspf" %></span>
                                 <span class="flex-1"><c:out value="${subject.name}"/></span>
                                 <span class="text-sm font-bold text-brand">Start <span aria-hidden="true">&rarr;</span></span>
                             </a></li>
@@ -163,7 +167,7 @@
                         <c:forEach var="subject" items="${subjects}" end="4">
                             <li class="band-new" data-subject-row="${subject.id}" data-started="${subjectDone[subject.id] eq 1}">
                                 <a class="flex items-center gap-3 rounded-2xl p-2 text-ink no-underline transition-colors hover:bg-brand-tint" href="<c:url value='/student/subjects/${subject.id}'/>">
-                                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-tint text-2xl" aria-hidden="true"><c:choose><c:when test="${empty subject.icon}">&#x1F4D8;</c:when><c:otherwise><c:out value="${subject.icon}"/></c:otherwise></c:choose></span>
+                                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-tint text-2xl" aria-hidden="true"><c:set var="iconSubject" value="${subject.name}"/><%@ include file="subject-icon.jspf" %></span>
                                     <span class="min-w-0 flex-1">
                                         <span class="flex items-baseline justify-between gap-3">
                                             <strong class="text-[17px]"><c:out value="${subject.name}"/></strong>

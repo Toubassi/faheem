@@ -12,8 +12,8 @@
    Every colour is a variable from themes.css, so dark mode just works.
    =========================================================== */
 
-:root { --sidebar-w: 17rem; --on-brand: #fff; --side-ease: cubic-bezier(.3, .8, .3, 1); }
-[data-theme="dark"] { --on-brand: #15132a; }
+:root { --sidebar-w: 17rem; --on-brand: #fff; --game-line: #2b1d63; --side-ease: cubic-bezier(.3, .8, .3, 1); }
+[data-theme="dark"] { --on-brand: #15132a; --game-line: #0b0919; }
 @media (min-width: 1024px) { html[data-sidebar="collapsed"] { --sidebar-w: 5.25rem; } }
 
 /* ---------- The panel ---------- */
@@ -128,8 +128,6 @@
 
 /* Students: big colourful game icons (student-game-icons.jspf) with no tile
    behind them. They hop when you point at them. */
-.sidebar-game { --game-line: #2b1d63; }
-[data-theme="dark"] .sidebar-game { --game-line: #0b0919; }
 .sidebar-game .side-icon { background: transparent; }
 .sidebar-game .side-icon svg { width: 2rem; height: 2rem; overflow: visible; }
 .sidebar-game .side-nav .side-link[aria-current="page"] .side-icon { background: var(--paper); }

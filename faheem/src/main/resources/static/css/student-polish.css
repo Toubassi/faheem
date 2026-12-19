@@ -106,3 +106,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
     .goal-ring, .subject-bar > i { transition: none; }
 }
+
+/* ---------- Subject icons (subject-icon.jspf) ----------
+   Sized by the text around them, like the emoji they replace. */
+.subject-icon { display: block; width: 1.5em; height: 1.5em; overflow: visible; }
+h1 .subject-icon { width: 1.35em; height: 1.35em; }

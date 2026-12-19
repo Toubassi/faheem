@@ -1,0 +1,28 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%-- Draws the game icon that fits a subject's name, in English or Arabic.
+     Use it like this (the drawings are in student-subject-icons.jspf):
+
+         <c:set var="iconSubject" value="${subject.name}"/>
+         <%@ include file="subject-icon.jspf" %>
+
+     The first match wins, so the order matters: "Physical education" must
+     not become Physics, nor "Computer science" Science, nor "Arab history"
+     Arabic. To add a subject, add a line here and a drawing there. --%>
+<c:set var="iconWords" value=" ${fn:toLowerCase(iconSubject)}"/>
+<c:choose>
+    <c:when test="${fn:contains(iconWords, 'sport') or fn:contains(iconWords, 'physical ed') or fn:contains(iconWords, 'رياضة') or fn:contains(iconWords, 'الرياضية') or fn:contains(iconWords, 'بدنية')}"><c:set var="iconName" value="sport"/></c:when>
+    <c:when test="${fn:contains(iconWords, 'histor') or fn:contains(iconWords, 'تاريخ')}"><c:set var="iconName" value="history"/></c:when>
+    <c:when test="${fn:contains(iconWords, 'math') or fn:contains(iconWords, 'algebra') or fn:contains(iconWords, 'geometr') or fn:contains(iconWords, 'calculus') or fn:contains(iconWords, 'رياضيات') or fn:contains(iconWords, 'حساب') or fn:contains(iconWords, 'جبر') or fn:contains(iconWords, 'هندسة')}"><c:set var="iconName" value="math"/></c:when>
+    <c:when test="${fn:contains(iconWords, 'physic') or fn:contains(iconWords, 'فيزيا')}"><c:set var="iconName" value="physics"/></c:when>
+    <c:when test="${fn:contains(iconWords, 'chemi') or fn:contains(iconWords, 'كيميا')}"><c:set var="iconName" value="chemistry"/></c:when>
+    <c:when test="${fn:contains(iconWords, 'biolog') or fn:contains(iconWords, 'أحياء') or fn:contains(iconWords, 'احياء')}"><c:set var="iconName" value="biology"/></c:when>
+    <c:when test="${fn:contains(iconWords, 'geograph') or fn:contains(iconWords, 'geolog') or fn:contains(iconWords, 'social') or fn:contains(iconWords, 'جغرافي') or fn:contains(iconWords, 'اجتماعي')}"><c:set var="iconName" value="geography"/></c:when>
+    <c:when test="${fn:contains(iconWords, 'comput') or fn:contains(iconWords, 'program') or fn:contains(iconWords, 'coding') or fn:contains(iconWords, 'technolog') or fn:contains(iconWords, 'حاسوب') or fn:contains(iconWords, 'كمبيوتر') or fn:contains(iconWords, 'برمج') or fn:contains(iconWords, 'تكنولوجيا')}"><c:set var="iconName" value="computer"/></c:when>
+    <c:when test="${fn:contains(iconWords, 'scien') or fn:contains(iconWords, 'علوم')}"><c:set var="iconName" value="science"/></c:when>
+    <c:when test="${fn:contains(iconWords, 'islam') or fn:contains(iconWords, 'relig') or fn:contains(iconWords, 'quran') or fn:contains(iconWords, 'إسلامي') or fn:contains(iconWords, 'اسلامي') or fn:contains(iconWords, 'ديني') or fn:contains(iconWords, 'قرآن')}"><c:set var="iconName" value="religion"/></c:when>
+    <c:when test="${fn:contains(iconWords, 'arabic') or fn:contains(iconWords, 'عربي')}"><c:set var="iconName" value="arabic"/></c:when>
+    <c:when test="${fn:contains(iconWords, 'english') or fn:contains(iconWords, 'french') or fn:contains(iconWords, 'language') or fn:contains(iconWords, 'نجليزي') or fn:contains(iconWords, 'فرنسي') or fn:contains(iconWords, 'لغة')}"><c:set var="iconName" value="english"/></c:when>
+    <c:when test="${fn:contains(iconWords, ' art') or fn:contains(iconWords, 'drawing') or fn:contains(iconWords, 'فنون') or fn:contains(iconWords, 'فنية') or fn:contains(iconWords, 'رسم')}"><c:set var="iconName" value="art"/></c:when>
+    <c:otherwise><c:set var="iconName" value="other"/></c:otherwise>
+</c:choose><svg class="subject-icon" aria-hidden="true"><use href="#subject-${iconName}"></use></svg>

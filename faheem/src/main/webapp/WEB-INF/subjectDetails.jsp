@@ -67,7 +67,7 @@
 					</div>
 
 					<div class="min-w-0">
-						<h1 class="flex items-center gap-3 font-fun text-[1.8rem] sm:text-[2.2rem] font-extrabold leading-tight"><span aria-hidden="true"><c:choose><c:when test="${empty subject.icon}">&#x1F4D8;</c:when><c:otherwise><c:out value="${subject.icon}"/></c:otherwise></c:choose></span><span class="min-w-0 [overflow-wrap:anywhere]"><c:out value="${subject.name}"/></span></h1>
+						<h1 class="flex items-center gap-3 font-fun text-[1.8rem] sm:text-[2.2rem] font-extrabold leading-tight"><span aria-hidden="true"><c:set var="iconSubject" value="${subject.name}"/><%@ include file="subject-icon.jspf" %></span><span class="min-w-0 [overflow-wrap:anywhere]"><c:out value="${subject.name}"/></span></h1>
 						<p class="mt-1 max-w-md text-[17px] leading-relaxed text-muted"><c:out value="${subject.description}"/></p>
 						<p class="mt-2.5 text-[17px] font-bold ${overallText}">
 							${overallBand}

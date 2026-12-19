@@ -53,7 +53,7 @@
             <c:forEach var="group" items="${groups}">
                 <section id="subject-${group.subject().id}" class="mt-8 scroll-mt-24">
                     <h2 class="flex items-center gap-2 font-fun text-2xl font-bold">
-                        <span aria-hidden="true"><c:choose><c:when test="${empty group.subject().icon}">&#x1F4D8;</c:when><c:otherwise><c:out value="${group.subject().icon}"/></c:otherwise></c:choose></span>
+                        <span aria-hidden="true"><c:set var="iconSubject" value="${group.subject().name}"/><%@ include file="subject-icon.jspf" %></span>
                         <c:out value="${group.subject().name}"/>
                     </h2>
                     <c:choose>

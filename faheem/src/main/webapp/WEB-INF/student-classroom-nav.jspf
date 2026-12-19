@@ -5,6 +5,7 @@
      update them without reloading the page (updateNav in nav-menu.js). --%>
 <%@ include file="sidebar-icons.jspf" %>
 <%@ include file="student-game-icons.jspf" %>
+<%@ include file="student-subject-icons.jspf" %>
 <%-- The page to come back to after switching dark/light mode. --%>
 <c:set var="navBack" value="${requestScope['jakarta.servlet.forward.request_uri']}${empty requestScope['jakarta.servlet.forward.query_string'] ? '' : '?'}${requestScope['jakarta.servlet.forward.query_string']}"/>
 <c:set var="navLogo">

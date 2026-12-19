@@ -84,16 +84,7 @@
 								<%-- The same gold ring as the profile circle: it fills up with mastery. --%>
 								<div class="xp-ring grid h-16 w-16 shrink-0 place-items-center rounded-full" style="--xp: ${empty mastery ? 0 : mastery}" title="${empty mastery ? 0 : mastery}% mastery">
 								<div class="flex h-[3.25rem] w-[3.25rem] items-center justify-center rounded-full bg-card text-2xl">
-									<c:choose>
-										<c:when test="${not empty subject.icon}">${subject.icon}</c:when>
-										<c:otherwise>
-											<%-- no icon saved for this subject: a plain book mark instead --%>
-											<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-												<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-												<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-											</svg>
-										</c:otherwise>
-									</c:choose>
+									<c:set var="iconSubject" value="${subject.name}"/><%@ include file="subject-icon.jspf" %>
 								</div>
 								</div>
 								<span class="band-label rounded-full bg-canvas px-3 py-1 text-[15px] font-bold">${bandLabel}</span>
