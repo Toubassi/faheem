@@ -21,7 +21,7 @@
 
 <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
     <header class="page-hero">
-        <span class="page-hero-icon" aria-hidden="true">&#x1F4DD;</span>
+        <span class="page-hero-icon" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-shield"></use></svg></span>
         <div class="page-hero-copy">
             <h1>Assessments</h1>
             <p>Show your teacher what you know. Take your time, you get one try at each one.</p>
@@ -44,7 +44,7 @@
     <c:choose>
         <c:when test="${empty groups}">
             <div class="mt-7 rounded-3xl border-2 border-line bg-card p-10 text-center shadow-[0_6px_0_var(--line)]">
-                <div class="text-4xl" aria-hidden="true">&#x1F4DD;</div>
+                <div class="text-4xl" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-shield"></use></svg></div>
                 <h2 class="mt-2 font-fun text-xl font-bold">No subjects yet</h2>
                 <p class="mx-auto mt-2 max-w-sm text-[16px] text-muted">Your teacher assigns subjects to you. Their assessments show up here.</p>
             </div>
@@ -67,7 +67,7 @@
                                 <c:forEach var="card" items="${group.cards()}">
                                     <c:choose>
                                         <c:when test="${card.state() eq 'PASSED'}"><c:set var="badge" value="bg-good-tint text-good-text"/><c:set var="badgeText" value="&#x2714; Passed"/></c:when>
-                                        <c:when test="${card.state() eq 'WAITING'}"><c:set var="badge" value="bg-xp-tint text-xp-text"/><c:set var="badgeText" value="&#x23F3; Waiting for review"/></c:when>
+                                        <c:when test="${card.state() eq 'WAITING'}"><c:set var="badge" value="bg-xp-tint text-xp-text"/><c:set var="badgeText" value="<svg class='game-icon' aria-hidden='true'><use href='#game-hourglass'></use></svg> Waiting for review"/></c:when>
                                         <c:when test="${card.state() eq 'RETAKE'}"><c:set var="badge" value="bg-warn-tint text-warn-text"/><c:set var="badgeText" value="&#x21BB; Retake"/></c:when>
                                         <c:otherwise><c:set var="badge" value="bg-brand-tint text-brand"/><c:set var="badgeText" value="New"/></c:otherwise>
                                     </c:choose>

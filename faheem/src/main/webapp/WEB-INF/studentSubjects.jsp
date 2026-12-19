@@ -35,7 +35,7 @@
 	<main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
 
 		<header class="page-hero">
-			<span class="page-hero-icon" aria-hidden="true">&#x1F4DA;</span>
+			<span class="page-hero-icon" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-book"></use></svg></span>
 			<div class="page-hero-copy">
 				<h1>My subjects</h1>
 				<p>Open a subject to practise and see how far you have come.</p>

@@ -45,7 +45,7 @@
 		<%-- The teacher's review: orange while waiting, then green or red. --%>
 		<c:choose>
 			<c:when test="${attempt.waitingForReview}">
-				<p class="mt-4 rounded-2xl border-2 border-xp bg-xp-tint px-4 py-3 font-semibold text-xp-text" role="status"><span aria-hidden="true">&#x23F3;</span> Waiting for review. Your teacher will mark it Passed or ask for a retake.</p>
+				<p class="mt-4 rounded-2xl border-2 border-xp bg-xp-tint px-4 py-3 font-semibold text-xp-text" role="status"><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-hourglass"></use></svg></span> Waiting for review. Your teacher will mark it Passed or ask for a retake.</p>
 			</c:when>
 			<c:when test="${attempt.passed}">
 				<p class="mt-4 rounded-2xl border-2 border-good-border bg-good-tint px-4 py-3 font-semibold text-good-text" role="status"><span aria-hidden="true">&#x2714;</span> Passed! Your teacher checked it and the XP is yours.</p>
@@ -117,7 +117,7 @@
 
 		<%-- ---------- AI feedback ---------- --%>
 		<section class="mt-4 rounded-3xl border-2 border-line bg-card p-6 shadow-[0_6px_0_var(--line)]">
-			<h2 class="font-fun text-2xl font-bold"><span aria-hidden="true">&#x1F4AC;</span> Your feedback</h2>
+			<h2 class="font-fun text-2xl font-bold"><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-chat"></use></svg></span> Your feedback</h2>
 
 			<c:choose>
 				<c:when test="${attempt.analysisSource == 'GEMINI'}">
@@ -137,7 +137,7 @@
 				<button id="generateAiBtn"
 				        data-url="${pageContext.request.contextPath}/student/assessment/${attempt.id}/ai"
 				        class="mt-5 inline-flex min-h-[3rem] cursor-pointer items-center gap-2 rounded-full border-0 bg-brand px-6 font-fun text-lg font-bold text-white shadow-[0_4px_0_var(--brand-hover)] hover:bg-brand-hover active:translate-y-1 active:shadow-none disabled:opacity-60">
-					<span aria-hidden="true">&#x2728;</span> Get AI feedback
+					<span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-sparkles"></use></svg></span> Get AI feedback
 				</button>
 			</c:if>
 
@@ -154,7 +154,7 @@
 			<%-- The summary is styled as a button; the arrow turns when it opens (group-open:). --%>
 			<details class="group">
 				<summary class="flex min-h-[3rem] cursor-pointer list-none items-center justify-between gap-3 rounded-2xl border-2 border-brand bg-brand-tint px-5 font-fun text-lg font-bold text-brand shadow-[0_4px_0_var(--brand)] transition hover:bg-card active:translate-y-1 active:shadow-none group-open:mb-2 [&::-webkit-details-marker]:hidden">
-					<span><span aria-hidden="true">&#x1F50D;</span> Review my answers</span>
+					<span><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-search"></use></svg></span> Review my answers</span>
 					<span class="grid h-8 w-8 place-items-center rounded-full bg-brand text-white transition-transform group-open:rotate-180" aria-hidden="true">&#x25BE;</span>
 				</summary>
 

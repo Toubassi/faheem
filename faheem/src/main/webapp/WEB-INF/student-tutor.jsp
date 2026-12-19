@@ -34,7 +34,7 @@
                                 title="${open ? item.title : 'Earn the '.concat(item.unlockBadge).concat(' badge to unlock ').concat(item.title)}">
                             <span class="relative">
                                 <img class="h-14 w-14 rounded-full object-cover ring-2 ${chosen ? 'ring-brand' : 'ring-line'} ${open ? '' : 'opacity-60 grayscale'}" src="<c:url value='${item.image}'/>" alt="" width="56" height="56">
-                                <c:if test="${not open}"><span class="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-card text-sm shadow" aria-hidden="true">&#x1F512;</span></c:if>
+                                <c:if test="${not open}"><span class="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-card text-sm shadow" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-lock"></use></svg></span></c:if>
                             </span>
                             <c:out value="${item.title}"/><c:if test="${not open}"><span class="sr-only"> (locked: earn the <c:out value="${item.unlockBadge}"/> badge)</span></c:if>
                         </button>

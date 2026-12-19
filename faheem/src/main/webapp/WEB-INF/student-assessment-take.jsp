@@ -65,7 +65,7 @@
             <button class="hidden min-h-[3rem] cursor-pointer items-center rounded-full border-2 border-line bg-card px-6 font-fun text-lg font-bold text-ink shadow-[0_4px_0_var(--line)] hover:bg-canvas active:translate-y-1 active:shadow-none disabled:opacity-40" type="button" data-prev>&larr; Previous</button>
             <button class="hidden min-h-[3rem] cursor-pointer items-center rounded-full bg-brand px-6 font-fun text-lg font-bold text-white shadow-[0_4px_0_var(--brand-hover)] hover:bg-brand-hover active:translate-y-1 active:shadow-none" type="button" data-next>Next &rarr;</button>
             <button class="ml-auto inline-flex min-h-[3rem] cursor-pointer items-center gap-2 rounded-full bg-good-text px-7 font-fun text-lg font-bold text-white shadow-[0_4px_0_rgb(0_0_0/.25)] hover:opacity-95 active:translate-y-1 active:shadow-none disabled:cursor-wait disabled:opacity-60"
-                    type="submit" data-send>Send to my teacher <span aria-hidden="true">&#x1F680;</span></button>
+                    type="submit" data-send>Send to my teacher <span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-rocket"></use></svg></span></button>
         </div>
         <p class="mt-3 text-right text-[15px] text-muted" data-unanswered hidden></p>
     </form>

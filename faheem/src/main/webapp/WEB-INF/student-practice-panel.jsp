@@ -21,7 +21,7 @@
                  to the teacher (Review), or just Continue. Both go back to
                  where the practice started. --%>
             <p class="text-sm font-bold uppercase tracking-widest text-faint">Set complete</p>
-            <h2 class="mt-1 font-fun text-3xl font-extrabold"><span aria-hidden="true">&#x1F389;</span> You got <c:out value="${rightCount}"/> of <c:out value="${questionCount}"/> right!</h2>
+            <h2 class="mt-1 font-fun text-3xl font-extrabold"><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-party"></use></svg></span> You got <c:out value="${rightCount}"/> of <c:out value="${questionCount}"/> right!</h2>
             <c:if test="${answered}">
                 <p class="mt-2 font-semibold ${correct ? 'text-good-text' : 'text-warn-text'}"><c:out value="${correct ? 'Last one correct!' : 'Last one: not quite.'}"/><c:if test="${xpEarned gt 0}"> +<c:out value="${xpEarned}"/> XP</c:if></p>
             </c:if>
@@ -30,7 +30,7 @@
                 <ol class="grid gap-3">
                     <c:forEach var="result" items="${results}" varStatus="row">
                         <li class="rounded-2xl border-2 p-4 ${result.correct() ? 'border-good-border bg-good-tint' : 'border-warn-border bg-warn-tint'}">
-                            <p class="font-semibold"><span class="mr-1" aria-hidden="true"><c:out value="${result.correct() ? '&#x2705;' : '&#x274C;'}" escapeXml="false"/></span><c:out value="${row.count}"/>. <c:out value="${result.question()}"/></p>
+                            <p class="font-semibold"><span class="mr-1" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-${result.correct() ? 'right' : 'wrong'}"></use></svg></span><c:out value="${row.count}"/>. <c:out value="${result.question()}"/></p>
                             <p class="mt-1 text-[15px]">Your answer: <strong><c:out value="${result.answer()}"/></strong><c:if test="${not result.correct()}"> &middot; Right answer: <strong><c:out value="${result.correctAnswer()}"/></strong></c:if></p>
                             <label class="mt-2 inline-flex cursor-pointer items-center gap-2 text-[15px] font-semibold text-muted">
                                 <input class="h-5 w-5 cursor-pointer accent-[var(--brand)]" type="checkbox" name="report" value="${row.index}">
@@ -41,7 +41,7 @@
                 </ol>
                 <div class="mt-5 flex flex-wrap gap-3">
                     <button class="${pillButton} bg-brand text-white shadow-[0_4px_0_var(--brand-hover)] hover:bg-brand-hover" type="submit" name="action" value="continue">Continue <span aria-hidden="true">&rarr;</span></button>
-                    <button class="${pillButton} border-2 border-brand bg-card text-brand hover:bg-brand-tint" type="submit" name="action" value="review"><span aria-hidden="true">&#x1F6A9;</span> Send for review</button>
+                    <button class="${pillButton} border-2 border-brand bg-card text-brand hover:bg-brand-tint" type="submit" name="action" value="review"><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-flag"></use></svg></span> Send for review</button>
                 </div>
             </form>
         </c:when>

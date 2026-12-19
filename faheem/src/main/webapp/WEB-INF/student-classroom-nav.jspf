@@ -22,8 +22,8 @@
      (nav-menu.js). On a computer this bar is hidden. --%>
 <header class="side-topbar" data-sidebar-topbar>
     ${navLogo}
-    <span class="side-chip" title="Days in a row"><span aria-hidden="true">&#x1F525;</span><strong data-nav-streak><c:out value="${navStreak}"/></strong><span class="sr-only">-day streak</span></span>
-    <span class="side-chip" title="Gold"><span aria-hidden="true">&#x1FA99;</span><strong><c:out value="${navGold}"/></strong><span class="sr-only">gold</span></span>
+    <span class="side-chip" title="Days in a row"><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-flame"></use></svg></span><strong data-nav-streak><c:out value="${navStreak}"/></strong><span class="sr-only">-day streak</span></span>
+    <span class="side-chip" title="Gold"><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-coin"></use></svg></span><strong><c:out value="${navGold}"/></strong><span class="sr-only">gold</span></span>
     <button class="side-round" type="button" aria-label="Open menu" aria-controls="student-sidebar" aria-expanded="false" data-sidebar-open><svg aria-hidden="true"><use href="#nav-menu"></use></svg></button>
 </header>
 <div class="side-backdrop" data-sidebar-backdrop></div>
@@ -57,8 +57,8 @@
             <span class="side-xp-words"><span><strong data-nav-xp-level><c:out value="${navXpThisLevel}"/></strong> / 100 XP</span><span>to level <span data-nav-next-level><c:out value="${navLevel + 1}"/></span></span></span>
         </div>
         <dl class="side-stats">
-            <div data-tip="Days in a row"><dt>Streak</dt><dd><span aria-hidden="true">&#x1F525;</span> <span data-nav-streak><c:out value="${navStreak}"/></span></dd></div>
-            <div data-tip="Gold to spend in the shop"><dt>Gold</dt><dd><span aria-hidden="true">&#x1FA99;</span> <span data-nav-gold><c:out value="${navGold}"/></span></dd></div>
+            <div data-tip="Days in a row"><dt>Streak</dt><dd><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-flame"></use></svg></span> <span data-nav-streak><c:out value="${navStreak}"/></span></dd></div>
+            <div data-tip="Gold to spend in the shop"><dt>Gold</dt><dd><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-coin"></use></svg></span> <span data-nav-gold><c:out value="${navGold}"/></span></dd></div>
             <div class="side-open-only"><dt>Total XP</dt><dd data-nav-xp><c:out value="${navXp}"/></dd></div>
         </dl>
     </section>
@@ -97,7 +97,7 @@
     </div>
 </aside>
 <%-- A gold "+25" that floats up when gold was just earned or spent. --%>
-<c:if test="${not empty goldPop}"><span class="gold-pop" aria-hidden="true">&#x1FA99; <c:out value="${goldPop gt 0 ? '+' : ''}"/><c:out value="${goldPop}"/></span></c:if>
+<c:if test="${not empty goldPop}"><span class="gold-pop" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-coin"></use></svg> <c:out value="${goldPop gt 0 ? '+' : ''}"/><c:out value="${goldPop}"/></span></c:if>
 <%@ include file="page-feedback.jspf" %>
 <script src="<c:url value='/js/nav-menu.js'/>" defer></script>
 <%-- Confetti and a "Level up!" card when the sidebar shows a new level. --%>

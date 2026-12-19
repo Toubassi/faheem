@@ -13,12 +13,12 @@
 <main class="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6">
     <header class="page-hero">
         <%-- The same treasure chest as in the sidebar (student-game-icons.jspf). --%>
-        <span class="page-hero-icon" aria-hidden="true"><svg><use href="#game-chest"></use></svg></span>
+        <span class="page-hero-icon" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-chest"></use></svg></span>
         <div class="page-hero-copy">
             <h1>Gold shop</h1>
             <p>Earn gold from quest chests and from page 3 of your learning path. Your gold is safe until you spend it.</p>
         </div>
-        <span class="inline-flex items-center gap-2 rounded-full bg-xp-tint px-5 py-2 font-fun text-2xl font-extrabold text-xp-text ring-2 ring-inset ring-xp"><span aria-hidden="true">&#x1FA99;</span> <c:out value="${navGold}"/> <span class="text-base">gold</span></span>
+        <span class="inline-flex items-center gap-2 rounded-full bg-xp-tint px-5 py-2 font-fun text-2xl font-extrabold text-xp-text ring-2 ring-inset ring-xp"><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-coin"></use></svg></span> <c:out value="${navGold}"/> <span class="text-base">gold</span></span>
     </header>
 
     <c:forEach var="group" items="${['class', 'skin']}">
@@ -34,7 +34,7 @@
                         <li class="${card} flex flex-col">
                             <c:choose>
                                 <c:when test="${item.skin}"><img class="h-20 w-20 rounded-full object-cover ring-4 ring-brand-tint ${isLocked ? 'grayscale' : ''}" src="<c:url value='${item.image}'/>" alt="" width="80" height="80" loading="lazy"></c:when>
-                                <c:otherwise><span class="grid h-20 w-20 place-items-center rounded-3xl bg-brand-tint text-5xl" aria-hidden="true"><c:out value="${item.emoji}"/></span></c:otherwise>
+                                <c:otherwise><span class="grid h-20 w-20 place-items-center rounded-3xl bg-brand-tint text-5xl" aria-hidden="true"><c:set var="iconEmoji" value="${item.emoji}"/><%@ include file="emoji-icon.jspf" %></span></c:otherwise>
                             </c:choose>
                             <h3 class="mt-3 font-fun text-xl font-bold"><c:out value="${item.title}"/></h3>
                             <p class="flex-1 text-muted"><c:out value="${item.description}"/></p>
@@ -43,10 +43,10 @@
                                 <input type="hidden" name="item" value="${item.code}">
                                 <c:choose>
                                     <c:when test="${isOwned}"><span class="inline-flex min-h-[3rem] items-center gap-2 rounded-full bg-good-tint px-5 font-fun text-lg font-bold text-good-text">&#x2714; You own this</span></c:when>
-                                    <c:when test="${isLocked}"><p class="rounded-2xl bg-canvas px-4 py-2.5 text-[15px] font-semibold text-muted"><span aria-hidden="true">&#x1F512;</span> Earn the <c:out value="${item.tutor.unlockBadge}"/> badge to unlock <c:out value="${item.tutor.title}"/></p></c:when>
+                                    <c:when test="${isLocked}"><p class="rounded-2xl bg-canvas px-4 py-2.5 text-[15px] font-semibold text-muted"><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-lock"></use></svg></span> Earn the <c:out value="${item.tutor.unlockBadge}"/> badge to unlock <c:out value="${item.tutor.title}"/></p></c:when>
                                     <c:otherwise>
                                         <button class="inline-flex min-h-[3rem] cursor-pointer items-center gap-2 rounded-full px-6 font-fun text-lg font-bold transition active:translate-y-1 active:shadow-none ${navGold ge item.cost ? 'bg-xp text-[#3b2300] shadow-[0_4px_0_var(--amber-text)] hover:brightness-105' : 'cursor-not-allowed bg-canvas text-faint'}" type="submit"${navGold ge item.cost ? '' : ' disabled'}>
-                                            <span aria-hidden="true">&#x1FA99;</span> <c:out value="${item.cost}"/> <span class="sr-only">gold</span> &middot; Buy
+                                            <span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-coin"></use></svg></span> <c:out value="${item.cost}"/> <span class="sr-only">gold</span> &middot; Buy
                                         </button>
                                         <c:if test="${navGold lt item.cost}"><p class="mt-1.5 text-[15px] font-semibold text-muted"><c:out value="${item.cost - navGold}"/> more gold to go</p></c:if>
                                     </c:otherwise>
@@ -68,7 +68,7 @@
                         <li class="flex items-center gap-3 rounded-2xl bg-canvas px-4 py-2.5">
                             <c:choose>
                                 <c:when test="${purchase.shopItem.skin}"><img class="h-9 w-9 rounded-full object-cover" src="<c:url value='${purchase.shopItem.image}'/>" alt="" width="36" height="36" loading="lazy"></c:when>
-                                <c:otherwise><span class="text-2xl" aria-hidden="true"><c:out value="${purchase.shopItem.emoji}"/></span></c:otherwise>
+                                <c:otherwise><span class="text-2xl" aria-hidden="true"><c:set var="iconEmoji" value="${purchase.shopItem.emoji}"/><%@ include file="emoji-icon.jspf" %></span></c:otherwise>
                             </c:choose>
                             <span class="flex-1 font-semibold"><c:out value="${purchase.shopItem.title}"/></span>
                             <span class="rounded-full px-3 py-1 text-sm font-bold ${purchase.done ? 'bg-good-tint text-good-text' : 'bg-xp-tint text-xp-text'}"><c:out value="${purchase.done ? (purchase.shopItem.skin ? 'Yours' : 'Handed out') : 'Waiting for teacher'}"/></span>

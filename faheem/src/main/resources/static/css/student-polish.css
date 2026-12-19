@@ -112,3 +112,8 @@ body {
    Sized by the text around them, like the emoji they replace. */
 .subject-icon { display: block; width: 1.5em; height: 1.5em; overflow: visible; }
 h1 .subject-icon { width: 1.35em; height: 1.35em; }
+
+/* ---------- Game icons inside the pages (student-game-icons.jspf) ----------
+   They sit in a line of text the way an emoji does, at the same size. */
+.game-icon { display: inline-block; width: 1.25em; height: 1.25em; overflow: visible; vertical-align: -.25em; }
+.sidebar .side-stats .game-icon, .side-topbar .side-chip .game-icon { width: 1.25em; height: 1.25em; margin-block: -.25em; }

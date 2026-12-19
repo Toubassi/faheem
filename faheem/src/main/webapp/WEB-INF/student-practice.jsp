@@ -17,7 +17,7 @@
         <a class="inline-flex min-h-[2.75rem] items-center gap-1 rounded-full px-3 font-semibold text-brand no-underline hover:bg-brand-tint hover:text-brand-hover" href="${backUrl}"><span aria-hidden="true">&larr;</span> Back to <c:out value="${fromPath ? 'learning path' : subject.name}"/></a>
     </div>
     <header class="page-hero mb-6 mt-2">
-        <span class="page-hero-icon" aria-hidden="true">&#x1F3AF;</span>
+        <span class="page-hero-icon" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-target"></use></svg></span>
         <div class="page-hero-copy">
             <h1>Practice: <c:out value="${subject.name}"/></h1>
             <p>Mistakes are fine here. Every right answer earns XP.</p>

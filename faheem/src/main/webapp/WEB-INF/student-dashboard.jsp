@@ -17,7 +17,7 @@
 
     <%-- The page title: always here, so the page starts with a hello. --%>
     <header class="page-hero">
-        <span class="page-hero-icon" aria-hidden="true">&#x1F44B;</span>
+        <span class="page-hero-icon" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-hand"></use></svg></span>
         <div class="page-hero-copy">
             <h1><span data-greeting>Hello</span>, <c:out value="${firstName}"/>!</h1>
             <p>Here is your plan for today. Start with one small step.</p>
@@ -54,7 +54,7 @@
                 <span class="absolute -right-4 -top-4 grid h-28 w-28 place-items-center rounded-full bg-white/15 pr-2 pt-2 text-4xl" aria-hidden="true"><c:choose>
                     <c:when test="${not empty upNext}"><c:set var="iconSubject" value="${upNext.subjectName()}"/><%@ include file="subject-icon.jspf" %></c:when>
                     <c:when test="${not empty focusSubject}"><c:set var="iconSubject" value="${focusSubject.subjectName}"/><%@ include file="subject-icon.jspf" %></c:when>
-                    <c:otherwise>&#x1F4D6;</c:otherwise>
+                    <c:otherwise><svg class="game-icon" aria-hidden="true"><use href="#game-book"></use></svg></c:otherwise>
                 </c:choose></span>
                 <p class="text-sm font-bold uppercase tracking-widest text-white/80">Right now</p>
                 <c:choose>
@@ -94,7 +94,7 @@
                 <c:if test="${newCount eq 0}">
                     <p class="mt-2 text-[17px] text-muted"><c:choose>
                         <c:when test="${empty subjects}">Your subjects will appear here once your teacher adds you to one.</c:when>
-                        <c:otherwise>&#x1F389; You've started every subject. Keep it up!</c:otherwise>
+                        <c:otherwise><svg class="game-icon" aria-hidden="true"><use href="#game-party"></use></svg> You've started every subject. Keep it up!</c:otherwise>
                     </c:choose></p>
                     <a class="mt-4 inline-flex min-h-[2.75rem] self-start items-center rounded-full border-2 border-brand px-5 font-semibold text-brand no-underline hover:bg-brand-tint" href="<c:url value='/student/subjects'/>">See all subjects</a>
                 </c:if>
@@ -114,7 +114,7 @@
             <div class="bg-xp-tint p-5">
                 <h2 id="streak-title" class="font-fun text-2xl font-bold">Learning streak</h2>
                 <div class="mt-1 flex items-center gap-4">
-                    <span class="text-5xl" aria-hidden="true">&#x1F525;</span>
+                    <span class="text-5xl" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-flame"></use></svg></span>
                     <p class="flex items-baseline gap-2 text-xp-text">
                         <strong class="font-fun text-6xl font-extrabold leading-none" data-player-streak><c:out value="${streak}"/></strong>
                         <span class="text-lg font-bold"><c:out value="${streak eq 1 ? 'day' : 'days'}"/> in a row</span>
@@ -191,7 +191,7 @@
     <c:url var="challengeUrl" value="/student/dashboard/daily-challenge"/>
     <section id="daily-challenge" class="${card}" aria-labelledby="challenge-title"${challengeAnswered ? ' hidden' : ''}>
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="challenge-title" class="font-fun text-2xl font-bold"><span aria-hidden="true">&#x26A1;</span> Daily challenge</h2>
+            <h2 id="challenge-title" class="font-fun text-2xl font-bold"><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-bolt"></use></svg></span> Daily challenge</h2>
             <span class="rounded-full bg-xp-tint px-3 py-1 font-fun text-lg font-bold text-xp-text" data-challenge-reward hidden></span>
         </div>
         <form action="<c:out value='${challengeUrl}'/>" method="post" hidden>
@@ -218,7 +218,7 @@
             <ul class="mt-4 grid gap-2.5">
                 <c:forEach var="quest" items="${quests}" varStatus="row">
                     <li class="flex items-center gap-3 rounded-2xl border-2 p-3 ${quest.done() ? 'border-good bg-good-tint' : 'border-line bg-canvas'}" data-quest${row.first ? ' data-quest-challenge' : ''}${quest.done() ? ' data-quest-done' : ''}>
-                        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-card text-2xl" aria-hidden="true"><c:out value="${quest.icon()}"/></span>
+                        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-card text-2xl" aria-hidden="true"><c:set var="iconEmoji" value="${quest.icon()}"/><%@ include file="emoji-icon.jspf" %></span>
                         <span class="flex-1">
                             <strong class="block text-[17px]"><c:out value="${quest.title()}"/></strong>
                             <span class="text-sm font-semibold text-xp-text"><c:out value="${quest.reward()}"/></span>
@@ -231,11 +231,11 @@
             <div class="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border-2 border-dashed border-brand-pale p-4">
                 <c:choose>
                     <c:when test="${chestOpened}">
-                        <span class="text-4xl" aria-hidden="true">&#x1F4B0;</span>
+                        <span class="text-4xl" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-bag"></use></svg></span>
                         <p class="min-w-[12rem] flex-1 font-semibold">You opened today's chest: <strong class="text-xp-text">+<c:out value="${chestGold}"/> gold</strong>. A new one waits tomorrow.</p>
                     </c:when>
                     <c:otherwise>
-                        <span class="text-4xl" aria-hidden="true">&#x1F381;</span>
+                        <span class="text-4xl" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-gift"></use></svg></span>
                         <p class="min-w-[12rem] flex-1 font-semibold">Finish all <c:out value="${quests.size()}"/> quests to open today's chest: <strong class="text-xp-text"><c:out value="${chestGold}"/> gold</strong> inside!</p>
                         <form method="post" action="<c:url value='/student/dashboard/chest'/>">
                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
@@ -257,7 +257,7 @@
                         <ul class="mt-4 grid flex-1 content-around gap-4">
                             <c:forEach var="goal" items="${nextBadges}" varStatus="row">
                                 <li class="flex items-center gap-3">
-                                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-tint text-xl" aria-hidden="true"><c:out value="${goal.icon()}"/></span>
+                                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-tint text-xl" aria-hidden="true"><c:set var="iconEmoji" value="${goal.icon()}"/><%@ include file="emoji-icon.jspf" %></span>
                                     <div class="flex-1">
                                         <div class="flex justify-between gap-2 text-[15px]">
                                             <label class="font-semibold" for="badge-goal-${row.index}"><c:out value="${goal.name()}"/></label>

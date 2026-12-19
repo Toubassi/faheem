@@ -13,7 +13,7 @@
 <c:set var="pillButton" value="inline-flex min-h-[2.75rem] cursor-pointer items-center justify-center gap-2 rounded-full px-5 font-fun text-[17px] font-bold no-underline transition active:translate-y-0.5"/>
 <main class="mx-auto max-w-4xl px-4 py-6 sm:px-6">
     <header class="page-hero">
-        <span class="page-hero-icon" aria-hidden="true">&#x1F5FA;&#xFE0F;</span>
+        <span class="page-hero-icon" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-map"></use></svg></span>
         <div class="page-hero-copy">
             <h1>Your learning path</h1>
             <p><c:choose>
@@ -40,7 +40,7 @@
     <c:choose>
         <c:when test="${empty steps}">
             <div class="mt-6 rounded-3xl border-2 border-line bg-card p-10 text-center shadow-[0_6px_0_var(--line)]">
-                <p class="text-5xl" aria-hidden="true">&#x1F5FA;&#xFE0F;</p>
+                <p class="text-5xl" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-map"></use></svg></p>
                 <h2 class="mt-3 font-fun text-2xl font-bold">No learning path yet</h2>
                 <p class="mt-1 text-[17px] text-muted">When your teacher makes a learning path for you, it shows up here.</p>
             </div>
@@ -74,10 +74,10 @@
                                     <span class="relative grid place-items-center rounded-full border-4 font-fun font-extrabold transition group-hover:scale-105 ${state eq 'done' ? 'h-16 w-16 border-card bg-good text-3xl text-[#0e2c24] shadow-[0_5px_0_var(--teal-text)]' : (state eq 'current' ? 'h-20 w-20 border-brand-pale bg-brand text-4xl text-white shadow-[0_6px_0_var(--brand-hover)] outline-dashed outline-4 outline-offset-[6px] outline-brand-soft' : 'h-16 w-16 border-line bg-canvas text-2xl text-faint')}" data-path-dot>
                                         <c:choose>
                                             <c:when test="${state eq 'done'}"><span aria-hidden="true">&#x2714;</span></c:when>
-                                            <c:when test="${state eq 'locked'}"><span aria-hidden="true">&#x1F512;</span></c:when>
+                                            <c:when test="${state eq 'locked'}"><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-lock"></use></svg></span></c:when>
                                             <c:otherwise><c:out value="${order.count}"/></c:otherwise>
                                         </c:choose>
-                                        <c:if test="${order.count eq goldPackStep and not step.goldClaimed}"><span class="absolute -right-3 -top-3 text-2xl" title="Gold pack on this step" aria-hidden="true">&#x1F381;</span></c:if>
+                                        <c:if test="${order.count eq goldPackStep and not step.goldClaimed}"><span class="absolute -right-3 -top-3 text-2xl" title="Gold pack on this step" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-gift"></use></svg></span></c:if>
                                     </span>
                                     <span class="${fewSteps ? 'max-w-[7rem]' : 'max-w-[9rem]'} rounded-full bg-card px-2 text-[15px] font-extrabold leading-tight ${state eq 'done' ? 'text-good-text' : (state eq 'current' ? 'text-ink' : 'text-faint')}"><c:out value="${step.subject.name}"/></span>
                                     <c:choose>
@@ -118,7 +118,7 @@
                         <span class="absolute bottom-0 left-[1.625rem] top-7 w-1.5 rounded-full ${step.completed ? 'bg-good' : 'bg-line'}" aria-hidden="true"></span>
                         <span class="relative z-10 grid h-14 w-14 place-items-center rounded-full border-4 font-fun text-2xl font-extrabold ${state eq 'done' ? 'border-good bg-good text-white' : (state eq 'current' ? 'border-brand bg-brand text-white ring-8 ring-brand-tint' : 'border-line bg-card text-faint')}" aria-hidden="true"><c:choose>
                             <c:when test="${state eq 'done'}">&#x2714;</c:when>
-                            <c:when test="${state eq 'locked'}">&#x1F512;</c:when>
+                            <c:when test="${state eq 'locked'}"><svg class="game-icon" aria-hidden="true"><use href="#game-lock"></use></svg></c:when>
                             <c:otherwise><c:out value="${order.count}"/></c:otherwise>
                         </c:choose></span>
                         <section class="rounded-3xl border-2 bg-card p-5 ${state eq 'current' ? 'border-brand shadow-[0_6px_0_var(--brand-lavender)]' : 'border-line shadow-[0_6px_0_var(--line)]'} ${state eq 'locked' ? 'opacity-75' : ''}">
@@ -144,14 +144,14 @@
                                     </c:if>
                                     <div class="mt-4 flex flex-wrap items-center gap-3">
                                         <a class="${pillButton} bg-brand text-white shadow-[0_4px_0_var(--brand-hover)] hover:bg-brand-hover hover:text-white active:shadow-none" href="<c:url value='/student/practice/subject/${step.subject.id}?from=path'/>">Practice <span aria-hidden="true">&rarr;</span></a>
-                                        <a class="${pillButton} border-2 border-line bg-card text-brand shadow-[0_4px_0_var(--line)] hover:bg-brand-tint active:shadow-none" href="<c:url value='/student/assessments'/>#subject-${step.subject.id}"><span aria-hidden="true">&#x1F4DD;</span> Assessments</a>
+                                        <a class="${pillButton} border-2 border-line bg-card text-brand shadow-[0_4px_0_var(--line)] hover:bg-brand-tint active:shadow-none" href="<c:url value='/student/assessments'/>#subject-${step.subject.id}"><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-shield"></use></svg></span> Assessments</a>
                                     </div>
                                 </c:otherwise>
                             </c:choose>
                             <%-- The gold pack hidden on the third page. --%>
                             <c:if test="${order.count eq goldPackStep}">
                                 <div class="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-dashed border-xp bg-xp-tint p-3">
-                                    <span class="text-3xl" aria-hidden="true"><c:out value="${step.goldClaimed ? '&#x1F4B0;' : '&#x1F381;'}" escapeXml="false"/></span>
+                                    <span class="text-3xl" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-${step.goldClaimed ? 'bag' : 'gift'}"></use></svg></span>
                                     <c:choose>
                                         <c:when test="${step.goldClaimed}"><p class="flex-1 font-semibold text-xp-text">Gold pack collected: +<c:out value="${goldPack}"/> gold</p></c:when>
                                         <c:when test="${step.completed}">
@@ -169,7 +169,7 @@
                     </li>
                 </c:forEach>
                 <li id="path-finish" class="grid scroll-mt-24 grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-4">
-                    <span class="grid h-14 w-14 place-items-center rounded-full border-4 border-xp bg-card text-2xl" aria-hidden="true">&#x1F3C1;</span>
+                    <span class="grid h-14 w-14 place-items-center rounded-full border-4 border-xp bg-card text-2xl" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-finish"></use></svg></span>
                     <p class="font-fun text-xl font-bold"><c:choose>
                         <c:when test="${completedSteps eq steps.size()}">Path complete. Well done!</c:when>
                         <c:otherwise>Finish line</c:otherwise>

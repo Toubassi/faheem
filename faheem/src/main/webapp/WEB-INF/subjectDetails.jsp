@@ -83,11 +83,11 @@
 					</a>
 					<a href="<c:url value='/student/assessments'/>#subject-${subject.id}"
 					   class="inline-flex min-h-[3rem] items-center justify-center gap-2 rounded-full border-2 border-line bg-card px-6 font-fun text-lg font-bold text-brand no-underline shadow-[0_4px_0_var(--line)] transition hover:bg-brand-tint active:translate-y-1 active:shadow-none">
-						<span aria-hidden="true">&#x1F4DD;</span> Assessments
+						<span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-shield"></use></svg></span> Assessments
 					</a>
 					<a href="<c:url value='/student/tutor?subjectId=${subject.id}'/>"
 					   class="inline-flex min-h-[3rem] items-center justify-center gap-2 rounded-full border-2 border-line bg-card px-6 font-fun text-lg font-bold text-brand no-underline shadow-[0_4px_0_var(--line)] transition hover:bg-brand-tint active:translate-y-1 active:shadow-none">
-						<span aria-hidden="true">&#x1F916;</span> Ask the AI tutor
+						<span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-robot"></use></svg></span> Ask the AI tutor
 					</a>
 				</div>
 			</div>
