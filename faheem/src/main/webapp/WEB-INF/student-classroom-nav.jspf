@@ -11,7 +11,7 @@
         <img class="h-9 w-9" src="<c:url value='/images/faheem-mark.svg'/>" alt="">
         <span class="sidebar-label grid leading-none">
             <span class="font-arabic text-[1.25rem]" lang="ar" dir="rtl">&#x641;&#x64E;&#x647;&#x650;&#x64A;&#x645;</span>
-            <span class="mt-1 font-display text-[.6rem] font-semibold uppercase tracking-[.18em] text-faint">Faheem</span>
+            <span class="mt-2 font-display text-[.6rem] font-semibold uppercase tracking-[.18em] text-faint">Faheem</span>
         </span>
     </a>
 </c:set>
@@ -51,7 +51,7 @@
             </span>
             <span class="sidebar-label min-w-0 flex-1">
                 <span class="block truncate font-fun text-lg font-bold leading-tight text-ink"><c:out value="${navName}"/></span>
-                <span class="block truncate text-[14px] text-muted">Level <span data-nav-level-copy><c:out value="${navLevel}"/></span> &middot; <c:out value="${navLevelTitle}"/></span>
+                <span class="block text-[14px] leading-snug text-muted">Level <span data-nav-level-copy><c:out value="${navLevel}"/></span> &middot; <c:out value="${navLevelTitle}"/></span>
             </span>
             <span class="sidebar-label text-faint" aria-hidden="true">&#x2699;&#xFE0F;</span>
         </summary>

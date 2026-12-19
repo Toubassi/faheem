@@ -10,10 +10,13 @@
 <c:set var="studentSection" value="leaderboards"/>
 <%@ include file="student-classroom-nav.jspf" %>
 <c:set var="card" value="rounded-3xl border-2 border-line bg-card p-5 shadow-[0_6px_0_var(--line)] sm:p-6"/>
-<main class="mx-auto grid w-[min(100%-1.5rem,56rem)] gap-6 py-7">
-    <header>
-        <h1 class="font-fun text-[2rem] font-extrabold leading-tight">Leaderboards</h1>
-        <p class="text-[17px] text-muted">Earn XP to climb the board. It starts again every <c:out value="${monthly ? 'month' : 'week'}"/>, so everyone gets a fresh chance.</p>
+<main class="mx-auto grid max-w-4xl gap-6 px-4 py-6 sm:px-6">
+    <header class="page-hero">
+        <span class="page-hero-icon" aria-hidden="true">&#x1F3C6;</span>
+        <div class="page-hero-copy">
+            <h1>Leaderboards</h1>
+            <p>Earn XP to climb the board. It starts again every <c:out value="${monthly ? 'month' : 'week'}"/>, so everyone gets a fresh chance.</p>
+        </div>
     </header>
 
     <%-- The reward the teacher chose for the top of the board. --%>
@@ -67,9 +70,9 @@
                 <li class="flex items-center gap-3 rounded-2xl border-2 p-3 ${badge.earned() ? 'border-brand-pale bg-brand-tint' : 'border-dashed border-line'}">
                     <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-card text-2xl ${badge.earned() ? '' : 'opacity-40 grayscale'}" aria-hidden="true"><c:out value="${badge.icon()}"/></span>
                     <span class="flex-1">
-                        <strong class="block"><c:out value="${badge.name()}"/></strong>
-                        <span class="block text-sm text-muted"><c:out value="${badge.description()}"/></span>
-                        <span class="block text-sm font-bold ${badge.earned() ? 'text-brand' : 'text-faint'}"><c:out value="${badge.earned() ? 'Earned!' : badge.progressText()}"/></span>
+                        <strong class="block text-[17px]"><c:out value="${badge.name()}"/></strong>
+                        <span class="block text-[15px] text-muted"><c:out value="${badge.description()}"/></span>
+                        <span class="block text-[15px] font-bold ${badge.earned() ? 'text-brand' : 'text-faint'}"><c:out value="${badge.earned() ? 'Earned!' : badge.progressText()}"/></span>
                     </span>
                 </li>
             </c:forEach>

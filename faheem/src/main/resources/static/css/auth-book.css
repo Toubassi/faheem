@@ -56,11 +56,7 @@
 .leaf-left, .auth-back { grid-column: 1; border-radius: .45rem .1rem .1rem .65rem; }
 .leaf-right, .auth-front { grid-column: 2; border-radius: .1rem .45rem .65rem .1rem; }
 .leaf-title { margin-block: .8rem; font: 400 clamp(2rem, 4vw, 3.6rem)/1.02 var(--book-display); letter-spacing: -.035em; }
-.leaf-text, .auth-description { color: var(--muted); }
-.notebook-art { position: relative; justify-self: start; width: 10rem; margin: 0 0 .2rem .8rem; aspect-ratio: 1.38; transform: rotate(-10deg); border-radius: .55rem 1rem 1rem .55rem; background: var(--brand-hover); box-shadow: 0 16px 30px #4932a83d, inset 0 0 0 1px #fff4; }
-.notebook-art::before { position: absolute; inset: 5px 7px 7px; border-radius: .25rem .7rem .7rem .25rem; content: ""; background: repeating-linear-gradient(to top, #ab9dbf 0 1px, #e3dbf1 1px 3px); }
-.notebook-art::after { position: absolute; inset: 0 7px 12px; border-radius: .3rem .7rem .7rem .3rem; content: ""; background: linear-gradient(90deg, transparent 46%, #b5a6cc 49.8%, #d5c5eb 50.3%, transparent 54%), repeating-linear-gradient(transparent 0 13px, #8b72e82e 13px 14px), #fbf7ff; }
-.notebook-art span { position: absolute; z-index: 1; inset: 0 19% auto auto; width: .8rem; height: 65%; background: var(--amber); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 91%, 0 100%); }
+.auth-description { color: var(--muted); }
 .auth-page { z-index: 1; position: relative; }
 .auth-page[aria-hidden="true"], .book-spread.is-turning > .auth-page { visibility: hidden; }
 .page-content {
@@ -142,3 +138,52 @@
 .auth-page .notice { border-width: 2px; border-radius: 1rem; font-weight: 600; }
 .auth-switch a { color: var(--brand); }
 .leaf-title { font-family: "Baloo 2", var(--book-display); font-weight: 800; letter-spacing: -.01em; }
+
+/* ---------- School polish: squared paper desk, doodles, feature list ---------- */
+.auth-body {
+    background:
+        linear-gradient(color-mix(in srgb, var(--brand) 7%, transparent) 1px, transparent 1px) 0 0 / 1.75rem 1.75rem,
+        linear-gradient(90deg, color-mix(in srgb, var(--brand) 7%, transparent) 1px, transparent 1px) 0 0 / 1.75rem 1.75rem,
+        radial-gradient(ellipse at 45% 20%, var(--canvas) 10%, #ded6f7 100%);
+}
+.desk-doodles { display: none; }
+.desk-doodles svg {
+    position: fixed; width: 5.5rem; fill: none; stroke: var(--brand-soft); stroke-width: 2.5;
+    stroke-linecap: round; stroke-linejoin: round; opacity: .45;
+}
+.doodle-pencil { top: 8%; left: 6%; transform: rotate(-8deg); }
+.doodle-atom { top: 7%; right: 6%; transform: rotate(10deg); }
+.doodle-ruler { bottom: 7%; left: 7%; transform: rotate(6deg); }
+.doodle-star { right: 7%; bottom: 8%; transform: rotate(-12deg); }
+/* Only where there is free desk around the book. */
+@media (min-width: 1200px) and (min-height: 800px) { .desk-doodles { display: block; } }
+
+.leaf-left, .leaf-right { align-content: center; padding: clamp(1.5rem, 4vw, 3rem); }
+.leaf-left .eyebrow, .leaf-right .eyebrow { color: var(--brand); font-size: .875rem; font-weight: 800; letter-spacing: .06em; text-transform: none; }
+.leaf-title { margin-block: .5rem 1.5rem; font-size: clamp(2rem, 3.6vw, 2.9rem); line-height: 1.08; }
+.leaf-list { display: grid; gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
+.leaf-list li { display: flex; align-items: center; gap: .9rem; color: var(--text); font-size: 1rem; line-height: 1.4; }
+.leaf-list strong { display: block; color: var(--ink); font: 700 1.2rem/1.25 "Baloo 2", var(--display); }
+.leaf-icon { display: grid; flex: 0 0 auto; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 1rem; background: #fff; font-size: 1.6rem; box-shadow: 0 4px 0 var(--line); }
+
+/* The Arabic vowel marks need room, or they touch the word below. */
+.auth-page .brand-arabic { line-height: 1.5; }
+.auth-page .brand-latin { margin-top: .3rem; }
+.auth-page .auth-title { margin-top: 1rem; }
+.auth-kicker + .auth-title { margin-top: .25rem; }
+.auth-description, .auth-switch { font-size: 1rem; line-height: 1.5; }
+.auth-description strong { color: var(--ink); }
+.auth-page .stack-form { gap: .85rem; margin-top: 1.1rem; }
+.auth-page .notice { font-size: 1rem; }
+.auth-switch { margin-top: 1rem; }
+.auth-switch a { display: inline-block; padding-block: .3rem; white-space: nowrap; }
+.auth-page .field input::placeholder { color: var(--muted); opacity: 1; }
+.password-field { position: relative; }
+.auth-page .password-field input { padding-right: 5rem; }
+.password-toggle {
+    position: absolute; inset: .25rem .25rem .25rem auto; min-width: 4rem; border: 0; border-radius: .8rem;
+    background: transparent; color: var(--brand); font-weight: 700; cursor: pointer;
+}
+.password-toggle:hover { background: var(--brand-tint); }
+.auth-page .button:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--brand-hover); }
+.auth-page .button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--brand-hover); }

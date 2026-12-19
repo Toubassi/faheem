@@ -11,17 +11,18 @@
 <%@ include file="student-classroom-nav.jspf" %>
 
 <c:set var="pillButton" value="inline-flex min-h-[2.75rem] cursor-pointer items-center justify-center gap-2 rounded-full px-5 font-fun text-[17px] font-bold no-underline transition active:translate-y-0.5"/>
-<main class="mx-auto w-[min(100%-1.5rem,56rem)] py-7">
-    <header class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <h1 class="font-fun text-[2rem] font-extrabold leading-tight">Your learning path</h1>
-            <p class="mt-1 text-[17px] text-muted"><c:choose>
+<main class="mx-auto max-w-4xl px-4 py-6 sm:px-6">
+    <header class="page-hero">
+        <span class="page-hero-icon" aria-hidden="true">&#x1F5FA;&#xFE0F;</span>
+        <div class="page-hero-copy">
+            <h1>Your learning path</h1>
+            <p><c:choose>
                 <c:when test="${not empty path.aiSummary}"><c:out value="${path.aiSummary}"/></c:when>
                 <c:otherwise>Follow the subjects in the order your teacher chose.</c:otherwise>
             </c:choose></p>
         </div>
         <c:if test="${not empty steps}">
-            <span class="inline-flex items-center gap-2 rounded-full border-2 border-line bg-card px-4 py-2 font-fun text-lg font-bold"><span class="h-2.5 w-2.5 rounded-full bg-good" aria-hidden="true"></span><c:out value="${completedSteps}"/> of <c:out value="${steps.size()}"/> pages done</span>
+            <span class="inline-flex items-center gap-2 rounded-full bg-good-tint px-4 py-2 font-fun text-lg font-bold text-good-text"><span aria-hidden="true">&#x2714;</span><c:out value="${completedSteps}"/> of <c:out value="${steps.size()}"/> pages done</span>
         </c:if>
     </header>
     <%-- One path per teacher who made one: pick which to look at. --%>
@@ -38,7 +39,7 @@
 
     <c:choose>
         <c:when test="${empty steps}">
-            <div class="mt-6 rounded-3xl border-2 border-line bg-card p-10 text-center">
+            <div class="mt-6 rounded-3xl border-2 border-line bg-card p-10 text-center shadow-[0_6px_0_var(--line)]">
                 <p class="text-5xl" aria-hidden="true">&#x1F5FA;&#xFE0F;</p>
                 <h2 class="mt-3 font-fun text-2xl font-bold">No learning path yet</h2>
                 <p class="mt-1 text-[17px] text-muted">When your teacher makes a learning path for you, it shows up here.</p>
@@ -57,7 +58,7 @@
             <c:set var="fewSteps" value="${steps.size() le 3}"/>
             <c:set var="wavy" value="[transform:translateX(calc(var(--wave)*var(--x)))] ${fewSteps ? 'sm:[transform:translateY(calc(var(--wave)*var(--y)))]' : ''}"/>
             <c:set var="offsets" value="${['0','1','1.5','1','0','-1','-1.5','-1']}"/>
-            <section class="mt-7 rounded-3xl border-2 border-line bg-card p-5 shadow-[0_6px_0_var(--line)] sm:p-6" aria-labelledby="path-map-title">
+            <section class="mt-7 [overflow-x:clip] rounded-3xl border-2 border-line bg-card p-5 shadow-[0_6px_0_var(--line)] sm:p-6" aria-labelledby="path-map-title">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 id="path-map-title" class="font-fun text-2xl font-extrabold">Path from <c:out value="${empty path.teacher ? 'your teacher' : path.teacher.firstName}"/></h2>
                     <span class="font-bold text-brand"><c:out value="${completedSteps}"/> of <c:out value="${steps.size()}"/> steps</span>
@@ -130,7 +131,7 @@
                                 <span class="rounded-full bg-canvas px-2.5 py-0.5 normal-case tracking-normal text-muted"><c:out value="${percent}"/>% mastery</span>
                             </p>
                             <h2 class="mt-1 font-fun text-2xl font-bold leading-tight"><c:out value="${step.subject.name}"/></h2>
-                            <div class="mt-2 h-2 overflow-hidden rounded-full bg-canvas" aria-hidden="true"><div class="h-full rounded-full ${step.completed ? 'bg-good' : 'bg-brand'}" style="width: ${percent}%"></div></div>
+                            <div class="subject-bar mt-2 ${step.completed ? 'band-mastered' : ''}" style="--value: ${percent}" aria-hidden="true"><i></i></div>
                             <c:choose>
                                 <c:when test="${state eq 'locked'}">
                                     <p class="mt-3 text-[17px] text-muted">Finish <strong class="text-ink"><c:out value="${currentName}"/></strong> to unlock this one.</p>

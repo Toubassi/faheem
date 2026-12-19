@@ -10,11 +10,12 @@
 <c:set var="studentSection" value="shop"/>
 <%@ include file="student-classroom-nav.jspf" %>
 <c:set var="card" value="rounded-3xl border-2 border-line bg-card p-5 shadow-[0_6px_0_var(--line)] sm:p-6"/>
-<main class="mx-auto grid w-[min(100%-1.5rem,72rem)] gap-6 py-7">
-    <header class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <h1 class="font-fun text-[2rem] font-extrabold leading-tight">Gold shop</h1>
-            <p class="text-[17px] text-muted">Earn gold from quest chests and the gold pack on page 3 of your path. Gold never runs out or disappears.</p>
+<main class="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6">
+    <header class="page-hero">
+        <span class="page-hero-icon" aria-hidden="true">&#x1F6CD;&#xFE0F;</span>
+        <div class="page-hero-copy">
+            <h1>Gold shop</h1>
+            <p>Earn gold from quest chests and from page 3 of your learning path. Your gold is safe until you spend it.</p>
         </div>
         <span class="inline-flex items-center gap-2 rounded-full bg-xp-tint px-5 py-2 font-fun text-2xl font-extrabold text-xp-text ring-2 ring-inset ring-xp"><span aria-hidden="true">&#x1FA99;</span> <c:out value="${navGold}"/> <span class="text-base">gold</span></span>
     </header>
@@ -23,7 +24,7 @@
         <section aria-labelledby="shop-${group}">
             <h2 id="shop-${group}" class="font-fun text-2xl font-bold"><c:out value="${group eq 'skin' ? 'AI tutor skins' : 'Ask your teacher'}"/></h2>
             <p class="text-muted"><c:out value="${group eq 'skin' ? 'New looks for your AI tutors. Switch looks any time on the AI Tutor page.' : 'Your teacher sees what you bought and hands it out in class.'}"/></p>
-            <ul class="mt-4 grid gap-4 sm:grid-cols-2 ${group eq 'skin' ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}">
+            <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <c:forEach var="item" items="${items}">
                     <c:if test="${item.skin eq (group eq 'skin')}">
                         <c:set var="isOwned" value="${item.skin and owned.contains(item)}"/>
@@ -46,7 +47,7 @@
                                         <button class="inline-flex min-h-[3rem] cursor-pointer items-center gap-2 rounded-full px-6 font-fun text-lg font-bold transition active:translate-y-1 active:shadow-none ${navGold ge item.cost ? 'bg-xp text-[#3b2300] shadow-[0_4px_0_var(--amber-text)] hover:brightness-105' : 'cursor-not-allowed bg-canvas text-faint'}" type="submit"${navGold ge item.cost ? '' : ' disabled'}>
                                             <span aria-hidden="true">&#x1FA99;</span> <c:out value="${item.cost}"/> <span class="sr-only">gold</span> &middot; Buy
                                         </button>
-                                        <c:if test="${navGold lt item.cost}"><p class="mt-1 text-sm font-semibold text-faint"><c:out value="${item.cost - navGold}"/> more gold to go</p></c:if>
+                                        <c:if test="${navGold lt item.cost}"><p class="mt-1.5 text-[15px] font-semibold text-muted"><c:out value="${item.cost - navGold}"/> more gold to go</p></c:if>
                                     </c:otherwise>
                                 </c:choose>
                             </form>

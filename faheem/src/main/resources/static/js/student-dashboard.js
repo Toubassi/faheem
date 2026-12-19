@@ -97,10 +97,12 @@
         document.querySelector("#xp-this-level").textContent = `${xpThisLevel} / 100 XP`;
         progress.value = xpThisLevel;
         // Today counts as a studied day once the challenge is answered.
-        const today = document.querySelector("[data-week-today]");
+        const today = document.querySelector('[data-week-day][data-today="true"]');
         if (current.correct != null && today) {
-            today.classList.remove("bg-canvas", "text-faint");
-            today.classList.add("bg-good", "text-white");
+            today.dataset.active = "true";
+            today.querySelector("[data-week-day-state]").textContent = "studied";
+            // The weekly goal ring (student-widgets.js) counts the days again.
+            document.dispatchEvent(new CustomEvent("faheem:week-changed"));
         }
     }
 

@@ -41,23 +41,36 @@
         </div>
     </div>
 </div>
+<%-- School doodles on the desk around the book; only on wide screens (auth-book.css). --%>
+<div class="desk-doodles" aria-hidden="true">
+    <svg class="doodle-pencil" viewBox="0 0 64 64"><path d="M10 54l4-14L44 10l10 10-30 30-14 4Z"/><path d="M38 16l10 10M14 40l10 10"/></svg>
+    <svg class="doodle-atom" viewBox="0 0 64 64"><circle cx="32" cy="32" r="4"/><ellipse cx="32" cy="32" rx="26" ry="10" transform="rotate(30 32 32)"/><ellipse cx="32" cy="32" rx="26" ry="10" transform="rotate(-30 32 32)"/><ellipse cx="32" cy="32" rx="10" ry="26"/></svg>
+    <svg class="doodle-ruler" viewBox="0 0 64 64"><path d="M8 56V10l46 46H8Z"/><path d="M18 46V34l12 12H18Z"/></svg>
+    <svg class="doodle-star" viewBox="0 0 64 64"><path d="M32 8l7 16 17 2-13 12 4 18-15-9-15 9 4-18L8 26l17-2 7-16Z"/></svg>
+</div>
 <main class="book-scene">
     <div id="auth-book" class="book-spread" data-current-page="<c:out value='${currentPage}'/>">
         <div class="book-leaf leaf-left" aria-hidden="true">
             <div>
-                <p class="eyebrow">Faheem</p>
-                <p class="leaf-title">A place to learn<br>at your own pace.</p>
-                <p class="leaf-text">Sign in to see the subjects your teacher has assigned and track your progress.</p>
+                <p class="eyebrow">Learn smarter. Grow faster.</p>
+                <p class="leaf-title">A place to learn at your own pace.</p>
+                <ul class="leaf-list">
+                    <li><span class="leaf-icon">&#x1F3AF;</span><span><strong>Practise step by step</strong>Follow the path your teacher made for you.</span></li>
+                    <li><span class="leaf-icon">&#x1F4C8;</span><span><strong>See yourself improve</strong>Watch your progress grow in every subject.</span></li>
+                    <li><span class="leaf-icon">&#x1F525;</span><span><strong>Keep your streak</strong>Earn XP, badges and gold as you learn.</span></li>
+                </ul>
             </div>
-            <div class="notebook-art" aria-hidden="true"><span></span></div>
         </div>
         <div class="book-leaf leaf-right" aria-hidden="true">
             <div>
                 <p class="eyebrow">For teachers</p>
                 <p class="leaf-title">Make room for every student to grow.</p>
-                <p class="leaf-text">Your admin creates your account, then you give your students a place to learn at their own pace.</p>
+                <ul class="leaf-list">
+                    <li><span class="leaf-icon">&#x1F4DD;</span><span><strong>Set assessments</strong>Write your own, then review every answer.</span></li>
+                    <li><span class="leaf-icon">&#x1F5FA;&#xFE0F;</span><span><strong>Plan learning paths</strong>Choose the right order for each student.</span></li>
+                    <li><span class="leaf-icon">&#x1F440;</span><span><strong>Know who needs help</strong>See progress for each student and subject.</span></li>
+                </ul>
             </div>
-            <div class="notebook-art" aria-hidden="true"><span></span></div>
         </div>
         <section class="auth-page auth-front" data-page="login" aria-labelledby="login-title"<c:if test="${currentPage ne 'login'}"> inert aria-hidden="true"</c:if>>
             <div class="page-content">
@@ -69,13 +82,12 @@
                         <span class="brand-latin">Faheem</span>
                     </span>
                 </a>
-                <p class="eyebrow auth-kicker">Welcome back</p>
-                <h1 id="login-title" tabindex="-1" class="auth-title">Sign in to your account</h1>
-                <p class="auth-description">Teachers and admins use their email, students their username.</p>
+                <h1 id="login-title" tabindex="-1" class="auth-title">Welcome back!</h1>
+                <p class="auth-description"><strong>Students:</strong> sign in with your username.<br><strong>Teachers and admins:</strong> use your email.</p>
 
                 <c:if test="${param.error != null}">
                     <div role="alert" class="notice notice-error">
-                        The username or password you entered is incorrect.
+                        That username or password is not right. Check both and try again.
                     </div>
                 </c:if>
 
@@ -88,14 +100,18 @@
                     </div>
                     <div class="field">
                         <label for="login-password">Password</label>
-                        <input id="login-password" name="password" type="password" required autocomplete="current-password">
+                        <div class="password-field">
+                            <input id="login-password" name="password" type="password" required autocomplete="current-password">
+                            <%-- auth-book.js shows this button and switches the field. --%>
+                            <button type="button" class="password-toggle" aria-controls="login-password" aria-pressed="false" aria-label="Show password" data-password-toggle hidden>Show</button>
+                        </div>
                     </div>
                     <button type="submit" class="button">
                         Sign in
                     </button>
                 </form>
                 <p class="auth-switch">
-                    Are you a teacher without an account?
+                    Teacher without an account?
                     <a data-auth-page="register" href="${pageContext.request.contextPath}/register">How to get one</a>
                 </p>
             </div>

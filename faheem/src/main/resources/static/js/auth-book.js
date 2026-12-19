@@ -48,6 +48,23 @@
         return face;
     }
 
+    // Show / hide the password. It is hidden again before the form is sent and
+    // before the page turns, so a readable password is never copied or left open.
+    const password = document.getElementById("login-password");
+    const toggle = book.querySelector("[data-password-toggle]");
+    function showPassword(visible) {
+        password.type = visible ? "text" : "password";
+        toggle.textContent = visible ? "Hide" : "Show";
+        toggle.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+        toggle.setAttribute("aria-pressed", visible);
+    }
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => {
+        showPassword(password.type === "password");
+        password.focus();
+    });
+    password.form.addEventListener("submit", () => showPassword(false));
+
     function turn(forward) {
         const width = pages.login.offsetWidth;
         const singlePage = narrow.matches;
@@ -104,6 +121,7 @@
     function showPage(next) {
         if (next === current) return;
         settle();
+        showPassword(false);
         current = next;
         const registering = current === "register";
         document.title = (registering ? "Teacher accounts" : "Sign in") + " | Faheem";

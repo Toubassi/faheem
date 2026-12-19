@@ -33,7 +33,7 @@
 	<c:set var="studentSection" value="assessments"/>
 <%@ include file="student-classroom-nav.jspf" %>
 
-	<main class="mx-auto max-w-5xl px-6 py-9">
+	<main class="mx-auto max-w-5xl px-4 py-6 sm:px-6">
 
 		<a href="<c:url value='/student/assessments'/>" class="inline-flex min-h-[2.75rem] items-center gap-1 rounded-full px-3 font-semibold text-brand no-underline hover:bg-brand-tint hover:text-brand-hover"><span aria-hidden="true">&larr;</span> Assessments</a>
 		<p class="mt-3 text-[14px] font-bold uppercase tracking-[.12em] text-brand">
@@ -65,7 +65,7 @@
 			<div class="flex flex-col items-center gap-7 md:flex-row">
 				<%-- OUTSIDE BASICS: conic-gradient, note 2 at the top --%>
 				<div class="flex h-36 w-36 shrink-0 items-center justify-center rounded-full"
-				     style="background: conic-gradient(var(--brand) ${attempt.score}%, var(--brand-tint) 0);">
+				     style="background: conic-gradient(var(${attempt.score >= 80 ? '--teal' : attempt.score >= 60 ? '--amber' : '--danger'}) ${attempt.score}%, var(--line) 0);">
 					<div class="flex h-[7.5rem] w-[7.5rem] flex-col items-center justify-center rounded-full bg-card">
 						<span class="font-fun text-[36px] font-extrabold leading-none">${attempt.score}%</span>
 						<span class="mt-1 text-[14px] font-semibold uppercase tracking-wide text-faint">score</span>
@@ -81,7 +81,7 @@
 						</c:choose>
 						<c:out value="${attempt.student.firstName}"/>
 					</h2>
-					<p class="mt-2 text-[16px] text-muted">You answered ${attempt.correctAnswers} of ${attempt.totalQuestions} questions correctly.</p>
+					<p class="mt-2 text-lg text-muted">You answered ${attempt.correctAnswers} of ${attempt.totalQuestions} questions correctly.</p>
 				</div>
 			</div>
 		</section>
@@ -116,8 +116,8 @@
 		</section>
 
 		<%-- ---------- AI feedback ---------- --%>
-		<section class="mt-4 rounded-3xl border-2 border-line border-l-8 border-l-brand bg-card p-6 shadow-[0_6px_0_var(--line)]">
-			<h2 class="font-fun text-xl font-bold text-brand">Your feedback</h2>
+		<section class="mt-4 rounded-3xl border-2 border-line bg-card p-6 shadow-[0_6px_0_var(--line)]">
+			<h2 class="font-fun text-2xl font-bold"><span aria-hidden="true">&#x1F4AC;</span> Your feedback</h2>
 
 			<c:choose>
 				<c:when test="${attempt.analysisSource == 'GEMINI'}">
@@ -131,9 +131,7 @@
 				</c:otherwise>
 			</c:choose>
 
-			<p id="aiAssessment" class="mt-4 whitespace-pre-line text-[16px] leading-relaxed text-ink">
-				<c:out value="${aiAssessment}"/>
-			</p>
+			<p id="aiAssessment" class="mt-3 max-w-prose whitespace-pre-line text-[17px] leading-relaxed text-ink"><c:out value="${aiAssessment}"/></p>
 
 			<c:if test="${not attempt.generatedFeedback}">
 				<button id="generateAiBtn"
@@ -163,7 +161,7 @@
 				<c:forEach var="answer" items="${answers}" varStatus="loop">
 					<div class="border-b border-line py-5 last:border-b-0">
 
-						<p class="text-[16px] font-semibold">
+						<p class="text-[17px] font-semibold">
 							${loop.count}. <c:out value="${answer.question.questionText}"/>
 						</p>
 
