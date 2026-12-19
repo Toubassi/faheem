@@ -146,23 +146,9 @@
 /* --xp-from is where the ring was on the last page (sidebar-boot.js), so it
    only grows when XP changed; the first page of a visit grows from 0. */
 @keyframes ring-grow { from { --xp: var(--xp-from, 0); } }
-.profile-menu > summary::-webkit-details-marker { display: none; }
-
-/* ---------- Streak: "5 day streak" shrinks to "5" ----------
-   On the dashboard the words show first, then fold away (OUTSIDE COURSE
-   BASICS: @keyframes). Every other page shows the small badge only. */
-.streak-pill .streak-words { display: inline-block; max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; }
-@media not (prefers-reduced-motion: reduce) {
-    .streak-pill.is-intro .streak-words { animation: streak-shrink 3.2s ease-in-out forwards; }
-}
-@keyframes streak-shrink {
-    0%, 70% { max-width: 8rem; opacity: 1; }
-    100% { max-width: 0; opacity: 0; }
-}
-
 /* ---------- Gold that floats up after a chest, gold pack or purchase ---------- */
 .gold-pop {
-    position: fixed; bottom: 5rem; left: 2rem; z-index: 60; /* near the gold in the sidebar */ padding: .35rem .8rem;
+    position: fixed; top: 4.5rem; right: 3.5rem; z-index: 60; /* under the gold in the phone's top bar; sidebar.css moves it on a computer */ padding: .35rem .8rem;
     border-radius: 2rem; background: var(--amber); color: #3b2300; font: 800 1.4rem/1 "Baloo 2", var(--display);
     pointer-events: none; animation: gold-float 1.8s ease-out forwards;
 }
@@ -187,43 +173,3 @@
 .answer-1 { background: #1366c9; color: #fff; }
 .answer-2 { background: #f2b200; color: #231a00; }
 .answer-3 { background: #237f0c; color: #fff; }
-
-/* Glass sidebar. Outside the course basics: color-mix() for see-through
-   theme colours, backdrop-filter for the frosted blur, and radial-gradient
-   blobs behind it so the glass always shows colour, even with nothing
-   scrolling underneath. */
-.sidebar-glow {
-    position: fixed; inset: 0 auto 0 0; width: var(--sidebar-w); z-index: 45; pointer-events: none;
-    background:
-        radial-gradient(circle at 15% 10%, color-mix(in srgb, var(--brand) 40%, transparent), transparent 42%),
-        radial-gradient(circle at 90% 50%, color-mix(in srgb, var(--amber) 30%, transparent), transparent 38%),
-        radial-gradient(circle at 20% 92%, color-mix(in srgb, var(--brand-soft) 40%, transparent), transparent 45%);
-}
-/* Phones get the plain card colour (max-lg:bg-card); the glass is for
-   the always-open sidebar on a computer. */
-@media (min-width: 1024px) {
-    .glass-sidebar {
-        background: color-mix(in srgb, var(--paper) 72%, transparent);
-        -webkit-backdrop-filter: blur(22px) saturate(170%);
-        backdrop-filter: blur(22px) saturate(170%);
-        /* the light shine: a bright line on the right and top edges */
-        box-shadow: inset -1px 0 0 rgb(255 255 255 / .7), inset 0 1px 0 rgb(255 255 255 / .5), 10px 0 32px -14px var(--shadow);
-    }
-    [data-theme="dark"] .glass-sidebar {
-        background: color-mix(in srgb, var(--paper) 80%, transparent);
-        box-shadow: inset -1px 0 0 rgb(255 255 255 / .14), inset 0 1px 0 rgb(255 255 255 / .08), 10px 0 32px -14px var(--shadow);
-    }
-}
-
-/* Sidebar open / closed on a computer (nav-menu.js, sidebar-boot.js).
-   Closed, it shrinks to the icons; the streak and gold stay visible. */
-:root { --sidebar-w: 16rem; }
-@media (min-width: 1024px) {
-    html[data-sidebar="collapsed"] { --sidebar-w: 5.5rem; }
-    html[data-sidebar="collapsed"] .sidebar-label,
-    html[data-sidebar="collapsed"] .streak-words { display: none; }
-    html[data-sidebar="collapsed"] .sidebar-link,
-    html[data-sidebar="collapsed"] .sidebar-pill,
-    html[data-sidebar="collapsed"] .profile-menu > summary { justify-content: center; padding-inline: 0; }
-    html[data-sidebar="collapsed"] .profile-menu { border-color: transparent; padding: 0; }
-}

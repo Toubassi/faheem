@@ -16,5 +16,6 @@
 <link rel="stylesheet" href="<c:url value='/css/student-game.css'/>">
 <link rel="stylesheet" href="<c:url value='/css/teacher.css'/>">
 <link rel="stylesheet" href="<c:url value='/css/faheem-ui.css'/>">
+<link rel="stylesheet" href="<c:url value='/css/sidebar.css'/>">
 <%-- Opens the Faheem confirm box before any button marked data-confirm (every delete button) sends its form. --%>
 <script src="<c:url value='/js/confirm-delete.js'/>" defer></script>
