@@ -105,7 +105,9 @@
     if (next && toggle) {
         const dark = document.documentElement.getAttribute("data-theme") === "dark";
         next.value = dark ? "light" : "dark";
-        toggle.querySelector("use").setAttribute("href", dark ? "#nav-sun" : "#nav-moon");
+        // "#nav-moon" for teachers, "#game-moon" for students: only the end changes.
+        const icon = toggle.querySelector("use");
+        icon.setAttribute("href", icon.getAttribute("href").replace(/moon|sun/, dark ? "sun" : "moon"));
         toggle.querySelector(".side-text").textContent = dark ? "Light mode" : "Dark mode";
     }
     const ring = document.querySelector("[data-nav-ring]");

@@ -110,7 +110,6 @@
     transition: background-color 160ms ease, color 160ms ease, transform 220ms var(--side-ease);
 }
 [data-theme="dark"] .side-icon { color: var(--brand-hover); }
-.side-group-rewards .side-icon { background: var(--amber-tint); color: var(--amber-text); }
 .side-link:hover { background: var(--brand-tint); color: var(--ink); }
 .side-group-rewards .side-link:hover { background: var(--amber-tint); }
 .side-link:hover .side-icon { transform: rotate(-6deg) scale(1.08); }
@@ -127,9 +126,23 @@
 /* Teachers and admins: the same shapes, without the coloured icon tiles. */
 .sidebar-staff .side-link:not([aria-current]) .side-icon { background: transparent; color: inherit; }
 
+/* Students: big colourful game icons (student-game-icons.jspf) with no tile
+   behind them. They hop when you point at them. */
+.sidebar-game { --game-line: #2b1d63; }
+[data-theme="dark"] .sidebar-game { --game-line: #0b0919; }
+.sidebar-game .side-icon { background: transparent; }
+.sidebar-game .side-icon svg { width: 2rem; height: 2rem; overflow: visible; }
+.sidebar-game .side-nav .side-link[aria-current="page"] .side-icon { background: var(--paper); }
+.sidebar-game .side-link[aria-current="page"] .side-icon svg { width: 1.75rem; height: 1.75rem; }
+.sidebar-game .side-link:hover .side-icon { animation: game-hop 420ms var(--side-ease); }
+@keyframes game-hop {
+    35% { transform: translateY(-.3rem) rotate(-10deg) scale(1.15); }
+    70% { transform: translateY(0) rotate(6deg) scale(1.05); }
+}
+
 .side-foot { display: grid; gap: .2rem; padding-top: .65rem; border-top: 2px solid var(--line); }
 .side-foot form { margin: 0; }
-.side-foot .side-icon { background: transparent; color: inherit; }
+.sidebar .side-foot .side-icon { background: transparent; color: inherit; }
 .side-link-exit, [data-theme] .side-link-exit:hover { color: var(--danger-text); }
 .side-link-exit:hover { background: var(--danger-tint); }
 
