@@ -12,7 +12,8 @@
 <c:set var="card" value="rounded-3xl border-2 border-line bg-card p-5 shadow-[0_6px_0_var(--line)] sm:p-6"/>
 <main class="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6">
     <header class="page-hero">
-        <span class="page-hero-icon" aria-hidden="true">&#x1F6CD;&#xFE0F;</span>
+        <%-- The same treasure chest as in the sidebar (student-game-icons.jspf). --%>
+        <span class="page-hero-icon" aria-hidden="true"><svg><use href="#game-chest"></use></svg></span>
         <div class="page-hero-copy">
             <h1>Gold shop</h1>
             <p>Earn gold from quest chests and from page 3 of your learning path. Your gold is safe until you spend it.</p>
