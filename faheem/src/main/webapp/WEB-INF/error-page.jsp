@@ -30,9 +30,10 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title><c:out value="${heading}"/> - Faheem</title>
 	<link rel="icon" type="image/svg+xml" href="${pageContext.request.contextPath}/images/faheem-mark.svg">
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap">
 	<script src="https://cdn.tailwindcss.com"></script>
 	<script src="${pageContext.request.contextPath}/js/faheem-theme.js"></script>
+	<link rel="stylesheet" href="${pageContext.request.contextPath}/css/student-polish.css">
 </head>
 <body class="min-h-screen bg-canvas font-sans text-ink">
 
@@ -41,20 +42,20 @@
 
 			<a href="${pageContext.request.contextPath}${homeUrl}" class="inline-block">
 				<img src="${pageContext.request.contextPath}/images/faheem-mark.svg"
-				     width="44" height="44" alt="Faheem">
+				     width="56" height="56" alt="Faheem">
 			</a>
 
-			<div class="mt-5 rounded-xl border border-line bg-card p-10">
+			<div class="mt-5 rounded-3xl border-2 border-line bg-card p-8 shadow-[0_6px_0_var(--line)] sm:p-10">
 
-				<p class="font-display text-[64px] font-semibold leading-none text-brand-pale">
+				<p class="font-fun text-[80px] font-extrabold leading-none text-brand">
 					<c:out value="${statusCode}"/>
 				</p>
 
-				<h1 class="mt-3 font-display text-xl font-semibold">
+				<h1 class="mt-2 font-fun text-2xl font-bold">
 					<c:out value="${heading}"/>
 				</h1>
 
-				<p class="mx-auto mt-2.5 max-w-xs text-[13.5px] leading-relaxed text-muted">
+				<p class="mx-auto mt-2.5 max-w-sm text-[17px] leading-relaxed text-muted">
 					<c:out value="${message}"/>
 				</p>
 
@@ -62,12 +63,12 @@
 				     a student goes to their dashboard, a teacher to their
 				     students, and anyone not signed in to the sign-in page. --%>
 				<a href="${pageContext.request.contextPath}${homeUrl}"
-				   class="mt-7 inline-block rounded-lg bg-brand px-6 py-3 text-[13.5px] font-semibold text-white hover:bg-brand-hover">
+				   class="mt-7 inline-flex min-h-[3rem] items-center rounded-full bg-brand px-7 font-fun text-lg font-bold text-white no-underline shadow-[0_4px_0_var(--brand-hover)] transition hover:bg-brand-hover active:translate-y-1 active:shadow-none">
 					<c:out value="${homeLabel}"/>
 				</a>
 			</div>
 
-			<p class="mt-5 text-xs text-faint">
+			<p class="mt-6 text-[15px] text-faint">
 				If this keeps happening, tell your teacher what you were doing.
 			</p>
 		</div>

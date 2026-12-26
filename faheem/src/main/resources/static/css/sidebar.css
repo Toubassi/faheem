@@ -1,0 +1,243 @@
+/* ===========================================================
+   The sidebar of every signed-in page
+   ===========================================================
+   Used by student-classroom-nav.jspf and staff-sidebar.jspf, with
+   nav-menu.js (open, close, tooltips) and sidebar-boot.js.
+
+   Computer: always on the left; it can shrink to just its icons
+             (<html data-sidebar="collapsed">).
+   Phone:    hidden behind a top bar; slides in over the page
+             (data-open="true" on the <aside>).
+
+   Every colour is a variable from themes.css, so dark mode just works.
+   =========================================================== */
+
+:root { --sidebar-w: 17rem; --on-brand: #fff; --game-line: #2b1d63; --side-ease: cubic-bezier(.3, .8, .3, 1); }
+[data-theme="dark"] { --on-brand: #15132a; --game-line: #0b0919; }
+@media (min-width: 1024px) { html[data-sidebar="collapsed"] { --sidebar-w: 5.25rem; } }
+
+/* ---------- The panel ---------- */
+.sidebar {
+    position: fixed; inset: 0 auto 0 0; z-index: 50; display: flex; flex-direction: column; gap: .9rem;
+    width: min(19rem, 86vw); padding: 1rem .75rem; overflow: hidden;
+    border-right: 1px solid var(--line); border-radius: 0 1.75rem 1.75rem 0; background: var(--paper);
+    transform: translateX(-100%); visibility: hidden;
+    /* visibility waits for the slide, so closing can be seen too */
+    transition: transform 280ms var(--side-ease), visibility 0s 280ms;
+}
+.sidebar[data-open="true"] { transform: none; visibility: visible; box-shadow: 0 0 3rem var(--shadow); transition-delay: 0s; }
+.sidebar svg, .side-topbar svg, .side-toggle svg {
+    width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.sidebar :focus-visible, .side-topbar :focus-visible, .side-toggle:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
+
+/* ---------- Logo ---------- */
+.side-top { display: flex; align-items: center; justify-content: space-between; padding-left: .75rem; }
+.side-logo { display: flex; align-items: center; gap: .65rem; color: var(--ink); text-decoration: none; }
+.side-logo img { flex: 0 0 auto; width: 2.25rem; height: 2.25rem; transition: transform 200ms var(--side-ease); }
+.side-logo:hover img { transform: rotate(-6deg) scale(1.06); }
+.side-logo .side-text { display: grid; gap: .55rem; line-height: 1; }
+.side-arabic { font: 700 1.25rem/1 Cairo, sans-serif; }
+.side-latin { color: var(--muted); font: 600 .62rem/1 var(--display); letter-spacing: .18em; text-transform: uppercase; }
+.side-round {
+    display: grid; flex: 0 0 auto; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0;
+    border: 2px solid var(--line); border-radius: 1rem; background: var(--paper); color: var(--ink); cursor: pointer;
+}
+.side-round:hover { border-color: var(--brand); color: var(--brand); }
+
+/* ---------- The school ID card: avatar, level, XP, streak, gold ---------- */
+.side-card {
+    position: relative; flex: 0 0 auto; overflow: hidden; padding-top: 1.75rem;
+    border: 2px solid var(--line); border-radius: 1.25rem; background: var(--paper); box-shadow: 0 4px 0 var(--line);
+}
+/* The coloured band on top, and the slot where a lanyard would go. */
+.side-card::before { position: absolute; inset: 0 0 auto; height: 1.9rem; background: var(--brand); content: ""; }
+.side-card::after {
+    position: absolute; top: .6rem; left: 50%; width: 1.9rem; height: .45rem; border-radius: 1rem;
+    background: var(--paper); transform: translateX(-50%); content: "";
+}
+.side-person { position: relative; z-index: 1; display: flex; align-items: center; gap: .7rem; padding: .5rem .7rem .6rem; }
+.side-avatar {
+    position: relative; display: grid; flex: 0 0 auto; place-items: center; width: 3.1rem; height: 3.1rem;
+    border-radius: 50%; box-shadow: 0 0 0 3px var(--paper);
+}
+.side-initial {
+    display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+    background: var(--brand); color: var(--on-brand); font: 800 1.3rem/1 "Baloo 2", var(--display);
+}
+.side-level {
+    position: absolute; right: -.3rem; bottom: -.2rem; display: grid; place-items: center; min-width: 1.4rem; height: 1.4rem;
+    padding-inline: .25rem; border: 2px solid var(--paper); border-radius: 1rem; background: var(--ink); color: var(--paper);
+    font-size: .75rem; font-weight: 700; line-height: 1;
+}
+.side-name { display: block; overflow: hidden; color: var(--ink); font: 700 1.15rem/1.25 "Baloo 2", var(--display); text-overflow: ellipsis; }
+.side-role { display: block; overflow: hidden; color: var(--text); font-size: .875rem; text-overflow: ellipsis; }
+.side-xp { padding: 0 .7rem .65rem; }
+.side-xp-track { display: block; height: .6rem; overflow: hidden; border-radius: 1rem; background: var(--line); }
+.side-xp-track i { display: block; height: 100%; border-radius: 1rem; background: var(--amber); transition: width 700ms ease-out; }
+.side-xp-words { display: flex; justify-content: space-between; margin-top: .3rem; color: var(--text); font-size: .8125rem; white-space: nowrap; }
+.side-xp-words strong { color: var(--amber-text); }
+.side-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-top: 2px solid var(--line); text-align: center; }
+.side-stats > div { padding: .4rem .2rem .45rem; }
+.side-stats > div + div { border-left: 2px solid var(--line); }
+.side-stats dt { color: var(--muted); font-size: .75rem; font-weight: 600; white-space: nowrap; }
+.side-stats dd { margin: 0; color: var(--amber-text); font: 700 1.05rem/1.2 "Baloo 2", var(--display); white-space: nowrap; }
+.side-stats dd[data-nav-xp] { color: var(--brand); }
+[data-theme="dark"] .side-stats dd[data-nav-xp] { color: var(--brand-hover); }
+
+/* ---------- Links, in groups ----------
+   The icon sits .75rem from the edge, which is also the middle of the
+   closed sidebar, so icons stay still while the sidebar opens and closes. */
+.side-nav {
+    flex: 1 1 auto; min-height: 0; margin: -.25rem; padding: .25rem; overflow: hidden auto;
+    scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+}
+.side-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: .2rem; margin: 0; padding: 0; list-style: none; }
+.side-heading {
+    position: relative; overflow: hidden; margin: .75rem 0 .25rem; padding-left: .85rem; color: var(--muted);
+    font-size: .8125rem; font-weight: 700; line-height: 1.4;
+}
+.side-link {
+    display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 2.75rem; overflow: hidden; padding: .25rem .75rem;
+    border: 0; border-radius: 1.1rem; background: transparent; color: var(--text); cursor: pointer;
+    font: 600 1rem/1.2 var(--sans); text-align: left; text-decoration: none;
+    transition: background-color 160ms ease, color 160ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+.side-icon {
+    display: grid; flex: 0 0 auto; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .8rem;
+    background: var(--brand-tint); color: var(--brand);
+    transition: background-color 160ms ease, color 160ms ease, transform 220ms var(--side-ease);
+}
+[data-theme="dark"] .side-icon { color: var(--brand-hover); }
+.side-link:hover { background: var(--brand-tint); color: var(--ink); }
+.side-group-rewards .side-link:hover { background: var(--amber-tint); }
+.side-link:hover .side-icon { transform: rotate(-6deg) scale(1.08); }
+.side-link:active { transform: translateY(2px); }
+
+/* The page you are on: a solid button with a white icon tile. */
+.side-link[aria-current="page"], .side-group-rewards .side-link[aria-current="page"] {
+    background: var(--brand); color: var(--on-brand); box-shadow: 0 4px 0 var(--brand-soft);
+}
+.side-link[aria-current="page"] .side-icon { background: var(--paper); color: var(--brand); }
+[data-theme="light"] .side-link[aria-current="page"] { box-shadow: 0 4px 0 var(--brand-hover); }
+[data-theme="dark"] .side-link[aria-current="page"] .side-icon { color: var(--brand-hover); }
+
+/* Teachers and admins: the same shapes, without the coloured icon tiles. */
+.sidebar-staff .side-link:not([aria-current]) .side-icon { background: transparent; color: inherit; }
+
+/* Students: big colourful game icons (student-game-icons.jspf) with no tile
+   behind them. They hop when you point at them. */
+.sidebar-game .side-icon { background: transparent; }
+.sidebar-game .side-icon svg { width: 2rem; height: 2rem; overflow: visible; }
+.sidebar-game .side-nav .side-link[aria-current="page"] .side-icon { background: var(--paper); }
+.sidebar-game .side-link[aria-current="page"] .side-icon svg { width: 1.75rem; height: 1.75rem; }
+.sidebar-game .side-link:hover .side-icon { animation: game-hop 420ms var(--side-ease); }
+@keyframes game-hop {
+    35% { transform: translateY(-.3rem) rotate(-10deg) scale(1.15); }
+    70% { transform: translateY(0) rotate(6deg) scale(1.05); }
+}
+
+.side-foot { display: grid; gap: .2rem; padding-top: .65rem; border-top: 2px solid var(--line); }
+.side-foot form { margin: 0; }
+.sidebar .side-foot .side-icon { background: transparent; color: inherit; }
+.side-link-exit, [data-theme] .side-link-exit:hover { color: var(--danger-text); }
+.side-link-exit:hover { background: var(--danger-tint); }
+
+/* Short screens: the whole sidebar scrolls instead of only the links. */
+@media (max-height: 42rem) {
+    .sidebar { overflow: hidden auto; }
+    .side-nav { flex: none; overflow: visible; }
+}
+
+/* ---------- Phone: top bar and dimmed page ---------- */
+.side-topbar {
+    position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: .5rem; min-height: 3.75rem; padding: .4rem .75rem;
+    border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 94%, transparent);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.side-topbar .side-logo { margin-right: auto; }
+.side-chip {
+    display: inline-flex; align-items: center; gap: .3rem; min-height: 2.25rem; padding-inline: .7rem; border-radius: 2rem;
+    background: var(--amber-tint); color: var(--amber-text); font: 700 1.05rem/1 "Baloo 2", var(--display);
+}
+.side-backdrop {
+    position: fixed; inset: 0; z-index: 45; background: rgb(21 19 42 / .5); opacity: 0; visibility: hidden;
+    transition: opacity 240ms ease, visibility 0s 240ms;
+}
+.side-backdrop[data-open="true"] { opacity: 1; visibility: visible; transition-delay: 0s; }
+html.sidebar-locked { overflow: hidden; }
+.side-toggle, .sidebar-glow { display: none; }
+
+/* ---------- Computer ---------- */
+@media (min-width: 1024px) {
+    .side-topbar, .side-backdrop, .side-close { display: none; }
+
+    /* Frosted glass. OUTSIDE COURSE BASICS: color-mix() for see-through theme
+       colours, backdrop-filter for the blur, and soft light behind it so the
+       glass always has something to blur. */
+    .sidebar-glow {
+        position: fixed; inset: 0 auto 0 0; z-index: 45; display: block; width: var(--sidebar-w); pointer-events: none;
+        background:
+            radial-gradient(circle at 15% 8%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 45%),
+            radial-gradient(circle at 20% 94%, color-mix(in srgb, var(--brand-soft) 32%, transparent), transparent 45%);
+    }
+    .sidebar {
+        width: var(--sidebar-w); border-radius: 0; transform: none; visibility: visible; transition: none;
+        background: color-mix(in srgb, var(--paper) 76%, transparent);
+        -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
+    }
+
+    /* The round button that rides on the sidebar's edge. ::after makes the
+       area you can click 44px wide. */
+    .side-toggle {
+        position: fixed; top: 1.15rem; left: calc(var(--sidebar-w) - 1.4rem); z-index: 55; display: grid; place-items: center;
+        width: 2rem; height: 2rem; padding: 0; border: 2px solid var(--line); border-radius: 50%;
+        background: var(--paper); color: var(--brand); box-shadow: 0 2px 0 var(--line); cursor: pointer;
+    }
+    .side-toggle::after { position: absolute; inset: -.5rem; border-radius: 50%; content: ""; }
+    .side-toggle:hover { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
+    .side-toggle svg { width: 1rem; height: 1rem; stroke-width: 3; transition: transform 260ms var(--side-ease); }
+
+    .gold-pop { top: 13rem; right: auto; left: 6rem; }
+
+    /* Closed: only the icons. The words stay in the page for screen readers;
+       nav-menu.js shows them as a tooltip. */
+    html[data-sidebar="collapsed"] .side-toggle svg { transform: rotate(180deg); }
+    html[data-sidebar="collapsed"] .sidebar .side-text { opacity: 0; }
+    html[data-sidebar="collapsed"] .side-open-only { display: none; }
+    html[data-sidebar="collapsed"] .side-person { padding-inline: .2rem; }
+    html[data-sidebar="collapsed"] .side-level { right: 0; }
+    /* as tall as the open card, so the links below do not jump */
+    html[data-sidebar="collapsed"] .side-stats > div:not(.side-open-only) { display: grid; place-items: center; height: 3rem; padding: 0; }
+    html[data-sidebar="collapsed"] .side-stats { grid-template-columns: 1fr; }
+    html[data-sidebar="collapsed"] .side-stats > div + div { border-top: 2px solid var(--line); border-left: 0; }
+    html[data-sidebar="collapsed"] .side-stats dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    /* A short line takes the place of each group's name. */
+    .side-heading::after {
+        position: absolute; top: 50%; left: 1.15rem; width: 1.4rem; height: 2px; border-radius: 2px;
+        background: var(--line); opacity: 0; content: "";
+    }
+    html[data-sidebar="collapsed"] .side-heading::after { opacity: 1; }
+
+    /* nav-menu.js adds .sidebar-moving only while the button is used, so
+       nothing slides around when a page first loads. */
+    html.sidebar-moving .sidebar, html.sidebar-moving .sidebar-glow { transition: width 260ms var(--side-ease); }
+    html.sidebar-moving .side-toggle { transition: left 260ms var(--side-ease); }
+    html.sidebar-moving body { transition: padding-left 260ms var(--side-ease); }
+    html.sidebar-moving .side-text, html.sidebar-moving .side-heading::after { transition: opacity 180ms ease; }
+    html.sidebar-moving .side-person { transition: padding 260ms var(--side-ease); }
+}
+.side-text { min-width: 0; white-space: nowrap; }
+
+/* The name of an icon, beside the closed sidebar. */
+.side-tip {
+    position: fixed; z-index: 70; padding: .4rem .75rem; border-radius: .75rem; background: var(--ink); color: var(--paper);
+    font-size: .9375rem; font-weight: 600; white-space: nowrap; pointer-events: none; transform: translateY(-50%);
+    animation: side-tip 140ms ease-out;
+}
+@keyframes side-tip { from { opacity: 0; transform: translate(-.35rem, -50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar, .sidebar *, .side-backdrop, .side-toggle svg, .side-tip { transition: none !important; animation: none !important; }
+}

@@ -14,7 +14,7 @@
 <c:set var="field" value="mt-1 block min-h-[3rem] w-full rounded-2xl border-2 border-line bg-card px-4 text-[17px] text-ink focus:border-brand focus:outline-none"/>
 <%-- student-tutor.js swaps only this <main> when a subject, tutor
      or look is chosen, so the page does not reload. --%>
-<main class="mx-auto w-[min(100%-1.5rem,80rem)] py-4">
+<main class="mx-auto max-w-6xl px-4 py-5 sm:px-6">
     <c:set var="tutorName" value="${look.tutor().title}"/>
     <c:url var="tutorImage" value="${look.image()}"/>
     <p id="tutor-notice" class="mb-3 rounded-2xl border-2 border-warn-border bg-warn-tint px-4 py-2.5 font-semibold text-warn-text" role="alert" hidden></p>
@@ -34,7 +34,7 @@
                                 title="${open ? item.title : 'Earn the '.concat(item.unlockBadge).concat(' badge to unlock ').concat(item.title)}">
                             <span class="relative">
                                 <img class="h-14 w-14 rounded-full object-cover ring-2 ${chosen ? 'ring-brand' : 'ring-line'} ${open ? '' : 'opacity-60 grayscale'}" src="<c:url value='${item.image}'/>" alt="" width="56" height="56">
-                                <c:if test="${not open}"><span class="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-card text-sm shadow" aria-hidden="true">&#x1F512;</span></c:if>
+                                <c:if test="${not open}"><span class="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-card text-sm shadow" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-lock"></use></svg></span></c:if>
                             </span>
                             <c:out value="${item.title}"/><c:if test="${not open}"><span class="sr-only"> (locked: earn the <c:out value="${item.unlockBadge}"/> badge)</span></c:if>
                         </button>
@@ -87,7 +87,7 @@
                 <img class="h-14 w-14 shrink-0 rounded-full object-cover ring-4 ring-brand-tint" src="${tutorImage}" alt="" width="56" height="56">
                 <div class="min-w-0">
                     <h1 class="font-fun text-2xl font-extrabold leading-tight"><c:out value="${tutorName}"/><c:if test="${not empty subject}"> <span class="text-brand">&middot; <c:out value="${subject.name}"/></span></c:if></h1>
-                    <p class="text-[15px] text-muted">Ask for an explanation, an example, or a quick quiz. Your chat is kept for 3 days.</p>
+                    <p class="text-[16px] text-muted">Ask for an explanation, an example, or a quick quiz. Your chat is kept for 3 days.</p>
                 </div>
             </header>
             <c:if test="${not geminiConfigured}"><p class="mt-3 rounded-2xl bg-brand-tint px-4 py-2.5 font-semibold text-brand">Chat is unavailable until the server has a Gemini API key.</p></c:if>

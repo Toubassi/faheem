@@ -1,0 +1,119 @@
+/* ===========================================================
+   School polish for the student pages
+   ===========================================================
+   Loaded LAST in student-head.jspf. It holds the notebook look shared by
+   every student page, and the parts of the dashboard widgets (streak,
+   weekly goal ring, subject bars) that Tailwind classes cannot do.
+   Every colour is a variable from themes.css, so dark mode just works.
+   =========================================================== */
+
+/* ---------- Squared school paper behind every page ----------
+   OUTSIDE COURSE BASICS: color-mix() makes a see-through theme colour. */
+body {
+    --grid-line: color-mix(in srgb, var(--brand) 7%, transparent);
+    background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 1.75rem 1.75rem;
+}
+
+/* ---------- Page header: a strip of notebook paper ----------
+   <header class="page-hero"> icon, title + text, and an optional extra
+   on the right (a count, the gold...). */
+.page-hero {
+    position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem;
+    overflow: hidden; padding: 1.25rem 1.5rem 1.25rem 2.75rem;
+    border: 2px solid var(--line); border-radius: 1.5rem; background: var(--paper); box-shadow: 0 6px 0 var(--line);
+}
+/* The margin line of the notebook page. */
+.page-hero::before {
+    position: absolute; inset: 0 auto 0 1.4rem; width: 2px; content: "";
+    background: color-mix(in srgb, var(--danger) 55%, transparent);
+}
+/* Ruled lines that fade in on the right, away from the words. */
+.page-hero::after {
+    position: absolute; inset: 0 0 0 60%; content: ""; pointer-events: none;
+    background: repeating-linear-gradient(transparent 0 1.6rem, color-mix(in srgb, var(--brand) 16%, transparent) 1.6rem calc(1.6rem + 1px));
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000);
+    mask-image: linear-gradient(90deg, transparent, #000);
+}
+.page-hero > * { position: relative; z-index: 1; }
+.page-hero-icon {
+    display: grid; flex: 0 0 auto; place-items: center; width: 4rem; height: 4rem;
+    border-radius: 1.25rem; background: var(--brand-tint); font-size: 2.1rem; line-height: 1;
+}
+.page-hero-icon svg { width: 1.35em; height: 1.35em; overflow: visible; }
+.page-hero-copy { flex: 1 1 16rem; min-width: 0; }
+.page-hero h1 { font: 800 clamp(1.75rem, 4vw, 2.2rem)/1.15 "Baloo 2", var(--display); overflow-wrap: anywhere; }
+.page-hero-copy > p { max-width: 44rem; margin-top: .25rem; color: var(--text); font-size: 1.0625rem; line-height: 1.5; }
+@media (max-width: 480px) {
+    .page-hero { padding: 1rem 1rem 1rem 1.9rem; }
+    .page-hero::before { left: .9rem; }
+    .page-hero-icon { width: 3rem; height: 3rem; border-radius: 1rem; font-size: 1.6rem; }
+    /* icon and title share the first row on a phone */
+    .page-hero-copy { flex-basis: 12rem; }
+}
+
+/* ---------- Streak: one tile per day of the week ---------- */
+.week-day {
+    display: grid; justify-items: center; gap: .35rem; color: var(--amber-text);
+    font-size: .875rem; font-weight: 700;
+}
+.week-day i {
+    display: grid; place-items: center; width: 100%; max-width: 3rem; height: 2.75rem; border-radius: .9rem;
+    border: 2px dashed color-mix(in srgb, var(--amber-text) 35%, transparent);
+    color: transparent; font-size: 1.1rem; font-style: normal;
+}
+.week-day[data-active="true"] i { border: 2px solid var(--amber); background: var(--amber); color: #3b2300; }
+.week-day[data-today="true"] i { outline: 3px solid var(--brand); outline-offset: 2px; }
+.week-day[data-today="true"] { color: var(--ink); }
+
+/* ---------- Weekly goal ring ----------
+   OUTSIDE COURSE BASICS: @property lets the browser animate --goal, the
+   same trick as the XP ring in student-game.css. */
+@property --goal { syntax: "<number>"; inherits: true; initial-value: 0; }
+.goal-ring {
+    display: grid; flex: 0 0 auto; place-items: center; width: 7.5rem; height: 7.5rem; border-radius: 50%;
+    background: conic-gradient(var(--teal) calc(var(--goal) * 1%), var(--line) 0);
+    transition: --goal 700ms ease-out;
+}
+.goal-ring > span {
+    display: grid; place-content: center; justify-items: center; width: 5.75rem; height: 5.75rem;
+    border-radius: 50%; background: var(--paper); text-align: center;
+}
+.goal-option span {
+    display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; padding-inline: .6rem;
+    border: 2px solid var(--line); border-radius: .9rem; background: var(--paper); color: var(--text);
+    font-weight: 700; cursor: pointer;
+}
+.goal-option span:hover { border-color: var(--brand); }
+.goal-option input:checked + span { border-color: var(--brand); background: var(--brand); color: #fff; }
+.goal-option input:focus-visible + span { outline: 3px solid var(--brand); outline-offset: 2px; }
+[data-theme="dark"] .goal-option input:checked + span { color: #15132a; }
+
+/* ---------- Subject bars ----------
+   The fill is a full-width bar scaled down to the percentage, because
+   scaling is smoother to animate than changing the width. */
+.subject-bar { height: .9rem; overflow: hidden; border-radius: 1rem; background: var(--line); }
+.subject-bar > i {
+    display: block; width: 100%; height: 100%; border-radius: 1rem; background: var(--fill, var(--brand));
+    transform: translateX(calc(-100% + var(--value, 0) * 1%)); transition: transform 800ms ease-out;
+}
+.band-mastered { --fill: var(--teal); --band-text: var(--teal-text); }
+.band-growing { --fill: var(--amber); --band-text: var(--amber-text); }
+.band-weak { --fill: var(--danger); --band-text: var(--danger-text); }
+.band-new { --fill: transparent; --band-text: var(--muted); }
+.band-label { color: var(--band-text); }
+
+@media (prefers-reduced-motion: reduce) {
+    .goal-ring, .subject-bar > i { transition: none; }
+}
+
+/* ---------- Subject icons (subject-icon.jspf) ----------
+   Sized by the text around them, like the emoji they replace. */
+.subject-icon { display: block; width: 1.5em; height: 1.5em; overflow: visible; }
+h1 .subject-icon { width: 1.35em; height: 1.35em; }
+
+/* ---------- Game icons inside the pages (student-game-icons.jspf) ----------
+   They sit in a line of text the way an emoji does, at the same size. */
+.game-icon { display: inline-block; width: 1.25em; height: 1.25em; overflow: visible; vertical-align: -.25em; }
+.sidebar .side-stats .game-icon, .side-topbar .side-chip .game-icon { width: 1.25em; height: 1.25em; margin-block: -.25em; }

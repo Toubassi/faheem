@@ -33,7 +33,7 @@
 	<c:set var="studentSection" value="assessments"/>
 <%@ include file="student-classroom-nav.jspf" %>
 
-	<main class="mx-auto max-w-5xl px-6 py-9">
+	<main class="mx-auto max-w-5xl px-4 py-6 sm:px-6">
 
 		<a href="<c:url value='/student/assessments'/>" class="inline-flex min-h-[2.75rem] items-center gap-1 rounded-full px-3 font-semibold text-brand no-underline hover:bg-brand-tint hover:text-brand-hover"><span aria-hidden="true">&larr;</span> Assessments</a>
 		<p class="mt-3 text-[14px] font-bold uppercase tracking-[.12em] text-brand">
@@ -45,7 +45,7 @@
 		<%-- The teacher's review: orange while waiting, then green or red. --%>
 		<c:choose>
 			<c:when test="${attempt.waitingForReview}">
-				<p class="mt-4 rounded-2xl border-2 border-xp bg-xp-tint px-4 py-3 font-semibold text-xp-text" role="status"><span aria-hidden="true">&#x23F3;</span> Waiting for review. Your teacher will mark it Passed or ask for a retake.</p>
+				<p class="mt-4 rounded-2xl border-2 border-xp bg-xp-tint px-4 py-3 font-semibold text-xp-text" role="status"><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-hourglass"></use></svg></span> Waiting for review. Your teacher will mark it Passed or ask for a retake.</p>
 			</c:when>
 			<c:when test="${attempt.passed}">
 				<p class="mt-4 rounded-2xl border-2 border-good-border bg-good-tint px-4 py-3 font-semibold text-good-text" role="status"><span aria-hidden="true">&#x2714;</span> Passed! Your teacher checked it and the XP is yours.</p>
@@ -65,7 +65,7 @@
 			<div class="flex flex-col items-center gap-7 md:flex-row">
 				<%-- OUTSIDE BASICS: conic-gradient, note 2 at the top --%>
 				<div class="flex h-36 w-36 shrink-0 items-center justify-center rounded-full"
-				     style="background: conic-gradient(var(--brand) ${attempt.score}%, var(--brand-tint) 0);">
+				     style="background: conic-gradient(var(${attempt.score >= 80 ? '--teal' : attempt.score >= 60 ? '--amber' : '--danger'}) ${attempt.score}%, var(--line) 0);">
 					<div class="flex h-[7.5rem] w-[7.5rem] flex-col items-center justify-center rounded-full bg-card">
 						<span class="font-fun text-[36px] font-extrabold leading-none">${attempt.score}%</span>
 						<span class="mt-1 text-[14px] font-semibold uppercase tracking-wide text-faint">score</span>
@@ -81,7 +81,7 @@
 						</c:choose>
 						<c:out value="${attempt.student.firstName}"/>
 					</h2>
-					<p class="mt-2 text-[16px] text-muted">You answered ${attempt.correctAnswers} of ${attempt.totalQuestions} questions correctly.</p>
+					<p class="mt-2 text-lg text-muted">You answered ${attempt.correctAnswers} of ${attempt.totalQuestions} questions correctly.</p>
 				</div>
 			</div>
 		</section>
@@ -116,8 +116,8 @@
 		</section>
 
 		<%-- ---------- AI feedback ---------- --%>
-		<section class="mt-4 rounded-3xl border-2 border-line border-l-8 border-l-brand bg-card p-6 shadow-[0_6px_0_var(--line)]">
-			<h2 class="font-fun text-xl font-bold text-brand">Your feedback</h2>
+		<section class="mt-4 rounded-3xl border-2 border-line bg-card p-6 shadow-[0_6px_0_var(--line)]">
+			<h2 class="font-fun text-2xl font-bold"><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-chat"></use></svg></span> Your feedback</h2>
 
 			<c:choose>
 				<c:when test="${attempt.analysisSource == 'GEMINI'}">
@@ -131,15 +131,13 @@
 				</c:otherwise>
 			</c:choose>
 
-			<p id="aiAssessment" class="mt-4 whitespace-pre-line text-[16px] leading-relaxed text-ink">
-				<c:out value="${aiAssessment}"/>
-			</p>
+			<p id="aiAssessment" class="mt-3 max-w-prose whitespace-pre-line text-[17px] leading-relaxed text-ink"><c:out value="${aiAssessment}"/></p>
 
 			<c:if test="${not attempt.generatedFeedback}">
 				<button id="generateAiBtn"
 				        data-url="${pageContext.request.contextPath}/student/assessment/${attempt.id}/ai"
 				        class="mt-5 inline-flex min-h-[3rem] cursor-pointer items-center gap-2 rounded-full border-0 bg-brand px-6 font-fun text-lg font-bold text-white shadow-[0_4px_0_var(--brand-hover)] hover:bg-brand-hover active:translate-y-1 active:shadow-none disabled:opacity-60">
-					<span aria-hidden="true">&#x2728;</span> Get AI feedback
+					<span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-sparkles"></use></svg></span> Get AI feedback
 				</button>
 			</c:if>
 
@@ -156,14 +154,14 @@
 			<%-- The summary is styled as a button; the arrow turns when it opens (group-open:). --%>
 			<details class="group">
 				<summary class="flex min-h-[3rem] cursor-pointer list-none items-center justify-between gap-3 rounded-2xl border-2 border-brand bg-brand-tint px-5 font-fun text-lg font-bold text-brand shadow-[0_4px_0_var(--brand)] transition hover:bg-card active:translate-y-1 active:shadow-none group-open:mb-2 [&::-webkit-details-marker]:hidden">
-					<span><span aria-hidden="true">&#x1F50D;</span> Review my answers</span>
+					<span><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-search"></use></svg></span> Review my answers</span>
 					<span class="grid h-8 w-8 place-items-center rounded-full bg-brand text-white transition-transform group-open:rotate-180" aria-hidden="true">&#x25BE;</span>
 				</summary>
 
 				<c:forEach var="answer" items="${answers}" varStatus="loop">
 					<div class="border-b border-line py-5 last:border-b-0">
 
-						<p class="text-[16px] font-semibold">
+						<p class="text-[17px] font-semibold">
 							${loop.count}. <c:out value="${answer.question.questionText}"/>
 						</p>
 

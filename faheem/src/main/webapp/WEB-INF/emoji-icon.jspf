@@ -1,0 +1,29 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- Draws the game icon for an emoji that comes from Java (quests, badges
+     and shop items). An emoji that is not in this list is shown as it is,
+     so a new quest or badge still works. Use it like this:
+
+         <c:set var="iconEmoji" value="${badge.icon()}"/>
+         <%@ include file="emoji-icon.jspf" %>
+
+     The drawings are in student-game-icons.jspf. --%>
+<c:choose>
+    <c:when test="${iconEmoji eq '⚡'}"><c:set var="iconName" value="bolt"/></c:when>
+    <c:when test="${iconEmoji eq '🎯'}"><c:set var="iconName" value="target"/></c:when>
+    <c:when test="${iconEmoji eq '🏅'}"><c:set var="iconName" value="medal"/></c:when>
+    <c:when test="${iconEmoji eq '📝'}"><c:set var="iconName" value="shield"/></c:when>
+    <c:when test="${iconEmoji eq '📚'}"><c:set var="iconName" value="book"/></c:when>
+    <c:when test="${iconEmoji eq '💯'}"><c:set var="iconName" value="hundred"/></c:when>
+    <c:when test="${iconEmoji eq '🔥'}"><c:set var="iconName" value="flame"/></c:when>
+    <c:when test="${iconEmoji eq '🏆'}"><c:set var="iconName" value="trophy"/></c:when>
+    <c:when test="${iconEmoji eq '🧩'}"><c:set var="iconName" value="puzzle"/></c:when>
+    <c:when test="${iconEmoji eq '⭐'}"><c:set var="iconName" value="star"/></c:when>
+    <c:when test="${iconEmoji eq '🚻'}"><c:set var="iconName" value="roll"/></c:when>
+    <c:when test="${iconEmoji eq '😂'}"><c:set var="iconName" value="laugh"/></c:when>
+    <c:when test="${iconEmoji eq '🪑'}"><c:set var="iconName" value="chair"/></c:when>
+    <c:when test="${iconEmoji eq '💡'}"><c:set var="iconName" value="bulb"/></c:when>
+    <c:otherwise><c:set var="iconName" value=""/></c:otherwise>
+</c:choose><c:choose>
+    <c:when test="${empty iconName}"><c:out value="${iconEmoji}"/></c:when>
+    <c:otherwise><svg class="game-icon" aria-hidden="true"><use href="#game-${iconName}"></use></svg></c:otherwise>
+</c:choose>

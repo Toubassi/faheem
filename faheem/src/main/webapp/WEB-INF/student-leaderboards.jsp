@@ -10,15 +10,18 @@
 <c:set var="studentSection" value="leaderboards"/>
 <%@ include file="student-classroom-nav.jspf" %>
 <c:set var="card" value="rounded-3xl border-2 border-line bg-card p-5 shadow-[0_6px_0_var(--line)] sm:p-6"/>
-<main class="mx-auto grid w-[min(100%-1.5rem,56rem)] gap-6 py-7">
-    <header>
-        <h1 class="font-fun text-[2rem] font-extrabold leading-tight">Leaderboards</h1>
-        <p class="text-[17px] text-muted">Earn XP to climb the board. It starts again every <c:out value="${monthly ? 'month' : 'week'}"/>, so everyone gets a fresh chance.</p>
+<main class="mx-auto grid max-w-4xl gap-6 px-4 py-6 sm:px-6">
+    <header class="page-hero">
+        <span class="page-hero-icon" aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-trophy"></use></svg></span>
+        <div class="page-hero-copy">
+            <h1>Leaderboards</h1>
+            <p>Earn XP to climb the board. It starts again every <c:out value="${monthly ? 'month' : 'week'}"/>, so everyone gets a fresh chance.</p>
+        </div>
     </header>
 
     <%-- The reward the teacher chose for the top of the board. --%>
     <section class="flex flex-wrap items-center gap-4 rounded-3xl bg-brand p-6 text-white shadow-[0_6px_0_var(--brand-hover)]" aria-label="This ${monthly ? 'month' : 'week'}'s reward">
-        <span class="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-white/15 text-5xl" aria-hidden="true"><c:out value="${empty reward ? '&#x1F3C6;' : reward.rewardEmoji}" escapeXml="${not empty reward}"/></span>
+        <span class="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-white/15 text-5xl" aria-hidden="true"><c:choose><c:when test="${empty reward}"><svg class="game-icon" aria-hidden="true"><use href="#game-trophy"></use></svg></c:when><c:otherwise><c:out value="${reward.rewardEmoji}"/></c:otherwise></c:choose></span>
         <div class="min-w-[12rem] flex-1">
             <p class="text-sm font-bold uppercase tracking-widest text-white/80"><c:out value="${monthly ? 'Monthly' : 'Weekly'}"/> reward</p>
             <c:choose>
@@ -44,7 +47,7 @@
                 <li class="flex items-center gap-3 rounded-2xl border-2 px-4 py-3 ${row.me() ? 'border-brand bg-brand-tint' : 'border-line bg-canvas'}">
                     <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full font-fun text-xl font-extrabold ${row.rank() eq 1 ? 'bg-xp text-[#3b2300]' : (row.rank() eq 2 ? 'bg-slate-300 text-slate-800' : (row.rank() eq 3 ? 'bg-orange-300 text-orange-900' : 'bg-card text-muted'))}">
                         <c:choose>
-                            <c:when test="${row.rank() eq 1}"><span aria-hidden="true">&#x1F451;</span><span class="sr-only">1</span></c:when>
+                            <c:when test="${row.rank() eq 1}"><span aria-hidden="true"><svg class="game-icon" aria-hidden="true"><use href="#game-crown"></use></svg></span><span class="sr-only">1</span></c:when>
                             <c:otherwise><c:out value="${row.rank()}"/></c:otherwise>
                         </c:choose>
                     </span>
@@ -65,11 +68,11 @@
         <ul class="mt-4 grid gap-3 sm:grid-cols-2">
             <c:forEach var="badge" items="${badges}">
                 <li class="flex items-center gap-3 rounded-2xl border-2 p-3 ${badge.earned() ? 'border-brand-pale bg-brand-tint' : 'border-dashed border-line'}">
-                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-card text-2xl ${badge.earned() ? '' : 'opacity-40 grayscale'}" aria-hidden="true"><c:out value="${badge.icon()}"/></span>
+                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-card text-2xl ${badge.earned() ? '' : 'opacity-40 grayscale'}" aria-hidden="true"><c:set var="iconEmoji" value="${badge.icon()}"/><%@ include file="emoji-icon.jspf" %></span>
                     <span class="flex-1">
-                        <strong class="block"><c:out value="${badge.name()}"/></strong>
-                        <span class="block text-sm text-muted"><c:out value="${badge.description()}"/></span>
-                        <span class="block text-sm font-bold ${badge.earned() ? 'text-brand' : 'text-faint'}"><c:out value="${badge.earned() ? 'Earned!' : badge.progressText()}"/></span>
+                        <strong class="block text-[17px]"><c:out value="${badge.name()}"/></strong>
+                        <span class="block text-[15px] text-muted"><c:out value="${badge.description()}"/></span>
+                        <span class="block text-[15px] font-bold ${badge.earned() ? 'text-brand' : 'text-faint'}"><c:out value="${badge.earned() ? 'Earned!' : badge.progressText()}"/></span>
                     </span>
                 </li>
             </c:forEach>
